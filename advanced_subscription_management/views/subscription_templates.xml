@@ -1,0 +1,2442 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Add Subscriptions to Customer Portal Home -->
+    <data noupdate="1">
+        <record id="portal_subscription_entry" model="portal.entry">
+            <field name="name">Subscriptions</field>
+            <field name="description">View and manage your subscriptions</field>
+            <field name="url">/my/subscriptions</field>
+            <field name="image" type="bytes" file="portal/static/src/img/portal-connection.svg"/>
+            <field name="placeholder_count">subscription_count</field>
+            <field name="category">client_category</field>
+            <field name="sequence" eval="60"/>
+        </record>
+    </data>
+
+    <!-- Custom Portal Sidebar Template -->
+    <template id="custom_portal_sidebar" name="Custom Portal Sidebar">
+        <t t-set="portal_counters" t-value="request.session.get('portal_counters', {})"/>
+        <style>
+            .custom-sidebar .section-title { font-size: 11px; font-weight: 700; color: #94a3b8; letter-spacing: 0.05em; margin-bottom: 12px; margin-top: 24px; text-transform: uppercase; }
+            .custom-sidebar .nav-link { color: #475569; font-size: 14px; padding: 8px 12px; border-radius: 6px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; transition: all 0.2s; text-decoration: none; }
+            .custom-sidebar .nav-link:hover { background: #f1f5f9; color: #0f172a; }
+            .custom-sidebar .nav-link.active { background: #f8eaf1; color: #83527a; font-weight: 500; }
+            .custom-sidebar .nav-link i { color: #64748b; font-size: 14px; width: 20px; }
+            .custom-sidebar .nav-link.active i { color: #83527a; }
+            .custom-sidebar .badge { background: #e2e8f0; color: #475569; font-size: 11px; border-radius: 10px; padding: 2px 8px; font-weight: 500; border: none; min-width: 20px; text-align: center; }
+            .custom-sidebar .nav-link.active .badge { background: #83527a; color: white; }
+        </style>
+        <div class="custom-sidebar mt-4">
+            <div class="section-title" style="margin-top: 0;">My Account</div>
+            <a href="/my/home" class="nav-link"><span class="d-flex align-items-center"><i class="fa fa-home"></i> Overview</span></a>
+            
+            <div class="section-title">Documents</div>
+            <a href="/my/subscriptions" class="nav-link active"><span class="d-flex align-items-center"><i class="fa fa-refresh"></i> Subscriptions</span>
+                <span class="badge" t-if="portal_counters.get('subscription_count')" data-placeholder_count="subscription_count">
+                    <t t-if="str(portal_counters.get('subscription_count')) != 'True'"><t t-out="portal_counters.get('subscription_count')"/></t>
+                </span>
+            </a>
+            <a href="/my/invoices" class="nav-link"><span class="d-flex align-items-center"><i class="fa fa-file-text-o"></i> Invoices</span>
+                <span class="badge" t-if="portal_counters.get('invoice_count')" data-placeholder_count="invoice_count">
+                    <t t-if="str(portal_counters.get('invoice_count')) != 'True'"><t t-out="portal_counters.get('invoice_count')"/></t>
+                </span>
+            </a>
+            <a href="/my/quotes" class="nav-link"><span class="d-flex align-items-center"><i class="fa fa-file-o"></i> Quotations</span>
+                <span class="badge" t-if="portal_counters.get('quotation_count')" data-placeholder_count="quotation_count">
+                    <t t-if="str(portal_counters.get('quotation_count')) != 'True'"><t t-out="portal_counters.get('quotation_count')"/></t>
+                </span>
+            </a>
+            <a href="/my/orders" class="nav-link"><span class="d-flex align-items-center"><i class="fa fa-shopping-cart"></i> Sales Orders</span>
+                <span class="badge" t-if="portal_counters.get('order_count')" data-placeholder_count="order_count">
+                    <t t-if="str(portal_counters.get('order_count')) != 'True'"><t t-out="portal_counters.get('order_count')"/></t>
+                </span>
+            </a>
+            
+            <div class="section-title">Profile</div>
+            <a href="/my/account" class="nav-link"><span class="d-flex align-items-center"><i class="fa fa-user-circle"></i> Account Settings</span></a>
+            <a href="/my/security" class="nav-link"><span class="d-flex align-items-center"><i class="fa fa-shield"></i> Security</span></a>
+        </div>
+        <script>
+            //<![CDATA[
+            document.addEventListener('DOMContentLoaded', function() {
+                const badges = document.querySelectorAll('.custom-sidebar [data-placeholder_count]');
+                const needsFetch = Array.from(badges).some(b => !b.innerText.trim());
+                if (needsFetch) {
+                    const counters = Object.fromEntries(Array.from(badges).map(b => [b.dataset.placeholder_count, 'alert']));
+                    fetch('/my/counters', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({jsonrpc: "2.0", method: "call", params: {counters: counters}})
+                    }).then(res => res.json()).then(data => {
+                        if (data.result) {
+                            badges.forEach(b => {
+                                const val = data.result[b.dataset.placeholder_count];
+                                if (val !== undefined) b.innerText = val;
+                            });
+                        }
+                    });
+                }
+            });
+            //]]>
+        </script>
+    </template>
+
+    <template id="portal_breadcrumbs_subscription" name="Portal layout : Subscription breadcrumbs" inherit_id="portal.portal_breadcrumbs">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'subscription' or page_name == 'subscription_detail'" class="breadcrumb-item active">
+                <a t-if="page_name == 'subscription_detail'" href="/my/subscriptions">Subscriptions</a>
+                <t t-else="">Subscriptions</t>
+            </li>
+            <li t-if="page_name == 'subscription_detail'" class="breadcrumb-item active">
+                <t t-out="subscription.name"/>
+            </li>
+        </xpath>
+    </template>
+
+    <template id="sale_order_portal_content_inherit_close_signature" name="Portal layout: Close Signature" inherit_id="sale.sale_order_portal_content">
+        <xpath expr="//section[@id='details']" position="after">
+            <section t-if="sale_order.close_signature" id="close_signature" name="Close Signature">
+                <div class="row mt-4" name="close_signature">
+                    <div t-attf-class="#{'col-3' if report_type != 'html' else 'col-sm-7 col-md-4'} ms-auto text-center">
+                        <h5>Signature</h5>
+                        <img t-att-src="image_data_uri(sale_order.close_signature)" style="max-height: 6rem; max-width: 100%;"/>
+                        <p t-field="sale_order.close_signed_by"/>
+                        <small class="text-muted"><span t-field="sale_order.close_signed_on"/></small>
+                    </div>
+                </div>
+            </section>
+        </xpath>
+    </template>
+
+    <template id="sale_order_portal_content_inherit_upsell_ui" name="Portal layout: Upsell UI" inherit_id="sale.sale_order_portal_content">
+        <!-- Back to Subscription Banner -->
+        <xpath expr="//div[@id='introduction']" position="before">
+            <t t-if="sale_order.subscription_id">
+                <a t-att-href="sale_order.subscription_id.get_portal_url()" 
+                   class="btn w-100 mb-4 d-flex align-items-center justify-content-center fw-bold"
+                   style="background-color: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; padding: 12px; border-radius: 4px;">
+                    <i class="fa fa-arrow-right me-2"/> Back to your subscription
+                </a>
+            </t>
+        </xpath>
+        
+        <!-- Upsell/Renew Badge -->
+        <xpath expr="//div[@id='intro_row']//h2" position="inside">
+            <span t-if="sale_order.subscription_state == '7_upsell'" class="badge rounded-pill bg-light text-dark border border-secondary align-text-top ms-2" style="font-size: 0.5em; vertical-align: middle;"><i class="fa fa-check text-success"/> Upsell</span>
+            <span t-if="sale_order.subscription_state == '2_renewal'" class="badge rounded-pill bg-light text-dark border border-secondary align-text-top ms-2" style="font-size: 0.5em; vertical-align: middle;"><i class="fa fa-check text-success"/> Renewal</span>
+        </xpath>
+        
+        <!-- Sale Information Links -->
+        <xpath expr="//div[@id='intro_row']//div[hasclass('flex-wrap')]" position="inside">
+            <t t-if="sale_order.subscription_id">
+                <span>·</span>
+                <span>Subscription: <a t-att-href="sale_order.subscription_id.get_portal_url()"><span t-field="sale_order.subscription_id.name"/></a></span>
+            </t>
+            <t t-if="sale_order.plan_id">
+                <span>·</span>
+                <span>Recurring Plan: <span t-field="sale_order.plan_id.name"/></span>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- Subscriptions List Portal Page -->
+    <template id="portal_my_subscriptions" name="My Subscriptions">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">Subscriptions</t>
+            </t>
+
+            <style>
+                :root {
+                  --odoo-purple: #875A7B;
+                  --odoo-purple-100: #F2EAEE;
+                  --odoo-purple-600: #714B67;
+                  --odoo-teal: #00A09D;
+                  --bg-surface: #FFFFFF;
+                  --gray-100: #F8F9FA;
+                  --gray-200: #E9ECEF;
+                  --gray-400: #CED4DA;
+                  --border-default: #DEE2E6;
+                  --fg-strong: #212529;
+                  --fg-default: #495057;
+                  --fg-muted: #6C757D;
+                  --space-4: 1rem;
+                  --space-5: 1.5rem;
+                  --radius-md: 0.375rem;
+                  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
+                  --duration-base: 180ms;
+                  --ease-default: ease-in-out;
+                  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+                }
+                
+                .saas-tabs {
+                  display: flex; gap: 0; border-bottom: 1px solid var(--border-default);
+                  margin-bottom: var(--space-5);
+                  padding-left: 0;
+                  list-style: none;
+                }
+                .saas-tabs a {
+                  display: inline-block;
+                  padding: 10px 16px; color: var(--fg-default); font-size: 14px;
+                  border-bottom: 2px solid transparent; margin-bottom: -1px; font-weight: 400;
+                  text-decoration: none;
+                }
+                .saas-tabs a:hover { color: var(--odoo-purple); text-decoration: none; }
+                .saas-tabs a.active { color: var(--odoo-purple); border-bottom-color: var(--odoo-purple); font-weight: 500; }
+                
+                .saas-card {
+                  background: var(--bg-surface);
+                  border: 1px solid var(--border-default);
+                  border-radius: var(--radius-md);
+                  box-shadow: var(--shadow-card);
+                  overflow: hidden;
+                }
+                
+                .sub-row {
+                  display: flex; align-items: center; gap: var(--space-4);
+                  padding: var(--space-4) var(--space-5);
+                  border-bottom: 1px solid var(--border-default);
+                  cursor: pointer;
+                  transition: background var(--duration-base) var(--ease-default);
+                  text-decoration: none !important;
+                }
+                .sub-row:last-child { border-bottom: 0; }
+                .sub-row:hover { background: var(--gray-100); }
+                .sub-row .icon-tile {
+                  width: 44px; height: 44px; border-radius: 6px;
+                  background: var(--odoo-purple-100); color: var(--odoo-purple);
+                  display: flex; align-items: center; justify-content: center; font-size: 20px;
+                  flex-shrink: 0;
+                }
+                .sub-row .grow { flex: 1; min-width: 0; }
+                .sub-row .title { font-weight: 500; color: var(--fg-strong); margin-bottom: 2px; font-size: 15px; }
+                .sub-row .ref { font-size: 12.5px; color: #8f959e; }
+                .sub-row .state-badge { margin-left: 10px; }
+                .sub-row .price { font-weight: 500; color: var(--fg-strong); font-size: 15px; text-align: right; }
+                .sub-row .price small { color: var(--fg-muted); font-weight: 400; font-size: 13px; }
+                .sub-row .chev { color: var(--gray-400); font-size: 14px; margin-left: 8px; }
+                
+                .saas-badge {
+                  display: inline-flex; align-items: center; gap: 5px;
+                  padding: 3px 10px; border-radius: 9999px;
+                  font-size: 12px; font-weight: 600; letter-spacing: 0.02em;
+                }
+                .saas-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.85; }
+                .saas-badge-success { background: #D4EDDA; color: #1e7e34; }
+                .saas-badge-warning { background: #FFF3CD; color: #856404; }
+                .saas-badge-danger  { background: #F8D7DA; color: #842029; }
+                .saas-badge-muted   { background: var(--gray-200); color: var(--fg-default); }
+
+                /* ======== Stats strip ======== */
+                .stat-strip {
+                  display: grid; grid-template-columns: repeat(4, 1fr);
+                  gap: var(--space-4); margin-bottom: var(--space-5);
+                }
+                @media (max-width: 992px) {
+                  .stat-strip { grid-template-columns: repeat(2, 1fr); }
+                }
+                @media (max-width: 576px) {
+                  .stat-strip { grid-template-columns: 1fr; }
+                }
+                .stat {
+                  background: var(--bg-surface);
+                  border: 1px solid var(--border-default);
+                  border-radius: var(--radius-md);
+                  padding: var(--space-4) var(--space-4);
+                  box-shadow: var(--shadow-card);
+                }
+                .stat .k {
+                  font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em;
+                  color: #6c849d; font-weight: 600; margin-bottom: 8px;
+                }
+                .stat .v { font-size: 20px; font-weight: 600; color: #212529; }
+                .stat .delta { font-size: 12px; color: var(--fg-muted); margin-top: 2px; }
+                .stat .delta.danger { color: #dc2626; }
+                
+                .saas-alert {
+                  padding: 12px 16px; border-radius: 4px; border: 1px solid;
+                  font-size: 14px; display: flex; gap: 10px; align-items: flex-start;
+                  margin-bottom: var(--space-4);
+                }
+                .saas-alert-danger { background: #F8D7DA; border-color: #F5C6CB; color: #721C24; font-weight: 500; }
+            </style>
+
+            <div class="mt-4 mb-4 d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="font-weight-bold mb-1" style="color: #111827; font-size: 28px;">Your Subscriptions</h2>
+                    <p class="mb-0" style="color: #6c849d; font-size: 14px;">All recurring services on your account.</p>
+                </div>
+                <a href="/subscriptions" class="btn font-weight-bold" style="background-color: var(--odoo-purple); color: white; border-radius: 4px; padding: 8px 16px; font-size: 14px;"><i class="fa fa-plus me-1"></i> New Subscription</a>
+            </div>
+
+            <!-- Overdue Alert (Dynamic) -->
+            <t t-if="portal_overdue_count &gt; 0">
+                <div class="saas-alert saas-alert-danger">
+                    <i class="fa fa-exclamation-circle" style="margin-top: 2px;"></i>
+                    <div><strong><t t-out="portal_overdue_count"/> invoice<t t-if="portal_overdue_count &gt; 1">s are</t><t t-else=""> is</t> overdue.</strong> <a href="/my/invoices" style="text-decoration: underline; color: inherit;">Review your invoices</a> to pay it now.</div>
+                </div>
+            </t>
+
+            <t t-if="not subscriptions">
+                <div class="alert alert-info mt-3" style="background: #D1ECF1; color: #0c5460; border-color: #BEE5EB; border-radius: 4px;" role="alert">
+                    You do not have any subscription history. Explore our <a href="/subscriptions" class="alert-link font-weight-bold" style="color: #0c5460;">Pricing Plans</a> to subscribe!
+                </div>
+            </t>
+
+            <t t-if="subscriptions">
+                <div class="saas-card mb-4">
+                    <t t-foreach="subscriptions" t-as="sub">
+                        <a t-attf-href="/my/subscription/#{sub.id}" class="sub-row">
+                            <div class="icon-tile">
+                                <i class="fa fa-refresh"></i>
+                            </div>
+                            <div class="grow">
+                                <div class="title d-flex align-items-center">
+                                    <t t-out="sub.plan_id.name"/> — <span class="text-capitalize me-2"><t t-out="sub.plan_id.billing_period"/></span>
+                                    <t t-set="state_label" t-value="dict(sub._fields['subscription_state'].selection).get(sub.subscription_state)"/>
+                                    <span t-if="sub.subscription_state in ['3_progress', '5_renewed']" class="saas-badge saas-badge-success state-badge">
+                                        <div class="dot"></div><t t-out="state_label"/>
+                                    </span>
+                                    <span t-elif="sub.subscription_state in ['2_renewal', '7_upsell', '4_paused']" class="saas-badge saas-badge-warning state-badge">
+                                        <div class="dot"></div><t t-out="state_label"/>
+                                    </span>
+                                    <span t-elif="sub.subscription_state in ['6_churn', '8_blocked']" class="saas-badge saas-badge-danger state-badge">
+                                        <div class="dot"></div><t t-out="state_label"/>
+                                    </span>
+                                    <span t-else="" class="saas-badge saas-badge-muted state-badge">
+                                        <div class="dot"></div><t t-out="state_label"/>
+                                    </span>
+                                </div>
+                                <div class="ref">
+                                    <t t-out="sub.name"/> <span style="margin: 0 4px; opacity: 0.5;">•</span> Started <span t-field="sub.date_order" t-options="{'widget': 'date', 'format': 'MMM dd, yyyy'}"/>
+                                </div>
+                            </div>
+                            
+                            <div class="price" style="min-width: 90px; text-align: right;">
+                                <t t-set="total_sub" t-value="sum(sub.order_line.filtered(lambda x: x.product_id.recurring_ok).mapped('price_subtotal'))"/>
+                                <span t-out="total_sub" t-options="{'widget': 'monetary', 'display_currency': sub.currency_id}"/>
+                                <small>/mo</small>
+                            </div>
+                            
+                            <div class="chev">
+                                <i class="fa fa-chevron-right"></i>
+                            </div>
+                        </a>
+                    </t>
+                </div>
+            </t>
+            <div t-if="pager" class="o_portal_pager d-flex justify-content-center mt-3">
+                <t t-call="portal.pager"/>
+            </div>
+        </t>
+    </template>
+
+    <!-- Detailed Subscription Page -->
+    <template id="portal_my_subscription_detail" name="My Subscription Detail">
+        <t t-call="portal.portal_layout">
+            <style>
+                .sub-theme-wrap { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+                .sub-theme-card { background: white; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 24px; }
+                .sub-theme-header-title { font-size: 24px; font-weight: 600; color: #111827; }
+                .nav-tabs.sub-theme-tabs { border-bottom: 1px solid #e2e8f0; margin-bottom: 24px; }
+                .nav-tabs.sub-theme-tabs .nav-link { color: #64748b; font-weight: 500; font-size: 14px; border: none; padding: 12px 24px; border-bottom: 2px solid transparent; }
+                .nav-tabs.sub-theme-tabs .nav-link.active { color: #83527a; border-bottom: 2px solid #83527a; background: transparent; }
+                .sub-table th { font-size: 12px; text-transform: uppercase; color: #64748b; font-weight: 500; border-top: none; }
+                .sub-table td { color: #0f172a; font-size: 14px; padding: 16px 12px; }
+                .sub-table tr:last-child td { border-bottom: none; }
+                .sub-card-header { background: white; border-bottom: 1px solid #e2e8f0; padding: 20px 24px; border-radius: 8px 8px 0 0; }
+                .sub-card-title { font-size: 16px; font-weight: 600; color: #111827; margin: 0; }
+                .badge-in-progress { background: #dcfce7 !important; color: #166534 !important; border-radius: 12px; font-size: 11px; padding: 4px 10px; font-weight: 500; }
+                .badge-churn { background: #fee2e2 !important; color: #991b1b !important; border-radius: 12px; font-size: 11px; padding: 4px 10px; font-weight: 500; }
+                .badge-paused { background: #ffedd5 !important; color: #9a3412 !important; border-radius: 12px; font-size: 11px; padding: 4px 10px; font-weight: 500; }
+                .badge-muted { background: #f1f5f9 !important; color: #475569 !important; border-radius: 12px; font-size: 11px; padding: 4px 10px; font-weight: 500; }
+            </style>
+            
+            <div id="wrap" class="py-4 sub-theme-wrap container">
+
+                        <!-- Header -->
+                        <div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-3">
+                    <div>
+                        <h1 class="sub-theme-header-title mb-1"><t t-out="subscription.plan_id.name"/> — <span style="text-transform: capitalize;"><t t-out="subscription.plan_id.billing_period"/></span></h1>
+                        <div class="d-flex align-items-center gap-2 mt-2">
+                            <span class="text-muted" style="font-size: 14px;"><t t-out="subscription.name"/></span>
+                            
+                            <t t-set="state_label" t-value="dict(subscription._fields['subscription_state'].selection).get(subscription.subscription_state)"/>
+                            <t t-if="subscription.subscription_state in ['3_progress', '5_renewed']">
+                                <span class="badge badge-in-progress"><i class="fa fa-circle" style="font-size: 6px; vertical-align: middle; margin-right: 4px; margin-bottom: 2px;"></i> <t t-out="state_label"/></span>
+                            </t>
+                            <t t-elif="subscription.subscription_state in ['2_renewal', '7_upsell', '4_paused']">
+                                <span class="badge badge-paused"><i class="fa fa-circle" style="font-size: 6px; vertical-align: middle; margin-right: 4px; margin-bottom: 2px;"></i> <t t-out="state_label"/></span>
+                            </t>
+                            <t t-elif="subscription.subscription_state in ['6_churn', '8_blocked']">
+                                <span class="badge badge-churn"><i class="fa fa-circle" style="font-size: 6px; vertical-align: middle; margin-right: 4px; margin-bottom: 2px;"></i> <t t-out="state_label"/></span>
+                            </t>
+                            <t t-else="">
+                                <span class="badge badge-muted"><i class="fa fa-circle" style="font-size: 6px; vertical-align: middle; margin-right: 4px; margin-bottom: 2px;"></i> <t t-out="state_label"/></span>
+                            </t>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <t t-if="subscription.subscription_state == '3_progress' and subscription.plan_id.is_add_products and subscription.upsell_count &gt; 0 and any(inv.state != 'cancel' for inv in subscription.invoice_ids)">
+                            <form t-attf-action="/my/subscription/#{subscription.id}/upsell" method="POST" class="d-inline">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <button type="submit" class="btn" style="background-color: #83527a; color: white; font-weight: 500; font-size: 14px; border-radius: 6px; border: none;">Upsell</button>
+                            </form>
+                        </t>
+                        <t t-if="subscription.subscription_state == '3_progress' and subscription.plan_id.is_pausable">
+                            <form t-attf-action="/my/subscription/#{subscription.id}/pause" method="POST" class="d-inline">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <button type="submit" class="btn" style="background-color: #83527a; color: white; font-weight: 500; font-size: 14px; border-radius: 6px; border: none;">Pause</button>
+                            </form>
+                        </t>
+                        <t t-if="subscription.subscription_state == '4_paused' and subscription.plan_id.is_pausable">
+                            <form t-attf-action="/my/subscription/#{subscription.id}/resume" method="POST" class="d-inline">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <button type="submit" class="btn" style="background-color: #83527a; color: white; font-weight: 500; font-size: 14px; border-radius: 6px; border: none;">Resume</button>
+                            </form>
+                        </t>
+                        <t t-if="subscription.subscription_state not in ['1_draft', '7_upsell', '5_renewed', '6_churn'] and subscription.plan_id.is_renew and any(inv.state != 'cancel' for inv in subscription.invoice_ids)">
+                            <form t-attf-action="/my/subscription/#{subscription.id}/renew" method="POST" class="d-inline">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <button type="submit" class="btn" style="background-color: #83527a; color: white; font-weight: 500; font-size: 14px; border-radius: 6px; border: none;">Renew</button>
+                            </form>
+                        </t>
+                    </div>
+                </div>
+
+                <!-- Tabs -->
+                <ul class="nav nav-tabs sub-theme-tabs" id="subscriptionTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button" role="tab" aria-controls="overview" aria-selected="true">Overview</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="invoices-tab" data-bs-toggle="tab" data-bs-target="#invoices" type="button" role="tab" aria-controls="invoices" aria-selected="false">Invoices <t t-if="subscription.invoice_ids"><span class="badge rounded-pill bg-light text-muted ms-1"><t t-out="len(subscription.invoice_ids)"/></span></t></button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="documents-tab" data-bs-toggle="tab" data-bs-target="#documents" type="button" role="tab" aria-controls="documents" aria-selected="false">Documents</button>
+                    </li>
+                </ul>
+
+                <div class="tab-content" id="subscriptionTabsContent">
+                    <!-- OVERVIEW TAB -->
+                    <div class="tab-pane fade show active" id="overview" role="tabpanel" aria-labelledby="overview-tab">
+                        
+                        <!-- Plan Details -->
+                        <div class="sub-theme-card">
+                            <div class="sub-card-header">
+                                <h5 class="sub-card-title">Plan Details</h5>
+                            </div>
+                            <div class="card-body p-4">
+                                <div class="row">
+                                    <div class="col-md-6 pe-md-4">
+                                        <div class="d-flex mb-3">
+                                            <div style="width: 140px; color: #64748b; font-size: 14px;">Reference</div>
+                                            <div style="color: #0f172a; font-size: 14px;"><t t-out="subscription.name"/></div>
+                                        </div>
+                                        <div class="d-flex mb-3">
+                                            <div style="width: 140px; color: #64748b; font-size: 14px;">Start date</div>
+                                            <div style="color: #0f172a; font-size: 14px;" t-field="subscription.date_order" t-options="{'widget': 'date'}"/>
+                                        </div>
+                                        <div class="d-flex">
+                                            <div style="width: 140px; color: #64748b; font-size: 14px;">Next Invoice</div>
+                                            <div style="color: #0f172a; font-size: 14px;" t-field="subscription.next_invoice_date" t-options="{'widget': 'date'}"/>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 ps-md-4 mt-3 mt-md-0">
+                                        <div class="d-flex mb-3">
+                                            <div style="width: 140px; color: #64748b; font-size: 14px;">Billing cycle</div>
+                                            <div style="color: #0f172a; font-size: 14px; text-transform: capitalize;"><t t-out="subscription.plan_id.billing_period"/> - auto-renewing</div>
+                                        </div>
+                                        <div class="d-flex mb-3">
+                                            <div style="width: 140px; color: #64748b; font-size: 14px;">Payment method</div>
+                                            <div style="color: #0f172a; font-size: 14px;"><i class="fa fa-cc-visa" style="color: #1a1f71;"/> Visa ending in 4242</div>
+                                        </div>
+                                        <div class="d-flex">
+                                            <div style="width: 140px; color: #64748b; font-size: 14px;">Recurring total</div>
+                                            <div style="color: #0f172a; font-size: 14px; font-weight: 600;"><span t-field="subscription.amount_total" t-options="{'widget': 'monetary', 'display_currency': subscription.currency_id}"/> <span style="font-weight: 400; color: #64748b;">per <t t-out="subscription.plan_id.billing_period"/></span></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Included Products -->
+                        <div class="sub-theme-card">
+                            <div class="sub-card-header">
+                                <h5 class="sub-card-title">Included Products</h5>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table mb-0 sub-table">
+                                    <thead style="background-color: #f8fafc;">
+                                        <tr>
+                                            <th class="ps-4">Product</th>
+                                            <th>Qty</th>
+                                            <th>Unit</th>
+                                            <th class="pe-4 text-end">Subtotal</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="active_lines" t-as="line">
+                                            <tr>
+                                                <td class="ps-4">
+                                                    <t t-out="line.name or line.product_id.name"/>
+                                                </td>
+                                                <td>
+                                                    <span t-out="int(line.product_uom_qty)"/>
+                                                    <t t-if="subscription.subscription_state == '3_progress' and line.product_id.recurring_ok">
+                                                        <button class="btn btn-sm btn-link py-0 px-1 ms-1 text-muted" data-bs-toggle="modal" t-attf-data-bs-target="#changeSeatsModal_#{line.id}" title="Change Seats">
+                                                            <i class="fa fa-pencil"/>
+                                                        </button>
+                                                        <!-- Change Seats Modal -->
+                                                        <div class="modal fade" t-attf-id="changeSeatsModal_#{line.id}" tabindex="-1" aria-hidden="true">
+                                                            <div class="modal-dialog modal-dialog-centered">
+                                                                <div class="modal-content border-0 shadow" style="border-radius: 12px;">
+                                                                    <form t-attf-action="/my/subscription/#{subscription.id}/change_seats" method="POST">
+                                                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                                        <input type="hidden" name="line_id" t-att-value="line.id"/>
+                                                                        <div class="modal-header border-0 pb-0 pt-4 px-4">
+                                                                            <h5 class="modal-title font-weight-bold" style="color: #111827;">Update Quantity</h5>
+                                                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                                        </div>
+                                                                        <div class="modal-body py-3 px-4">
+                                                                            <p class="text-muted small">Update the number of seats for <strong style="color: #111827;" t-out="line.product_id.name"/>. Mid-cycle additions will be prorated on your next invoice.</p>
+                                                                            <div class="mb-3">
+                                                                                <label class="form-label font-weight-bold" style="color: #334155;">New Quantity</label>
+                                                                                <input type="number" class="form-control" name="new_quantity" t-att-value="int(line.product_uom_qty)" step="1" min="1" required="1" style="border-radius: 6px; border: 1px solid #e2e8f0;"/>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="modal-footer border-0 pb-4 px-4 pt-0">
+                                                                            <button type="button" class="btn btn-light" style="border-radius: 6px; font-weight: 500;" data-bs-dismiss="modal">Cancel</button>
+                                                                            <button type="submit" class="btn" style="background-color: #83527a; color: white; border-radius: 6px; font-weight: 500;">Confirm Change</button>
+                                                                        </div>
+                                                                    </form>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </t>
+                                                </td>
+                                                <td><span t-field="line.price_unit" t-options="{'widget': 'monetary', 'display_currency': subscription.currency_id}"/></td>
+                                                <td class="pe-4 text-end"><span t-field="line.price_subtotal" t-options="{'widget': 'monetary', 'display_currency': subscription.currency_id}"/></td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td colspan="4" class="px-4 py-4" style="border-top: 1px solid #e2e8f0;">
+                                                <div class="d-flex justify-content-end mb-2">
+                                                    <div style="width: 120px; color: #64748b; font-size: 14px; text-align: right; padding-right: 24px;">Subtotal</div>
+                                                    <div style="width: 80px; color: #0f172a; font-size: 14px; text-align: right;">
+                                                        <t t-set="subtotal" t-value="sum(l.price_subtotal for l in active_lines)"/>
+                                                        <span t-out="subtotal" t-options="{'widget': 'monetary', 'display_currency': subscription.currency_id}"/>
+                                                    </div>
+                                                </div>
+                                                <div class="d-flex justify-content-end mb-3">
+                                                    <div style="width: 120px; color: #64748b; font-size: 14px; text-align: right; padding-right: 24px;">Tax</div>
+                                                    <div style="width: 80px; color: #0f172a; font-size: 14px; text-align: right;">
+                                                        <t t-set="tax" t-value="sum(l.price_tax for l in active_lines)"/>
+                                                        <span t-out="tax" t-options="{'widget': 'monetary', 'display_currency': subscription.currency_id}"/>
+                                                    </div>
+                                                </div>
+                                                <div class="d-flex justify-content-end font-weight-bold">
+                                                    <div style="width: 120px; color: #111827; font-size: 14px; text-align: right; padding-right: 24px;">Total</div>
+                                                    <div style="width: 80px; color: #111827; font-size: 14px; text-align: right;">
+                                                        <span t-out="subtotal + tax" t-options="{'widget': 'monetary', 'display_currency': subscription.currency_id}"/>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Upcoming Invoice Preview Engine -->
+                        <div t-if="preview" class="sub-theme-card">
+                            <div class="sub-card-header d-flex justify-content-between align-items-center">
+                                <h5 class="sub-card-title">Next Billing Forecast</h5>
+                                <span class="badge" style="background-color: #f1f5f9; color: #475569; font-weight: 500; font-size: 11px;">PROJECTIONS</span>
+                            </div>
+                            <div class="card-body p-4" style="border-bottom: 1px solid #e2e8f0;">
+                                <small class="text-muted">Estimated next invoice details scheduled for <span class="font-weight-bold" style="color: #111827;" t-out="preview['next_invoice_date']"/></small>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table mb-0 sub-table">
+                                    <thead style="background-color: #f8fafc;">
+                                        <tr>
+                                            <th class="ps-4">Forecasted Product</th>
+                                            <th>Qty</th>
+                                            <th>Unit Price</th>
+                                            <th class="pe-4 text-end">Subtotal</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="preview['lines']" t-as="line">
+                                            <tr>
+                                                <td class="ps-4" style="color: #111827;"><t t-out="line['product_name']"/></td>
+                                                <td><t t-out="line['quantity']"/></td>
+                                                <td><span t-out="line['price_unit']" t-options="{'widget': 'monetary', 'display_currency': subscription.currency_id}"/></td>
+                                                <td class="pe-4 text-end">
+                                                    <span t-out="line['subtotal']" t-options="{'widget': 'monetary', 'display_currency': subscription.currency_id}"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr t-if="preview['discount_amount'] > 0">
+                                            <td colspan="3" class="px-4 text-end" style="color: #16a34a; font-size: 14px;">Coupon Discount (<t t-out="preview['coupon_code']"/>):</td>
+                                            <td class="pe-4 text-end" style="color: #16a34a; font-size: 14px;">-<span t-out="preview['discount_amount']" t-options="{'widget': 'monetary', 'display_currency': subscription.currency_id}"/></td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="3" class="px-4 text-end" style="color: #64748b; font-size: 14px;">Estimated Taxes:</td>
+                                            <td class="pe-4 text-end" style="color: #64748b; font-size: 14px;"><span t-out="preview['tax_amount']" t-options="{'widget': 'monetary', 'display_currency': subscription.currency_id}"/></td>
+                                        </tr>
+                                        <tr style="background-color: #f8fafc;">
+                                            <td colspan="3" class="px-4 py-3 text-end font-weight-bold" style="color: #111827; font-size: 14px;">Forecasted Total Due:</td>
+                                            <td class="pe-4 py-3 text-end font-weight-bold" style="color: #111827; font-size: 16px;">
+                                                <span t-out="preview['grand_total']" t-options="{'widget': 'monetary', 'display_currency': subscription.currency_id}"/>
+                                            </td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Footer Actions -->
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mt-5 mb-3 p-4 bg-white border" style="border-radius: 8px; border-color: #e2e8f0 !important;">
+                            <t t-if="subscription.subscription_state not in ('6_churn',) and subscription.plan_id.is_closable">
+                                <div style="color: #64748b; font-size: 13px;" class="mb-3 mb-md-0">
+                                    Need to stop this subscription? You can close it at any time. Active until the end of the billing period.
+                                </div>
+                                <button type="button" class="btn" data-bs-toggle="modal" data-bs-target="#cancelModal" style="border: 1px solid #ef4444; color: #ef4444; background-color: transparent; border-radius: 6px; font-size: 14px; font-weight: 500;">
+                                    Close Subscription
+                                </button>
+                            </t>
+                            <t t-elif="subscription.subscription_state in ('6_churn',)">
+                                <t t-if="not subscription.close_signature">
+                                    <div class="alert alert-warning mb-0" style="font-size: 13px; border-radius: 6px; flex-grow: 1; text-align: left; padding: 10px 15px; color: #856404; background-color: #fff3cd; border-color: #ffeeba;">
+                                        <strong>Action Required:</strong> Please provide your final signature to complete the cancellation process.
+                                    </div>
+                                    <a t-att-href="subscription.get_portal_url(suffix='/close_signature')" class="btn ms-3" style="background-color: #875A7B; color: white; border-radius: 6px; font-size: 14px; font-weight: 500; white-space: nowrap;">
+                                        <i class="fa fa-pencil me-1"></i> Sign Document
+                                    </a>
+                                </t>
+                                <t t-else="">
+                                    <div class="text-muted small w-100 text-center" style="color: #64748b !important;">
+                                        <i class="fa fa-check-circle me-1" style="color: #10b981;"></i> Subscription is closed and cancellation signature has been recorded.
+                                    </div>
+                                </t>
+                            </t>
+                        </div>
+                    </div> <!-- End Overview -->
+
+                    <!-- INVOICES TAB -->
+                    <div class="tab-pane fade" id="invoices" role="tabpanel" aria-labelledby="invoices-tab">
+                        <div class="sub-theme-card mt-3">
+                            <div class="card-body p-0">
+                                <t t-if="not subscription.invoice_ids">
+                                    <div class="p-5 text-center text-muted">No invoices generated yet.</div>
+                                </t>
+                                <t t-if="subscription.invoice_ids">
+                                    <div class="table-responsive">
+                                        <table class="table mb-0 sub-table">
+                                            <thead style="background-color: #f8fafc;">
+                                                <tr>
+                                                    <th class="ps-4">Invoice</th>
+                                                    <th>Date</th>
+                                                    <th>Status</th>
+                                                    <th class="pe-4 text-end">Amount</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-foreach="subscription.invoice_ids" t-as="inv">
+                                                    <tr>
+                                                        <td class="ps-4" style="color: #111827; font-weight: 500;"><t t-out="inv.name"/></td>
+                                                        <td><span t-field="inv.invoice_date" t-options="{'widget': 'date'}"/></td>
+                                                        <td>
+                                                            <span t-if="inv.payment_state == 'paid'" class="badge badge-in-progress">Paid</span>
+                                                            <span t-else="" class="badge badge-paused">Unpaid</span>
+                                                        </td>
+                                                        <td class="pe-4 text-end" style="color: #111827; font-weight: 500;">
+                                                            <span t-field="inv.amount_total" t-options="{'widget': 'monetary', 'display_currency': inv.currency_id}"/>
+                                                        </td>
+                                                    </tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DOCUMENTS TAB -->
+                    <div class="tab-pane fade" id="documents" role="tabpanel" aria-labelledby="documents-tab">
+                        <div class="sub-theme-card mt-3">
+                            <div class="card-body p-0">
+                                <t t-if="not subscription.picking_ids">
+                                    <div class="p-5 text-center text-muted">No deliveries created for this plan.</div>
+                                </t>
+                                <t t-if="subscription.picking_ids">
+                                    <div class="table-responsive">
+                                        <table class="table mb-0 sub-table">
+                                            <thead style="background-color: #f8fafc;">
+                                                <tr>
+                                                    <th class="ps-4">Reference</th>
+                                                    <th>Origin</th>
+                                                    <th class="pe-4 text-end">Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-foreach="subscription.picking_ids" t-as="pick">
+                                                    <tr>
+                                                        <td class="ps-4" style="color: #111827; font-weight: 500;"><t t-out="pick.name"/></td>
+                                                        <td><t t-out="pick.origin"/></td>
+                                                        <td class="pe-4 text-end">
+                                                            <span t-if="pick.state == 'done'" class="badge badge-in-progress">Shipped</span>
+                                                            <span t-elif="pick.state == 'assigned'" class="badge" style="background: #e0f2fe; color: #0369a1; border-radius: 12px; padding: 4px 10px; font-weight: 500;">Ready</span>
+                                                            <span t-else="" class="badge bg-light text-muted" style="border-radius: 12px; padding: 4px 10px; font-weight: 500;"><t t-out="pick.state"/></span>
+                                                        </td>
+                                                    </tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+
+                </div> <!-- End Tab Content -->
+
+                <!-- Cancellation Modal -->
+                <div class="modal fade" id="cancelModal" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content border-0 shadow" style="border-radius: 12px;">
+                            <form t-attf-action="/my/subscription/#{subscription.id}/cancel" method="POST">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <div class="modal-header border-0 pb-0 pt-4 px-4">
+                                    <h5 class="modal-title font-weight-bold" style="color: #111827;">Close Subscription</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body py-3 px-4">
+                                    <p class="text-muted small mb-4">We are sorry to see you go! Please share why you are cancelling to help us improve our services.</p>
+                                    <div class="mb-3">
+                                        <label for="close_reason" class="form-label font-weight-bold" style="color: #334155;">Cancellation Reason</label>
+                                        <select class="form-select" style="border: 1px solid #e2e8f0; border-radius: 6px;" id="close_reason" name="close_reason_id" required="1">
+                                            <option value="">-- Select a reason --</option>
+                                            <t t-foreach="close_reasons" t-as="reason">
+                                                <option t-att-value="reason.id"><t t-out="reason.name"/></option>
+                                            </t>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="modal-footer border-0 pb-4 px-4 pt-0">
+                                    <button type="button" class="btn btn-light" style="border-radius: 6px; font-weight: 500;" data-bs-dismiss="modal">Keep Subscription</button>
+                                    <button type="submit" class="btn" style="background-color: #ef4444; color: white; border-radius: 6px; font-weight: 500;">Confirm Closure</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Optional Plans Section -->
+                <t t-if="subscription.plan_id.optional_plan_ids and subscription.subscription_state in ('3_progress', '4_paused')">
+                    <div class="mt-5 mb-4 px-3 px-md-0">
+                        <h4 class="font-weight-bold" style="color: #111827; margin-bottom: 20px;"><i class="fa fa-level-up me-2 text-primary"/>Looking to Upgrade?</h4>
+                        <div class="row">
+                            <t t-foreach="subscription.plan_id.optional_plan_ids" t-as="opt_plan">
+                                <div class="col-md-6 col-lg-4 mb-4">
+                                    <div class="card h-100 shadow-sm border" style="border-radius: 12px; border-color: #e2e8f0;">
+                                        <div class="card-body d-flex flex-column">
+                                            <h5 class="card-title font-weight-bold" style="color: #1f2937;"><t t-out="opt_plan.name"/></h5>
+                                            <p class="text-muted small mb-4 flex-grow-1">
+                                                <t t-if="opt_plan.product_id">
+                                                    Starting from <span t-field="opt_plan.product_id.list_price" t-options="{'widget': 'monetary', 'display_currency': subscription.currency_id}"/> / <t t-out="opt_plan.billing_period_value"/> <t t-out="opt_plan.billing_period_unit"/>
+                                                </t>
+                                            </p>
+                                            <a t-attf-href="/subscriptions/checkout/#{opt_plan.id}?clear=1" class="btn w-100 mt-auto" style="background-color: #f1f5f9; color: #334155; border-radius: 6px; font-weight: 500; border: 1px solid #cbd5e1;">
+                                                View Plan Details
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </t>
+
+            </div> <!-- End Wrap -->
+        </t>
+    </template>
+
+    <!-- Pricing Page Template -->
+    <template id="subscription_plans_page" name="Subscription Plans">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <style>
+                .pricing-page-new {
+                    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+                    background: #f8f9fa;
+                    padding: 2rem 1rem 6rem;
+                    min-height: calc(100vh - 72px);
+                }
+                .pricing-header {
+                    text-align: center;
+                    margin-bottom: 3rem;
+                }
+                .pricing-pill-top {
+                    background: #fdf2f6;
+                    color: #875A7B;
+                    font-size: 10px;
+                    font-weight: 700;
+                    text-transform: uppercase;
+                    letter-spacing: 0.15em;
+                    padding: 6px 16px;
+                    border-radius: 20px;
+                    display: inline-block;
+                    margin-bottom: 1rem;
+                }
+                .pricing-header h1 {
+                    font-size: 2.5rem;
+                    font-weight: 700;
+                    color: #111827;
+                    margin-bottom: 0.75rem;
+                    letter-spacing: -0.02em;
+                }
+                .pricing-header p {
+                    font-size: 1.1rem;
+                    color: #64748b;
+                    max-width: 600px;
+                    margin: 0 auto;
+                    line-height: 1.5;
+                }
+                
+                .plan-grid-2 {
+                    display: grid;
+                    grid-template-columns: repeat(2, 1fr);
+                    gap: 1.25rem;
+                    max-width: 800px;
+                    margin: 0 auto;
+                }
+                @media (max-width: 768px) {
+                    .plan-grid-2 { grid-template-columns: 1fr; }
+                }
+                
+                .plan-card-2 {
+                    background: white;
+                    border: 2px solid #e2e8f0;
+                    border-radius: 16px;
+                    position: relative;
+                    display: flex;
+                    flex-direction: column;
+                    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+                    margin-top: 14px;
+                }
+                
+                .plan-card-2.popular {
+                    border: 2px solid #754b66;
+                    box-shadow: 0 25px 50px -12px rgba(113, 75, 103, 0.45);
+                    transform: scale(1.02);
+                    z-index: 1;
+                }
+                
+                .popular-badge-2 {
+                    position: absolute;
+                    top: -12px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    background: #905d81;
+                    color: white;
+                    font-size: 10px;
+                    font-weight: 700;
+                    text-transform: uppercase;
+                    letter-spacing: 0.1em;
+                    padding: 5px 24px;
+                    border-radius: 20px;
+                    z-index: 10;
+                    white-space: nowrap;
+                    box-shadow: 0 4px 10px rgba(113, 75, 103, 0.25);
+                }
+                
+                .plan-top {
+                    padding: 1.25rem 1.5rem 1rem;
+                    text-align: center;
+                    border-bottom: 1px solid #f1f5f9;
+                    border-top-left-radius: 15px;
+                    border-top-right-radius: 15px;
+                    position: relative;
+                }
+                .plan-card-2.popular .plan-top {
+                    background: linear-gradient(145deg, #8c5d80 0%, #5a3a52 100%);
+                    border-bottom: none;
+                    color: white;
+                    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+                }
+                
+                .plan-interval {
+                    font-size: 11px;
+                    font-weight: 700;
+                    text-transform: uppercase;
+                    letter-spacing: 0.1em;
+                    color: #64748b;
+                    margin-bottom: 0.5rem;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 8px;
+                }
+                .plan-card-2.popular .plan-interval {
+                    color: white;
+                }
+                .plan-interval .dot {
+                    width: 6px; height: 6px; border-radius: 50%; background: #714B67;
+                }
+                .plan-card-2.popular .plan-interval .dot {
+                    background: #00A09D;
+                }
+                
+                .plan-price-2 {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 2px;
+                    flex-wrap: nowrap;
+                }
+                .plan-price-2 .currency {
+                    font-size: 1.25rem;
+                    font-weight: 600;
+                    align-self: flex-start;
+                    margin-top: 0.35rem;
+                    color: #111827;
+                }
+                .plan-card-2.popular .plan-price-2 .currency { color: white; }
+                
+                .plan-price-2 .amount {
+                    font-size: 3.2rem;
+                    font-weight: 700;
+                    color: #111827;
+                    line-height: 1;
+                    letter-spacing: -0.04em;
+                    white-space: nowrap;
+                }
+                .plan-card-2.popular .plan-price-2 .amount { color: white; }
+                
+                .plan-price-2 .period {
+                    font-size: 0.8rem;
+                    font-weight: 600;
+                    color: #64748b;
+                    align-self: flex-end;
+                    margin-bottom: 0.6rem;
+                    margin-left: 2px;
+                    white-space: nowrap;
+                }
+                .plan-card-2.popular .plan-price-2 .period { color: rgba(255,255,255,0.8); }
+                
+                .plan-bottom {
+                    padding: 1.5rem 1.5rem 1.5rem;
+                    display: flex;
+                    flex-direction: column;
+                    flex: 1;
+                    background: white;
+                    border-bottom-left-radius: 15px;
+                    border-bottom-right-radius: 15px;
+                }
+                
+                .billed-pill {
+                    background: #e6f6f5;
+                    color: #00A09D;
+                    font-size: 10px;
+                    font-weight: 700;
+                    padding: 4px 12px;
+                    border-radius: 20px;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 6px;
+                    margin: 0 auto 1rem;
+                    text-transform: uppercase;
+                    letter-spacing: 0.05em;
+                }
+                
+                .plan-features-2 {
+                    list-style: none; padding: 0; margin: 0 0 1rem;
+                }
+                .plan-features-2 li {
+                    display: flex; align-items: flex-start; gap: 10px; margin-bottom: 0.75rem;
+                    font-size: 14px; color: #334155; font-weight: 500;
+                }
+                .check-circle {
+                    width: 18px; height: 18px; border-radius: 50%;
+                    background: #00A09D; color: white;
+                    display: flex; align-items: center; justify-content: center;
+                    font-size: 9px; flex-shrink: 0;
+                    margin-top: 2px;
+                }
+                
+                .plan-btn-2 {
+                    width: 100%;
+                    padding: 12px;
+                    border-radius: 6px;
+                    font-size: 14px;
+                    font-weight: 600;
+                    text-align: center;
+                    text-decoration: none;
+                    transition: all 0.2s;
+                    margin-top: auto;
+                    display: inline-block;
+                }
+                .btn-outline {
+                    background: white;
+                    border: 1px solid #714B67;
+                    color: #714B67;
+                }
+                .btn-outline:hover {
+                    background: #fdfafc;
+                    color: #5F3F57;
+                    text-decoration: none;
+                }
+                .btn-solid {
+                    background: #714B67;
+                    border: 1px solid #714B67;
+                    color: white;
+                }
+                .btn-solid:hover {
+                    background: #5F3F57;
+                    color: white;
+                    text-decoration: none;
+                .seat-input-no-spin::-webkit-outer-spin-button,
+                .seat-input-no-spin::-webkit-inner-spin-button {
+                    -webkit-appearance: none !important;
+                    margin: 0 !important;
+                }
+                .seat-input-no-spin {
+                    -moz-appearance: textfield !important;
+                }
+            </style>
+
+            <div id="wrap" class="oe_structure oe_empty pricing-page-new">
+                <div class="container">
+                    <div class="pricing-header position-relative">
+                        <div class="pricing-pill-top">PLANS &amp; PRICING</div>
+                        <h1>Choose Your Perfect Plan</h1>
+                        <p>Unlock robust scaling and premium workflows. Switch or cancel anytime.</p>
+                    </div>
+                    
+                    <t t-if="not request.env.user._is_public()">
+                        <div class="d-flex align-items-center justify-content-between mb-5 p-3 rounded shadow-sm mx-auto flex-column flex-md-row text-center text-md-start" style="background-color: #f8f3f6; max-width: 800px; border: 1px solid rgba(113, 75, 103, 0.1);">
+                            <div class="d-flex align-items-center mb-3 mb-md-0 flex-column flex-md-row">
+                                <div class="me-0 me-md-3 mb-2 mb-md-0 d-flex align-items-center justify-content-center text-white rounded-circle shadow-sm" style="background-color: #714B67; width: 45px; height: 45px; min-width: 45px;">
+                                    <i class="fa fa-refresh fs-5"></i>
+                                </div>
+                                <div>
+                                    <h5 class="mb-1 fw-bold text-dark" style="font-size: 17px;">Manage My Subscriptions</h5>
+                                    <p class="mb-0 text-muted" style="font-size: 14px;">View, update, or cancel your current subscriptions.</p>
+                                </div>
+                            </div>
+                            <a href="/my/subscriptions" class="btn text-white px-4 py-2" style="background-color: #714B67; font-size: 14px; border-radius: 6px; font-weight: 500; white-space: nowrap; transition: opacity 0.2s;" onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">
+                                Go to My Subscriptions <i class="fa fa-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </t>
+                    
+                    <div class="plan-grid-2">
+                        <t t-foreach="plans" t-as="plan">
+                            <t t-set="is_popular" t-value="plan.is_popular"/>
+                            
+                            <div t-attf-class="plan-card-2 #{'popular' if is_popular else ''}">
+                                <t t-if="is_popular">
+                                    <div class="popular-badge-2">MOST POPULAR</div>
+                                </t>
+                                
+                                <div class="plan-top">
+                                    <div class="plan-interval">
+                                        <div class="dot"></div>
+                                        <t t-out="plan.name"/>
+                                    </div>
+                                    
+                                    <div class="plan-price-2">
+                                        <t t-set="website_price" t-value="plan.product_id.list_price if plan.product_id else plan.total_price"/>
+                                        <t t-set="formatted_price" t-value="website_price"/>
+                                        <span class="currency"><t t-out="plan.currency_id.symbol"/></span>
+                                        <span class="amount"><t t-out="'{:,.2f}'.format(website_price)"/></span>
+                                        <span class="period">/<t t-out="plan.billing_period"/></span>
+                                    </div>
+                                </div>
+                                
+                                <div class="plan-bottom">
+                                    <div class="billed-pill">
+                                        <i class="fa fa-refresh"></i> Billed <span class="text-capitalize"><t t-out="plan.billing_period"/></span>
+                                    </div>
+                                    
+                                    <ul class="plan-features-2">
+                                        <t t-foreach="plan.remark_ids" t-as="rem">
+                                            <li>
+                                                <div class="check-circle"><i class="fa fa-check"></i></div>
+                                                <span><t t-out="rem.name"/></span>
+                                            </li>
+                                        </t>
+                                        <li t-if="plan.trial_period_days > 0">
+                                            <div class="check-circle"><i class="fa fa-check"></i></div>
+                                            <span><strong><t t-out="plan.trial_period_days"/>-day</strong> free trial included</span>
+                                        </li>
+                                    </ul>
+                                    
+                                    <a t-attf-href="/subscriptions/checkout/#{plan.id}?clear=1" t-attf-class="plan-btn-2 #{'btn-solid' if is_popular else 'btn-outline'}">
+                                        Choose <t t-out="plan.billing_period"/> &#8594;
+                                    </a>
+                                </div>
+                            </div>
+                        </t>
+                        
+                        <t t-if="not plans">
+                            <div class="text-center py-5" style="grid-column: 1 / -1; color: #64748b;">
+                                <i class="fa fa-rocket fa-4x mb-4" style="color: #cbd5e1;"></i>
+                                <h3 style="color: #111827;">Coming Soon</h3>
+                                <p class="lead">We are currently crafting our subscription plans.</p>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+            <!-- Checkout Page Template -->
+    <template id="subscription_checkout_page" name="Subscription Checkout">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-set="page_name" t-value="'subscriptions'"/>
+            <style>
+                .checkout-wrap { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; color: #212529; }
+                .checkout-stepper { display: flex; align-items: center; max-width: 650px; margin-bottom: 2.5rem; margin-top: 1rem; }
+                .step { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; }
+                .step-icon { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; }
+                
+                .form-control, .form-select { border: 1px solid #DEE2E6; border-radius: 6px; padding: 10px 14px; font-size: 14px; box-shadow: none; color: #212529; }
+                .form-control:focus, .form-select:focus { border-color: #875A7B; box-shadow: 0 0 0 3px rgba(135, 90, 123, 0.15); outline: none; }
+                .form-label { font-size: 13px; font-weight: 600; color: #212529; margin-bottom: 6px; }
+                
+                .section-marker { display: flex; align-items: center; gap: 10px; margin-bottom: 1.25rem; margin-top: 2rem; }
+                .section-marker .num { width: 20px; height: 20px; background: #875A7B; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+                .section-marker .lbl { font-size: 11px; font-weight: 700; color: #6C757D; letter-spacing: 0.05em; text-transform: uppercase; }
+                
+                button[name="o_payment_submit_button"] {
+                    background: #875A7B !important;
+                    color: white !important;
+                    border: none !important;
+                    border-radius: 6px !important;
+                    padding: 14px !important;
+                    font-weight: 600 !important;
+                    font-size: 15px !important;
+                    box-shadow: 0 4px 6px rgba(135, 90, 123, 0.2) !important;
+                    width: 100% !important;
+                    margin-top: 1rem !important;
+                    display: flex !important;
+                    align-items: center !important;
+                    justify-content: center !important;
+                    gap: 8px !important;
+                }
+                button[name="o_payment_submit_button"]::before {
+                    content: "\f023";
+                    font-family: FontAwesome;
+                }
+                .o_payment_form {
+                    padding: 0 !important;
+                }
+            </style>
+
+            <div id="wrap" class="oe_structure oe_empty pb-5 checkout-wrap">
+                <div class="container mt-4">
+
+                            <h2 class="font-weight-bold mb-1" style="color: #212529; font-size: 28px;">Checkout</h2>
+                    <p class="mb-4" style="color: #6C757D; font-size: 14px;">Confirm your subscription details and pay securely.</p>
+                    
+                    <div class="checkout-stepper">
+                        <div class="step step-complete">
+                            <div class="step-icon" style="background: #00A09D; color: white;"><i class="fa fa-check"></i></div>
+                            <span style="color: #212529;">Choose Plan</span>
+                        </div>
+                        <div class="flex-grow-1 mx-3" style="height: 2px; background: #00A09D;"></div>
+                        <div class="step step-active">
+                            <div class="step-icon" style="background: #875A7B; color: white;">2</div>
+                            <span style="color: #212529;">Checkout</span>
+                        </div>
+                        <div class="flex-grow-1 mx-3" style="height: 2px; background: #E9ECEF;"></div>
+                        <div class="step step-pending opacity-75">
+                            <div class="step-icon" style="background: #E9ECEF; color: #6C757D;">3</div>
+                            <span style="color: #6C757D;">Confirmation</span>
+                        </div>
+                    </div>
+                    
+                    <div id="checkout_form_container">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <div class="row align-items-start">
+                            <!-- Left Column -->
+                            <div class="col-lg-7 pr-lg-5 mb-4">
+                                <!-- Plan Configuration -->
+                                <div style="background: white; border: 1px solid #DEE2E6; border-radius: 8px; margin-bottom: 2rem; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
+                                    <!-- Gradient Header Area -->
+                                    <div class="p-4 d-flex align-items-center justify-content-between" style="background: linear-gradient(180deg, #F8F0F5 0%, #FFFFFF 100%); border-bottom: 1px solid #DEE2E6;">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div style="width: 56px; height: 56px; background: white; color: #875A7B; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border: 1px solid #f0f0f0;">
+                                                <i class="fa fa-refresh"></i>
+                                            </div>
+                                            <div>
+                                                <div class="font-weight-bold" style="font-size: 18px; color: #0f172a;"><t t-out="plan.name"/></div>
+                                                <div style="font-size: 14px; color: #64748b;"><t t-out="plan.description or 'For growing teams that need more.'"/></div>
+                                            </div>
+                                        </div>
+                                        <a href="/subscriptions" style="color: #875A7B; font-weight: 500; font-size: 15px; text-decoration: none; display: flex; align-items: center; gap: 6px;">
+                                            <i class="fa fa-pencil"></i> Change
+                                        </a>
+                                    </div>
+                                    
+                                    <!-- Configuration Area -->
+                                    <div class="p-4">
+                                        <div class="d-flex align-items-center gap-2 mb-4">
+                                            <div style="width: 24px; height: 24px; background: #875A7B; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;">1</div>
+                                            <span style="font-size: 13px; font-weight: 700; color: #64748b; letter-spacing: 0.05em; text-transform: uppercase;">Configure your plan</span>
+                                        </div>
+                                        
+                                        <div class="row">
+                                            <div class="col-sm-12">
+                                                <div class="d-flex align-items-center mb-2">
+                                                    <span style="font-size: 15px; color: #334155; font-weight: 500; margin-right: 12px;">Seats</span>
+                                                    <div class="d-flex align-items-center" style="border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; background: white; height: 42px;">
+                                                        <button type="button" id="seat-minus" style="background: transparent; border: none; border-right: 1px solid #cbd5e1; width: 44px; height: 100%; color: #64748b; font-size: 22px; font-weight: 300; outline: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s; padding-bottom: 3px;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='transparent'">-</button>
+                                                        <input type="text" class="seat-input-no-spin" id="seat-count" name="quantity" t-att-value="int(order.order_line[0].product_uom_qty) if order.order_line else 1" min="1" style="width: 54px; height: 100%; border: none; text-align: center; padding: 0; color: #0f172a; font-weight: 700; font-size: 18px; outline: none;" readonly="1"/>
+                                                        <button type="button" id="seat-plus" style="background: transparent; border: none; border-left: 1px solid #cbd5e1; width: 44px; height: 100%; color: #64748b; font-size: 20px; font-weight: 400; outline: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s; padding-bottom: 2px;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='transparent'">+</button>
+                                                    </div>
+                                                </div>
+                                                <t t-set="seat_qty_calc" t-value="int(order.order_line[0].product_uom_qty) if order.order_line else 1"/>
+                                                <t t-set="website_price" t-value="base_amount / seat_qty_calc if seat_qty_calc > 0 else (plan.product_id.list_price if plan.product_id else plan.total_price)"/>
+                                                <div style="font-size: 13px; color: #64748b;"><span style="color: #549ED6;"><span t-out="website_price" t-options="{'widget': 'monetary', 'display_currency': plan.currency_id}"/></span> per seat per <span style="color: #549ED6;"><t t-out="plan.billing_period"/></span></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 2. Billing Details -->
+                                <div style="background: white; border: 1px solid #DEE2E6; border-radius: 8px; margin-bottom: 2rem; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
+                                    <div class="p-4 pb-0 d-flex align-items-center gap-2" style="background: #ffffff;">
+                                        <div style="width: 24px; height: 24px; background: #875A7B; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;">2</div>
+                                        <span style="font-size: 13px; font-weight: 700; color: #64748b; letter-spacing: 0.05em; text-transform: uppercase;">Billing Details</span>
+                                    </div>
+                                    <div class="p-4">
+                                        <div class="row g-3 mb-4">
+                                            <div class="col-md-6">
+                                                <label for="name" class="form-label" style="font-size: 14px; font-weight: 500; color: #334155; margin-bottom: 6px;">Full Name</label>
+                                                <input type="text" class="form-control" id="name" name="name" required="1" t-att-value="partner.name if partner else (kw.get('name') if kw else '')" style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 14px; color: #0f172a;"/>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="email" class="form-label" style="font-size: 14px; font-weight: 500; color: #334155; margin-bottom: 6px;">Email</label>
+                                                <input type="email" class="form-control" id="email" name="email" required="1" t-att-value="partner.email if partner else (kw.get('email') if kw else '')" t-att-readonly="'readonly' if partner else None" style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 14px; color: #0f172a;"/>
+                                            </div>
+                                        </div>
+                                        <div class="row g-3 mb-4">
+                                            <div class="col-md-6">
+                                                <label for="company" class="form-label" style="font-size: 14px; font-weight: 500; color: #334155; margin-bottom: 6px;">Company</label>
+                                                <input type="text" class="form-control" id="company" name="company" t-att-value="partner.parent_id.name if partner and partner.parent_id else (partner.commercial_company_name if partner and partner.is_company else '')" style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 14px; color: #0f172a;"/>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="vat" class="form-label" style="font-size: 14px; font-weight: 500; color: #334155; margin-bottom: 6px;">VAT Number <span class="text-muted font-weight-normal">(optional)</span></label>
+                                                <input type="text" class="form-control" id="vat" name="vat" placeholder="e.g. EU123456789" t-att-value="partner.vat if partner else ''" style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 14px; color: #0f172a;"/>
+                                            </div>
+                                        </div>
+                                        <div class="row g-3 mb-4">
+                                            <div class="col-12">
+                                                <label for="street" class="form-label" style="font-size: 14px; font-weight: 500; color: #334155; margin-bottom: 6px;">Street Address</label>
+                                                <input type="text" class="form-control" id="street" name="street" required="1" t-att-value="partner.street if partner else (kw.get('street') if kw else '')" style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 14px; color: #0f172a;"/>
+                                            </div>
+                                        </div>
+                                        <div class="row g-3 mb-4">
+                                            <div class="col-md-6">
+                                                <label for="city" class="form-label" style="font-size: 14px; font-weight: 500; color: #334155; margin-bottom: 6px;">City</label>
+                                                <input type="text" class="form-control" id="city" name="city" required="1" t-att-value="partner.city if partner else (kw.get('city') if kw else '')" style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 14px; color: #0f172a;"/>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="zip" class="form-label" style="font-size: 14px; font-weight: 500; color: #334155; margin-bottom: 6px;">ZIP / Postal Code</label>
+                                                <input type="text" class="form-control" id="zip" name="zip" required="1" t-att-value="partner.zip if partner else (kw.get('zip') if kw else '')" style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 14px; color: #0f172a;"/>
+                                            </div>
+                                        </div>
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label for="state_id" class="form-label" style="font-size: 14px; font-weight: 500; color: #334155; margin-bottom: 6px;">State / Region</label>
+                                                <select class="form-select" id="state_id" name="state_id" style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 14px; color: #0f172a;">
+                                                    <option value="">Select...</option>
+                                                    <t t-foreach="states" t-as="state">
+                                                        <option
+                                                            t-att-value="state.id"
+                                                            t-att-data-country="state.country_id.id"
+                                                            t-att-selected="partner and partner.state_id and partner.state_id.id == state.id"
+                                                            t-out="state.name"
+                                                        />
+                                                    </t>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="country_id" class="form-label" style="font-size: 14px; font-weight: 500; color: #334155; margin-bottom: 6px;">Country</label>
+                                                <select class="form-select" id="country_id" name="country_id" required="1" style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 14px; color: #0f172a;">
+                                                    <option value="">Select...</option>
+                                                    <t t-foreach="countries" t-as="country">
+                                                        <option t-att-value="country.id" t-att-selected="(partner and partner.country_id and partner.country_id.id == country.id) or (kw and kw.get('country_id') == str(country.id))" t-out="country.name"/>
+                                                    </t>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 3. Payment Method -->
+                                <div style="background: white; border: 1px solid #DEE2E6; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
+                                    <div class="p-4 border-bottom d-flex align-items-center gap-2" style="background: #ffffff; border-bottom: 1px solid #DEE2E6;">
+                                        <div style="width: 24px; height: 24px; background: #875A7B; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;">3</div>
+                                        <span style="font-size: 13px; font-weight: 700; color: #64748b; letter-spacing: 0.05em; text-transform: uppercase;">Payment Method</span>
+                                    </div>
+                                    <div class="p-4">
+                                        <!-- Native Odoo Payment Gateway Integration -->
+                                        <div id="payment_method" class="o_not_editable">
+                                            <style>
+                                                #payment_method button[name="o_payment_submit_button"] {
+                                                    display: none !important;
+                                                }
+                                            </style>
+                                            <t t-call="payment.form"/>
+                                        </div>
+                                        <t t-if="not (payment_methods_sudo or tokens_sudo)">
+                                            <div class="alert alert-warning mt-3 border-0 shadow-sm" style="border-radius: 8px;">
+                                                <i class="fa fa-exclamation-triangle me-2"></i> No payment providers are fully configured. Please configure a payment provider (e.g. Stripe, Demo Simulator, Wire Transfer) in the backend.
+                                            </div>
+                                        </t>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Right Column (Order Summary) -->
+                            <div class="col-lg-5">
+                                <t t-if="coupon_error">
+                                    <div class="alert alert-danger shadow-sm mb-3" role="alert">
+                                        <i class="fa fa-exclamation-triangle me-2"></i> <span t-out="coupon_error"/>
+                                    </div>
+                                </t>
+                                
+                                <div style="background: white; border: 1px solid #E9ECEF; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); overflow: hidden;">
+                                    <div class="p-4 border-bottom d-flex justify-content-between align-items-center" style="background: white;">
+                                        <h5 class="font-weight-bold mb-0" style="color: #212529; font-size: 16px;">Order Summary</h5>
+                                        <span class="badge" style="background: #F2EAEE; color: #875A7B; font-size: 11px; padding: 5px 8px; border-radius: 4px;"><t t-out="plan.code"/></span>
+                                    </div>
+                                    
+                                    <div class="p-4">
+                                        <t t-set="seat_qty" t-value="int(order.order_line[0].product_uom_qty) if order.order_line else 1"/>
+                                        <t t-set="subtotal" t-value="base_amount"/>
+                                        <t t-set="website_price" t-value="base_amount / seat_qty if seat_qty > 0 else 0"/>
+                                        <div class="d-flex justify-content-between align-items-start mb-1">
+                                            <div>
+                                                <div class="font-weight-bold" style="color: #212529; font-size: 15px;"><t t-out="plan.name"/></div>
+                                                <div class="text-muted" style="font-size: 12px;"><span id="summary_seat_qty"><t t-out="seat_qty"/></span> seat(s) × <span t-out="website_price" t-options="{'widget': 'monetary', 'display_currency': plan.currency_id}"/> / <t t-out="plan.billing_period"/></div>
+                                            </div>
+                                            <div class="font-weight-bold" style="color: #212529; font-size: 15px;">
+                                                <span id="summary_subtotal_top" t-out="subtotal" t-options="{'widget': 'monetary', 'display_currency': plan.currency_id}"/>
+                                            </div>
+                                        </div>
+                                        
+                                        <hr style="border-color: #E9ECEF; margin: 1.5rem 0;"/>
+                                        
+                                        <!-- Promo Code Toggle -->
+                                        <div class="mb-3">
+                                            <a href="#" id="toggle_promo_code" style="color: #875A7B; font-size: 14px; font-weight: 500; text-decoration: none;">
+                                                <i class="fa fa-tag me-1"></i> Have a promo code?
+                                            </a>
+                                            <div id="promo_code_container" class="mt-2" style="display: none;">
+                                                <div class="d-flex">
+                                                    <input type="text" class="form-control" id="promo_code_input" placeholder="Enter code" style="border: 1px solid #cbd5e1; border-radius: 6px 0 0 6px; box-shadow: none; font-size: 14px;"/>
+                                                    <button type="button" id="apply_promo_btn" class="btn" style="background: #334155; color: white; border-radius: 0 6px 6px 0; font-size: 14px; font-weight: 500; border: 1px solid #334155;">Apply</button>
+                                                </div>
+                                                <div id="promo_message" style="font-size: 13px; margin-top: 5px;"></div>
+                                            </div>
+                                        </div>
+
+                                        <div class="d-flex justify-content-between mb-3" style="font-size: 14px; color: #495057;">
+                                            <span>Subtotal</span>
+                                            <span class="font-weight-bold" style="color: #212529;"><span id="summary_subtotal_bottom" t-out="subtotal" t-options="{'widget': 'monetary', 'display_currency': plan.currency_id}"/></span>
+                                        </div>
+                                        
+                                        <!-- Dynamic Discount Row -->
+                                        <div id="discount_row" class="d-flex justify-content-between mb-3 text-success" style="font-size: 14px;" t-attf-style="{{ 'display: none !important;' if not discount_amount else '' }}">
+                                            <span id="discount_label">Discount</span>
+                                            <span class="font-weight-bold">-<span id="discount_amount"><t t-out="discount_amount" t-options="{'widget': 'monetary', 'display_currency': plan.currency_id}"/></span></span>
+                                        </div>
+
+                                        <t t-if="plan.trial_period_days > 0">
+                                            <div class="d-flex justify-content-between mb-3 text-success" style="font-size: 14px;">
+                                                <span><t t-out="plan.trial_period_days"/>-Day Free Trial</span>
+                                                <span class="font-weight-bold">-<span id="free_trial_amount" t-out="subtotal" t-options="{'widget': 'monetary', 'display_currency': plan.currency_id}"/></span>
+                                            </div>
+                                            <t t-set="subtotal" t-value="0.0"/>
+                                        </t>
+
+                                        <!-- Taxes Row -->
+                                        <div id="taxes_row" class="d-flex justify-content-between mb-3 text-muted" style="font-size: 14px;" t-attf-style="{{ 'display: none !important;' if order.amount_tax == 0 or plan.trial_period_days > 0 else '' }}">
+                                            <span>Taxes</span>
+                                            <span class="font-weight-bold" id="taxes_amount"><span t-out="order.amount_tax" t-options="{'widget': 'monetary', 'display_currency': plan.currency_id}"/></span>
+                                        </div>
+                                        
+                                        <hr style="border-color: #E9ECEF; margin: 1.5rem 0;"/>
+                                        
+                                        <div class="d-flex justify-content-between align-items-end mb-1">
+                                            <div class="font-weight-bold" style="color: #212529; font-size: 16px;">Total</div>
+                                            <div class="font-weight-bold" style="color: #212529; font-size: 20px;" id="total_amount">
+                                                <t t-set="grand_total" t-value="0.0 if plan.trial_period_days > 0 else order.amount_total"/>
+                                                <span t-out="grand_total" t-options="{'widget': 'monetary', 'display_currency': plan.currency_id}"/>
+                                            </div>
+                                        </div>
+                                        <div class="text-muted mb-4" style="font-size: 12px;">
+                                            <t t-if="plan.trial_period_days &gt; 0">
+                                                Charged <span t-out="0.0" t-options="{'widget': 'monetary', 'display_currency': plan.currency_id}"/> today, then regular price every <t t-out="plan.billing_period"/> starting in <t t-out="plan.trial_period_days"/> days.
+                                            </t>
+                                            <t t-else="">
+                                                Charged today, then every <t t-out="plan.billing_period"/>
+                                            </t>
+                                        </div>
+
+                                        <!-- Pay Button -->
+                                        <button
+                                            type="button"
+                                            id="summary_pay_btn"
+                                            class="btn w-100 mb-2"
+                                            style="background: #875A7B; color: white; border-radius: 8px; padding: 14px; font-weight: 700; font-size: 16px; border: none; box-shadow: 0 4px 12px rgba(135,90,123,0.25); display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;"
+                                            onclick="document.querySelector('button[name=\'o_payment_submit_button\']') &amp;&amp; document.querySelector('button[name=\'o_payment_submit_button\']').click();"
+                                        >
+                                            <i class="fa fa-lock"></i>
+                                            <t t-if="plan.trial_period_days > 0">
+                                                Start Free Trial
+                                            </t>
+                                            <t t-else="">
+                                                Pay
+                                                <span>
+                                                    <t t-set="grand_total_btn" t-value="order.amount_total"/>
+                                                    <t t-out="grand_total_btn" t-options="{'widget': 'monetary', 'display_currency': plan.currency_id}"/>
+                                                </span>
+                                            </t>
+                                        </button>
+
+                                        <!-- Terms text -->
+                                        <div class="text-center mb-3" style="color: #94a3b8; font-size: 12px; line-height: 1.5;">
+                                            By clicking pay, you agree to the
+                                            <a href="/terms" style="color: #875A7B; text-decoration: underline;">Terms of Service</a>
+                                            and authorize recurring charges.
+                                        </div>
+
+                                        <hr style="border-color: #E9ECEF; margin: 0.75rem 0;"/>
+
+                                        <div class="d-flex justify-content-center gap-4 mt-2" style="font-size: 12px; font-weight: 600;">
+                                            <div style="color: #00A09D;"><i class="fa fa-lock me-1"></i> Secure payment</div>
+                                            <div style="color: #00A09D;"><i class="fa fa-refresh me-1"></i> Cancel anytime</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <script type="text/javascript">
+                        document.addEventListener('DOMContentLoaded', function() {
+                            const countrySelect = document.getElementById('country_id');
+                            const stateSelect = document.getElementById('state_id');
+                            
+                            // Store all state options with their country data-attribute
+                            const allStateOptions = Array.from(stateSelect.querySelectorAll('option[data-country]'));
+                            
+                            // Configuration handlers (Seats and Cycle)
+                            function updateConfig(seats, cycle) {
+                                // Disable interactions and show loading state
+                                document.getElementById('seat-count').style.opacity = '0.5';
+                                
+                                fetch('/subscriptions/checkout/update_config', {
+                                    method: 'POST',
+                                    headers: {'Content-Type': 'application/json'},
+                                    body: JSON.stringify({
+                                        params: {
+                                            plan_id: parseInt('<t t-out="plan.id"/>'),
+                                            seats: seats,
+                                            cycle: cycle
+                                        }
+                                    })
+                                }).then(res => res.json()).then(data => {
+                                    if(data.result &amp;&amp; data.result.success) {
+                                        if (data.result.redirect) {
+                                            window.location.href = data.result.redirect;
+                                        } else {
+                                            if (seats !== null) {
+                                                document.getElementById('seat-count').value = seats;
+                                            }
+                                            updateSummaryUI(data.result);
+                                            document.getElementById('seat-count').style.opacity = '1';
+                                        }
+                                    } else if (data.result &amp;&amp; data.result.error) {
+                                        alert(data.result.error);
+                                        document.getElementById('seat-count').style.opacity = '1';
+                                    }
+                                }).catch(() => {
+                                    document.getElementById('seat-count').style.opacity = '1';
+                                });
+                            }
+
+                            document.getElementById('seat-minus')?.addEventListener('click', () => {
+                                let val = parseInt(document.getElementById('seat-count').value);
+                                if(val > 1) updateConfig(val - 1, null);
+                            });
+                            
+                            document.getElementById('seat-plus')?.addEventListener('click', () => {
+                                let val = parseInt(document.getElementById('seat-count').value);
+                                updateConfig(val + 1, null);
+                            });
+                            
+                            document.getElementById('cycle-monthly')?.addEventListener('click', () => {
+                                if ('<t t-out="plan.billing_period"/>' !== 'monthly') updateConfig(null, 'monthly');
+                            });
+                            
+                            document.getElementById('cycle-yearly')?.addEventListener('click', () => {
+                                if ('<t t-out="plan.billing_period"/>' !== 'yearly') updateConfig(null, 'yearly');
+                            });
+                            
+                            function filterStates(countryId, selectedStateId) {
+                                // Remove all existing state options except the placeholder
+                                Array.from(stateSelect.options).forEach(opt => {
+                                    if (opt.value !== '') stateSelect.removeChild(opt);
+                                });
+                                
+                                const matching = allStateOptions.filter(opt => 
+                                    !countryId || opt.dataset.country == countryId
+                                );
+                                
+                                if (matching.length === 0) {
+                                    stateSelect.style.display = 'none';
+                                    stateSelect.closest('.col-md-6').style.display = 'none';
+                                } else {
+                                    stateSelect.style.display = '';
+                                    stateSelect.closest('.col-md-6').style.display = '';
+                                    matching.forEach(opt => {
+                                        const clone = opt.cloneNode(true);
+                                        if (selectedStateId &amp;&amp; clone.value == selectedStateId) {
+                                            clone.selected = true;
+                                        }
+                                        stateSelect.appendChild(clone);
+                                    });
+                                }
+                            }
+                            
+                            // Initial filter on page load
+                            const initialCountry = countrySelect ? countrySelect.value : '';
+                            const initialState = stateSelect ? stateSelect.querySelector('option[selected]') : null;
+                            filterStates(initialCountry, initialState ? initialState.value : null);
+                            
+                            // Filter when country changes
+                            if (countrySelect) {
+                                countrySelect.addEventListener('change', function() {
+                                    filterStates(this.value, null);
+                                });
+                            }
+                            
+                            // Helper to update the summary UI dynamically
+                            function updateSummaryUI(res) {
+                                if (res &amp;&amp; res.success !== false) {
+                                    // Update Discount
+                                    const discountRow = document.getElementById('discount_row');
+                                    const discountAmount = document.getElementById('discount_amount');
+                                    const discountLabel = document.getElementById('discount_label');
+                                    if (discountRow) {
+                                        const hasDiscount = res.discount_amount_raw ? (res.discount_amount_raw &gt; 0) : (res.discount_amount &amp;&amp; res.discount_amount !== '$0.00' &amp;&amp; res.discount_amount !== '0.00');
+                                        if (hasDiscount) {
+                                            discountRow.style.setProperty('display', 'flex', 'important');
+                                            if (discountAmount) discountAmount.textContent = res.discount_amount;
+                                            if (discountLabel) {
+                                                discountLabel.textContent = 'Discount';
+                                            }
+                                        } else {
+                                            discountRow.style.setProperty('display', 'none', 'important');
+                                        }
+                                    }
+
+                                    // Update Taxes
+                                    const taxesRow = document.getElementById('taxes_row');
+                                    const taxesAmount = document.getElementById('taxes_amount');
+                                    if (taxesRow) {
+                                        if (res.has_tax) {
+                                            taxesRow.style.setProperty('display', 'flex', 'important');
+                                            if (taxesAmount) {
+                                                taxesAmount.innerHTML = '<span>' + res.new_tax + '</span>';
+                                            }
+                                        } else {
+                                            taxesRow.style.setProperty('display', 'none', 'important');
+                                        }
+                                    }
+
+                                    // Update Subtotal and Seats
+                                    if (res.new_subtotal) {
+                                        const subTop = document.getElementById('summary_subtotal_top');
+                                        if (subTop) subTop.textContent = res.new_subtotal;
+                                        const subBot = document.getElementById('summary_subtotal_bottom');
+                                        if (subBot) subBot.textContent = res.new_subtotal;
+                                    }
+                                    if (res.seats) {
+                                        const seatQtyEl = document.getElementById('summary_seat_qty');
+                                        if (seatQtyEl) seatQtyEl.textContent = res.seats;
+                                    }
+
+                                    // Update Total
+                                    const totalAmt = document.querySelector('#total_amount span');
+                                    if (totalAmt) totalAmt.textContent = res.new_total;
+
+                                    const payBtnAmt = document.querySelector('#summary_pay_btn span');
+                                    if (payBtnAmt) payBtnAmt.textContent = res.new_total;
+                                    
+                                    // Update Free Trial Amount
+                                    if (res.free_trial_amount) {
+                                        const freeTrialAmt = document.getElementById('free_trial_amount');
+                                        if (freeTrialAmt) freeTrialAmt.textContent = res.free_trial_amount;
+                                    }
+                                }
+                            }
+
+                            // Auto-save address on input (debounced)
+                            let timeout = null;
+                            const inputs = document.querySelectorAll('#name, #email, #street, #city, #zip, #country_id, #state_id, #vat');
+                            
+                            inputs.forEach(input => {
+                                ['input', 'change'].forEach(evt => {
+                                    input.addEventListener(evt, function() {
+                                        clearTimeout(timeout);
+                                        timeout = setTimeout(() => {
+                                            const data = {
+                                                name: document.getElementById('name') ? document.getElementById('name').value : '',
+                                                email: document.getElementById('email') ? document.getElementById('email').value : '',
+                                                street: document.getElementById('street') ? document.getElementById('street').value : '',
+                                                city: document.getElementById('city') ? document.getElementById('city').value : '',
+                                                zip_code: document.getElementById('zip') ? document.getElementById('zip').value : '',
+                                                country_id: document.getElementById('country_id') ? document.getElementById('country_id').value : '',
+                                                state_id: document.getElementById('state_id') ? document.getElementById('state_id').value : '',
+                                                vat: document.getElementById('vat') ? document.getElementById('vat').value : '',
+                                                plan_id: parseInt('<t t-out="plan.id"/>'),
+                                            };
+                                            fetch('/subscriptions/checkout/save_address', {
+                                                method: 'POST',
+                                                headers: {'Content-Type': 'application/json'},
+                                                body: JSON.stringify({params: data})
+                                            }).then(res => res.json()).then(data => {
+                                                if (data.result) {
+                                                    updateSummaryUI(data.result);
+                                                }
+                                            });
+                                        }, 500);
+                                    });
+                                });
+                            });
+                            
+                            // Coupon Logic
+                            const applyPromoBtn = document.getElementById('apply_promo_btn');
+                            if (applyPromoBtn) {
+                                applyPromoBtn.addEventListener('click', function() {
+                                    const code = document.getElementById('promo_code_input').value.trim();
+                                    const msgDiv = document.getElementById('promo_message');
+                                    
+                                    if(!code) {
+                                        msgDiv.textContent = 'Please enter a code.';
+                                        msgDiv.className = 'text-danger';
+                                        return;
+                                    }
+                                    
+                                    // Disable button and show loading
+                                    const originalText = this.textContent;
+                                    this.textContent = '...';
+                                    this.disabled = true;
+                                    
+                                    fetch('/subscriptions/checkout/validate_coupon', {
+                                        method: 'POST',
+                                        headers: {'Content-Type': 'application/json'},
+                                        body: JSON.stringify({
+                                            params: {
+                                                plan_id: parseInt('<t t-out="plan.id"/>'),
+                                                coupon_code: code
+                                            }
+                                        })
+                                        }).then(res => res.json()).then(data => {
+                                        const res = data.result;
+                                        if(res &amp;&amp; res.valid) {
+                                            msgDiv.textContent = res.message;
+                                            msgDiv.className = 'text-success mt-2 font-weight-bold';
+                                            
+                                            // Update UI using helper
+                                            updateSummaryUI(res);
+                                            
+                                        } else {
+                                            msgDiv.textContent = (res &amp;&amp; res.message) ? res.message : 'Invalid code.';
+                                            msgDiv.className = 'text-danger mt-2';
+                                        }
+                                    }).catch(err => {
+                                        msgDiv.textContent = 'An error occurred. Please try again.';
+                                        msgDiv.className = 'text-danger mt-2';
+                                    }).finally(() => {
+                                        this.textContent = originalText;
+                                        this.disabled = false;
+                                    });
+                                });
+                            }
+                            
+                            // Toggle promo code input
+                            const togglePromoBtn = document.getElementById('toggle_promo_code');
+                            if(togglePromoBtn) {
+                                togglePromoBtn.addEventListener('click', function(e) {
+                                    e.preventDefault();
+                                    const container = document.getElementById('promo_code_container');
+                                    if(container.style.display === 'none') {
+                                        container.style.display = 'block';
+                                        document.getElementById('promo_code_input').focus();
+                                    } else {
+                                        container.style.display = 'none';
+                                    }
+                                });
+                            }
+                        });
+                    </script>
+
+                </div> <!-- End container -->
+            </div> <!-- End wrap -->
+        </t>
+    </template>
+
+
+
+    <!-- Payment Page using Native Payment Gateways -->
+    <template id="subscription_payment_page" name="Subscription Payment">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-set="page_name" t-value="'subscriptions'"/>
+            <style>
+                .checkout-wrap { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; color: #212529; }
+                .checkout-stepper { display: flex; align-items: center; max-width: 650px; margin-bottom: 2.5rem; margin-top: 1rem; }
+                .step { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; }
+                .step-icon { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; }
+                
+                button[name="o_payment_submit_button"] {
+                    background: #875A7B !important;
+                    color: white !important;
+                    border: none !important;
+                    border-radius: 6px !important;
+                    padding: 14px !important;
+                    font-weight: 600 !important;
+                    font-size: 15px !important;
+                    box-shadow: 0 4px 6px rgba(135, 90, 123, 0.2) !important;
+                    width: 100% !important;
+                    margin-top: 1rem !important;
+                    display: flex !important;
+                    align-items: center !important;
+                    justify-content: center !important;
+                    gap: 8px !important;
+                }
+                button[name="o_payment_submit_button"]::before {
+                    content: "\f023";
+                    font-family: FontAwesome;
+                }
+                .o_payment_form {
+                    padding: 0 !important;
+                }
+            </style>
+            <div id="wrap" class="oe_structure oe_empty pb-5 checkout-wrap">
+                <div class="container mt-4">
+
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                        <h2 class="font-weight-bold mb-0" style="color: #212529; font-size: 28px;">Checkout</h2>
+                        <a t-attf-href="/subscriptions/checkout/#{plan.id}?clear=1" class="btn btn-light shadow-sm text-muted rounded-pill px-4 py-2" style="border: 1px solid rgba(0,0,0,0.05); transition: all 0.2s ease;">
+                            <i class="fa fa-arrow-left me-2"></i> Back to Details
+                        </a>
+                    </div>
+                    <p class="mb-4" style="color: #6C757D; font-size: 14px;">Complete your subscription payment.</p>
+                    
+                    <div class="checkout-stepper">
+                        <div class="step step-complete">
+                            <div class="step-icon" style="background: #00A09D; color: white;"><i class="fa fa-check"></i></div>
+                            <span style="color: #212529;">Choose Plan</span>
+                        </div>
+                        <div class="flex-grow-1 mx-3" style="height: 2px; background: #00A09D;"></div>
+                        <div class="step step-complete">
+                            <div class="step-icon" style="background: #00A09D; color: white;"><i class="fa fa-check"></i></div>
+                            <span style="color: #212529;">Checkout</span>
+                        </div>
+                        <div class="flex-grow-1 mx-3" style="height: 2px; background: #00A09D;"></div>
+                        <div class="step step-active">
+                            <div class="step-icon" style="background: #875A7B; color: white;">3</div>
+                            <span style="color: #212529;">Confirmation</span>
+                        </div>
+                    </div>
+                        
+                    <div class="row align-items-start">
+                            <!-- Left Column (Payment Form) -->
+                            <div class="col-lg-7 pr-lg-5 mb-4">
+                                <div style="background: white; border: 1px solid #DEE2E6; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
+                                    <div class="p-4 border-bottom d-flex align-items-center gap-2" style="background: #ffffff; border-bottom: 1px solid #DEE2E6;">
+                                        <div style="width: 24px; height: 24px; background: #875A7B; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;">3</div>
+                                        <span style="font-size: 13px; font-weight: 700; color: #64748b; letter-spacing: 0.05em; text-transform: uppercase;">Payment Method</span>
+                                    </div>
+                                    <div class="p-4">
+                                        <!-- Native Odoo Payment Gateway Integration -->
+                                        <div id="payment_method" class="o_not_editable">
+                                            <t t-call="payment.form"/>
+                                        </div>
+                                        <t t-if="not (payment_methods_sudo or tokens_sudo)">
+                                            <div class="alert alert-warning mt-3 border-0 shadow-sm" style="border-radius: 8px;">
+                                                <i class="fa fa-exclamation-triangle me-2"></i> No payment providers are fully configured. Please configure a payment provider (e.g. Stripe, Demo Simulator, Wire Transfer) in the backend.
+                                            </div>
+                                        </t>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Right Column (Order Summary) -->
+                            <div class="col-lg-5">
+                                <div style="background: white; border: 1px solid #E9ECEF; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); overflow: hidden;">
+                                    <div class="p-4 border-bottom d-flex justify-content-between align-items-center" style="background: white;">
+                                        <h5 class="font-weight-bold mb-0" style="color: #212529; font-size: 16px;">Order Summary</h5>
+                                        <span class="badge" style="background: #F2EAEE; color: #875A7B; font-size: 11px; padding: 5px 8px; border-radius: 4px;"><t t-out="plan.code"/></span>
+                                    </div>
+                                    
+                                    <div class="p-4">
+                                        <div class="d-flex justify-content-between align-items-start mb-1">
+                                            <div>
+                                                <div class="font-weight-bold" style="color: #212529; font-size: 15px;"><t t-out="plan.name"/></div>
+                                                <t t-set="seats_qty" t-value="sum(line.product_uom_qty for line in order.order_line if line.product_id == (plan.product_id or line.product_id))"/>
+                                                <t t-set="base_unit_price" t-value="plan.product_id.list_price if plan.product_id else plan.total_price"/>
+                                                <div class="text-muted" style="font-size: 12px;">
+                                                    <t t-out="int(seats_qty)"/> seat(s) × <span t-out="base_unit_price" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}"/> / <t t-out="plan.billing_period"/>
+                                                </div>
+                                            </div>
+                                            <div class="font-weight-bold" style="color: #212529; font-size: 15px;">
+                                                <t t-set="receipt_subtotal" t-value="base_unit_price * seats_qty"/>
+                                                <span t-out="receipt_subtotal" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}"/>
+                                            </div>
+                                        </div>
+                                        
+                                        <hr style="border-color: #E9ECEF; margin: 1.5rem 0;"/>
+                                        
+                                        <div class="d-flex justify-content-between mb-3" style="font-size: 14px; color: #495057;">
+                                            <span>Subtotal</span>
+                                            <span class="font-weight-bold" style="color: #212529;"><span t-out="receipt_subtotal" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}"/></span>
+                                        </div>
+
+                                        <!-- Discount Row on Success/Confirmation Page -->
+                                        <t t-set="success_discount_amount" t-value="receipt_subtotal - order.amount_untaxed"/>
+                                        <t t-if="success_discount_amount &gt; 0">
+                                            <div class="d-flex justify-content-between mb-3 text-success" style="font-size: 14px;">
+                                                <span>Discount</span>
+                                                <span class="font-weight-bold">-<span t-out="success_discount_amount" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}"/></span>
+                                            </div>
+                                        </t>
+
+                                        <!-- Taxes Row on Success/Confirmation Page -->
+                                        <t t-if="order.amount_tax &gt; 0">
+                                            <div class="d-flex justify-content-between mb-3 text-muted" style="font-size: 14px;">
+                                                <span>Taxes</span>
+                                                <span class="font-weight-bold"><span t-out="order.amount_tax" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}"/></span>
+                                            </div>
+                                        </t>
+                                        
+                                        <t t-if="plan.trial_period_days &gt; 0">
+                                            <div class="d-flex justify-content-between mb-3 text-success" style="font-size: 14px;">
+                                                <span><t t-out="plan.trial_period_days"/>-Day Free Trial</span>
+                                                <span class="font-weight-bold">-<span t-out="receipt_subtotal - success_discount_amount" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}"/></span>
+                                            </div>
+                                        </t>
+                                        
+                                        <hr style="border-color: #E9ECEF; margin: 1.5rem 0;"/>
+                                        
+                                        <div class="d-flex justify-content-between align-items-end mb-1">
+                                            <div class="font-weight-bold" style="color: #212529; font-size: 16px;">Total</div>
+                                            <div class="font-weight-bold" style="color: #212529; font-size: 24px; line-height: 1;">
+                                                <span t-field="order.amount_total" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}"/>
+                                            </div>
+                                        </div>
+                                        <div class="text-muted mb-4" style="font-size: 12px;">
+                                            <t t-if="plan.trial_period_days &gt; 0">
+                                                Charged <span t-out="0.0" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}"/> today, then regular price every <t t-out="plan.billing_period"/> starting in <t t-out="plan.trial_period_days"/> days.
+                                            </t>
+                                            <t t-else="">
+                                                Charged today, then every <t t-out="plan.billing_period"/>
+                                            </t>
+                                        </div>
+                                        
+                                        <div class="d-flex justify-content-center gap-4 mt-4" style="font-size: 12px; font-weight: 600;">
+                                            <div style="color: #00A09D;"><i class="fa fa-lock me-1"></i> Secure payment</div>
+                                            <div style="color: #00A09D;"><i class="fa fa-refresh me-1"></i> Cancel anytime</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div> <!-- End row align-items-start -->
+
+                </div> <!-- End container -->
+            </div> <!-- End wrap -->
+        </t>
+    </template>
+
+    <!-- Success Screen -->
+    <template id="subscription_success_page" name="Subscription Success">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-set="page_name" t-value="'subscriptions'"/>
+            <style>
+                @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap');
+
+                .success-wrap { font-family: 'Inter', sans-serif; background: #f8fafc; min-height: 80vh; padding-bottom: 3rem; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+                .success-wrap *:not(i):not(.fa) { font-family: 'Inter', sans-serif !important; }
+                .checkout-stepper { display: flex; align-items: center; width: 100%; margin-bottom: 2rem; margin-top: 1rem; }
+                .step { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: #6b7280; white-space: nowrap; }
+                .step.active { color: #111827; font-weight: 600; }
+                .step-icon { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }
+                .stepper-line { flex-grow: 1; height: 2px; margin: 0 16px; }
+
+                .success-combined-card { background: white; border: 1px solid #e5e7eb; border-radius: 8px; margin-bottom: 2rem; overflow: hidden; }
+                .success-hero { background: radial-gradient(ellipse at center top, #e6f7f6 0%, #ffffff 70%); padding: 3rem 2rem 1.5rem; text-align: center; }
+                .success-icon-ring { width: 56px; height: 56px; border-radius: 50%; background: #00A09D; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1.5rem; box-shadow: 0 0 0 10px #e6f7f6; }
+                .success-icon-ring i { font-size: 24px; color: white; }
+                .success-label { font-size: 11px; font-weight: 700; color: #00A09D; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.5rem; }
+                .success-heading { font-size: 32px; font-weight: 700; color: #111827; letter-spacing: -0.02em; margin-bottom: 0.5rem; }
+                .success-sub { font-size: 15px; color: #4b5563; line-height: 1.5; margin: 0 auto 2rem; max-width: 500px; }
+
+                .btn-manage { background: #875A7B; color: white; border: none; border-radius: 4px; padding: 8px 16px; font-weight: 500; font-size: 14px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: opacity 0.2s; }
+                .btn-manage:hover { opacity: 0.9; color: white; text-decoration: none; }
+                .btn-home { background: white; color: #374151; border: 1px solid #d1d5db; border-radius: 4px; padding: 8px 16px; font-weight: 500; font-size: 14px; text-decoration: none; display: inline-flex; align-items: center; transition: background 0.2s; }
+                .btn-home:hover { background: #f9fafb; color: #374151; text-decoration: none; }
+
+                .receipt-section { padding: 0 3rem 3rem 3rem; background: white; border-top: 1px solid #e5e7eb; }
+                .receipt-divider { text-align: center; padding-top: 1.5rem; margin-bottom: 1.5rem; }
+                .receipt-divider span { font-size: 10px; font-weight: 700; color: #9ca3af; letter-spacing: 0.15em; text-transform: uppercase; }
+                .receipt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 2rem; }
+                .receipt-item-label { font-size: 11px; font-weight: 600; color: #6b7280; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 4px; }
+                .receipt-item-value { font-size: 14px; font-weight: 500; color: #374151; }
+                .receipt-item-value.amount { font-size: 24px; font-weight: 700; color: #00A09D; letter-spacing: 0; }
+
+                .action-card { background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 1.5rem; text-decoration: none; color: inherit; display: flex; flex-direction: column; height: 100%; transition: border-color 0.2s; }
+                .action-card:hover { border-color: #d1d5db; text-decoration: none; color: inherit; }
+                .action-card-icon { width: 32px; height: 32px; background: #f5f0f4; border-radius: 6px; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; color: #875A7B; font-size: 14px; }
+                .action-card-title { font-size: 14px; font-weight: 600; color: #111827; margin-bottom: 4px; }
+                .action-card-desc { font-size: 13px; color: #6b7280; line-height: 1.4; margin-bottom: 1rem; flex-grow: 1; }
+                .action-card-link { font-size: 13px; font-weight: 500; color: #875A7B; display: flex; align-items: center; gap: 6px; margin-top: auto; }
+                .what-next-label { font-size: 12px; font-weight: 600; color: #6b7280; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 1rem; }
+            </style>
+
+            <div id="wrap" class="oe_structure oe_empty success-wrap">
+                <div class="container mt-4" style="max-width: 860px;">
+
+                    <!-- Step Indicator -->
+                    <div class="checkout-stepper">
+                        <div class="step">
+                            <div class="step-icon" style="background: #00A09D; color: white;"><i class="fa fa-check"></i></div>
+                            <span>Choose Plan</span>
+                        </div>
+                        <div class="stepper-line" style="background: #00A09D;"></div>
+                        <div class="step">
+                            <div class="step-icon" style="background: #00A09D; color: white;"><i class="fa fa-check"></i></div>
+                            <span>Checkout</span>
+                        </div>
+                        <div class="stepper-line" style="background: #875A7B;"></div>
+                        <div class="step active">
+                            <div class="step-icon" style="background: #875A7B; color: white;">3</div>
+                            <span>Confirmation</span>
+                        </div>
+                    </div>
+
+                    <!-- Combined Success & Receipt Card -->
+                    <div class="success-combined-card">
+                        <!-- Hero Section -->
+                        <div class="success-hero">
+                            <div class="success-icon-ring">
+                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                            </div>
+                            <div class="success-label">Payment Successful</div>
+                            <h1 class="success-heading">You're all set<t t-if="partner">, <t t-out="partner.name.split()[0] if partner.name else ''"/>!</t><t t-else="">!</t></h1>
+                            <p class="success-sub">
+                                Thanks for subscribing to <strong style="color: #0f172a;" t-out="plan.name if plan else 'your plan'"/>. We've sent a receipt to
+                                <strong style="color: #0f172a;" t-out="partner.email if partner and partner.email else 'your email'"/>. Your subscription is active right now.
+                            </p>
+                            
+                            <t t-if="confirm_error">
+                                <div class="alert alert-danger mx-auto mb-4" style="max-width: 500px; text-align: left; font-size: 13px;">
+                                    <strong>Warning:</strong> The payment was successful, but your subscription could not be automatically confirmed due to an internal error: <br/>
+                                    <em t-out="confirm_error"/>
+                                </div>
+                            </t>
+                            
+                            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                                <a href="/my/subscriptions" class="btn-manage">Manage Subscription <i class="fa fa-arrow-right"></i></a>
+                                <a href="/" class="btn-home">Back to Home</a>
+                            </div>
+                        </div>
+
+                        <!-- Receipt Section -->
+                        <div class="receipt-section">
+                            <div class="receipt-divider"><span>Receipt</span></div>
+                            <div class="receipt-grid">
+                                <div>
+                                    <div class="receipt-item-label">Amount Charged</div>
+                                    <div class="receipt-item-value amount" style="white-space: nowrap;">
+                                        <t t-if="subscription">
+                                            <t t-if="plan and plan.trial_period_days > 0">
+                                                <span t-out="0.0" t-options="{'widget': 'monetary', 'display_currency': subscription.currency_id, 'format': '%u%n'}"/>
+                                            </t>
+                                            <t t-else="">
+                                                <span t-field="subscription.amount_total" t-options="{'widget': 'monetary', 'display_currency': subscription.currency_id, 'format': '%u%n'}"/>
+                                            </t>
+                                        </t>
+                                        <t t-else="">—</t>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="receipt-item-label">Plan</div>
+                                    <div class="receipt-item-value">
+                                        <t t-if="plan"><t t-out="plan.name"/> · billed <t t-out="plan.billing_period or 'monthly'"/></t>
+                                        <t t-else="">—</t>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="receipt-item-label">Subscription</div>
+                                    <div class="receipt-item-value">
+                                        <span t-out="subscription.name if subscription else '—'"/>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="receipt-item-label">Invoice</div>
+                                    <div class="receipt-item-value">
+                                        <t t-if="invoice">
+                                            <span t-out="invoice.name"/>
+                                        </t>
+                                        <t t-else="">
+                                            <t t-if="plan and plan.trial_period_days > 0">
+                                                <span style="color: #94a3b8;">Generated in <t t-out="plan.trial_period_days"/> days</span>
+                                            </t>
+                                            <t t-else="">
+                                                <span style="color: #94a3b8;">Generating…</span>
+                                            </t>
+                                        </t>
+                                    </div>
+                                </div>
+                                <div>
+                                <div class="receipt-item-label">Next Billing Date</div>
+                                <div class="receipt-item-value">
+                                    <t t-if="next_billing">
+                                        <t t-out="next_billing.strftime('%b %d, %Y')"/>
+                                    </t>
+                                    <t t-else="">—</t>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="receipt-item-label">Recurring</div>
+                                <div class="receipt-item-value" style="color: #0f172a;">
+                                    <t t-if="subscription">
+                                        <span t-field="subscription.amount_total" t-options="{'widget': 'monetary', 'display_currency': subscription.currency_id}"/>
+                                        every <t t-out="plan.billing_period or 'month'"/>
+                                    </t>
+                                    <t t-else="">—</t>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+
+                    <!-- What's Next -->
+                    <div class="what-next-label">What's Next</div>
+                    <div class="row g-3 mb-5">
+                        <div class="col-md-4">
+                            <a href="#" class="action-card" id="inbox_action_card" 
+                               t-att-data-order-id="subscription.id"
+                               t-att-data-access-token="subscription.access_token or ''"
+                               t-att-data-partner-email="partner.email or ''"
+                               style="pointer-events: none; opacity: 0.7;">
+                                <div class="action-card-icon" id="inbox_icon"><i class="fa fa-spinner fa-spin"></i></div>
+                                <div class="action-card-title" id="inbox_title">Check your inbox</div>
+                                <div class="action-card-desc" id="inbox_desc">Preparing your welcome email...</div>
+                                <div class="action-card-link" id="inbox_link" style="display: none;">Go to inbox <i class="fa fa-arrow-right"></i></div>
+                            </a>
+                        </div>
+
+                        <div class="col-md-4">
+                            <t t-if="invoice and invoice.state == 'posted'">
+                                <a href="/my/invoices" class="action-card">
+                                    <div class="action-card-icon"><i class="fa fa-download"></i></div>
+                                    <div class="action-card-title">Download your invoice</div>
+                                    <div class="action-card-desc">A PDF copy is available in your invoices.</div>
+                                    <div class="action-card-link">View invoices <i class="fa fa-arrow-right"></i></div>
+                                </a>
+                            </t>
+                            <t t-elif="invoice">
+                                <a href="#" class="action-card" style="pointer-events: none; opacity: 0.8;">
+                                    <div class="action-card-icon"><i class="fa fa-hourglass-half text-muted"></i></div>
+                                    <div class="action-card-title">Processing invoice</div>
+                                    <div class="action-card-desc">Your invoice is being posted and will be available shortly.</div>
+                                    <div class="action-card-link text-muted">Processing... <i class="fa fa-spinner fa-spin"></i></div>
+                                </a>
+                            </t>
+                            <t t-else="">
+                                <a href="/my/invoices" class="action-card">
+                                    <div class="action-card-icon"><i class="fa fa-file-text-o"></i></div>
+                                    <div class="action-card-title">Invoice Pending</div>
+                                    <div class="action-card-desc">Your invoice is being prepared and will be available shortly.</div>
+                                    <div class="action-card-link">View invoices <i class="fa fa-arrow-right"></i></div>
+                                </a>
+                            </t>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="/my/account" class="action-card">
+                                <div class="action-card-icon"><i class="fa fa-user-circle-o"></i></div>
+                                <div class="action-card-title">Manage your account</div>
+                                <div class="action-card-desc">Update your profile, billing details, and subscription settings from your dashboard.</div>
+                                <div class="action-card-link">Go to account <i class="fa fa-arrow-right"></i></div>
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            
+            <script type="text/javascript">
+//<![CDATA[
+                (function() {
+                    var retries = 0;
+                    var checkExist = setInterval(function() {
+                        var inboxCard = document.getElementById("inbox_action_card");
+                        if (inboxCard) {
+                            clearInterval(checkExist);
+                            runEmailScript(inboxCard);
+                        }
+                        if (++retries > 50) clearInterval(checkExist); // give up after 5 seconds
+                    }, 100);
+
+                    function runEmailScript(inboxCard) {
+                        var orderId = inboxCard.getAttribute("data-order-id");
+                        var accessToken = inboxCard.getAttribute("data-access-token");
+                        var partnerEmail = inboxCard.getAttribute("data-partner-email");
+                        
+                        var inboxIcon = document.getElementById("inbox_icon");
+                        var inboxDesc = document.getElementById("inbox_desc");
+                        var inboxLink = document.getElementById("inbox_link");
+                        var inboxTitle = document.getElementById("inbox_title");
+                        
+                        if (!partnerEmail) {
+                            inboxDesc.innerHTML = "<span class='text-danger'>No email registered.</span>";
+                            inboxIcon.innerHTML = "<i class='fa fa-exclamation-circle text-danger'></i>";
+                            return;
+                        }
+                        
+                        // Configure domain redirect with customer's specific email address
+                        var targetUrl = "#";
+                        var domain = partnerEmail.split('@')[1] || '';
+                        
+                        domain = domain.toLowerCase();
+                        var encodedEmail = encodeURIComponent(partnerEmail);
+                        
+                        if (domain.includes('gmail.com') || domain.includes('googlemail.com')) {
+                            targetUrl = 'https://accounts.google.com/AccountChooser?Email=' + encodedEmail + '&continue=https://mail.google.com/mail/';
+                        } else if (domain.includes('outlook.com') || domain.includes('hotmail.com') || domain.includes('live.com') || domain.includes('msn.com')) {
+                            targetUrl = 'https://outlook.live.com/owa/?login_hint=' + encodedEmail;
+                        } else if (domain.includes('yahoo.com') || domain.includes('ymail.com')) {
+                            targetUrl = 'https://login.yahoo.com/config/login?.src=ym&login=' + encodedEmail;
+                        }
+                        
+                        // Trigger the email generation via HTTP JSON endpoint
+                        fetch('/subscriptions/api/trigger_emails/' + orderId + '?access_token=' + accessToken, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({})
+                        })
+                        .then(function(response) { return response.json(); })
+                        .then(function(result) {
+                            inboxCard.style.pointerEvents = 'auto';
+                            inboxCard.style.opacity = '1';
+                            
+                            if (result.status === 'success' || result.status === 'partial_success') {
+                                inboxIcon.innerHTML = "<i class='fa fa-envelope-o'></i>";
+                                if (result.status === 'success') {
+                                    inboxDesc.innerHTML = "A receipt and welcome email are on their way to " + partnerEmail + ".";
+                                } else {
+                                    inboxDesc.innerHTML = "Welcome email sent. Receipt will be available once invoice generation is complete.";
+                                }
+                                
+                                if (targetUrl !== "#") {
+                                    inboxCard.href = targetUrl;
+                                    inboxCard.target = "_blank";
+                                    inboxLink.style.display = 'flex';
+                                    inboxTitle.innerText = "Check your inbox";
+                                } else {
+                                    inboxTitle.innerText = "Check your email provider";
+                                    inboxCard.removeAttribute('href');
+                                }
+                            } else {
+                                inboxDesc.innerHTML = "<span class='text-danger'>Unable to send email at the moment. Please try again later.</span>";
+                                inboxIcon.innerHTML = "<i class='fa fa-exclamation-triangle text-danger'></i>";
+                            }
+                        }).catch(function(error) {
+                            inboxCard.style.pointerEvents = 'auto';
+                            inboxCard.style.opacity = '1';
+                            inboxDesc.innerHTML = "<span class='text-danger'>Unable to send email at the moment. Please try again later.</span>";
+                            inboxIcon.innerHTML = "<i class='fa fa-exclamation-triangle text-danger'></i>";
+                        });
+                    }
+                })();
+//]]>
+            </script>
+        </t>
+    </template>
+
+    <!-- Auto-inject Subscriptions menu link in Website Top Header Menu -->
+    <record id="menu_subscription_pricing" model="website.menu">
+        <field name="name">Subscriptions</field>
+        <field name="url">/subscriptions</field>
+        <field name="parent_id" ref="website.main_menu"/>
+        <field name="sequence" type="int">55</field>
+    </record>
+
+    <!-- Already Subscribed Guard Page -->
+    <template id="subscription_already_subscribed" name="Already Subscribed">
+        <t t-call="portal.portal_layout">
+            <t t-set="page_name" t-value="'subscriptions'"/>
+            <style>
+                .already-wrap { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; padding-bottom: 4rem; min-height: 70vh; }
+                .already-card { background: white; border: 1px solid #e2e8f0; border-radius: 16px; padding: 3rem 2.5rem; text-align: center; max-width: 520px; margin: 2rem auto; box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
+                .already-icon { width: 72px; height: 72px; border-radius: 50%; background: #fef3c7; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1.5rem; font-size: 32px; color: #d97706; }
+                .already-heading { font-size: 24px; font-weight: 800; color: #0f172a; margin-bottom: 0.5rem; }
+                .already-sub { font-size: 15px; color: #475569; line-height: 1.7; margin-bottom: 2rem; }
+                .already-badge { display: inline-block; background: #d1fae5; color: #065f46; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 20px; margin-bottom: 1rem; }
+                .already-meta { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1.25rem 1.5rem; margin-bottom: 2rem; text-align: left; }
+                .already-meta-row { display: flex; justify-content: space-between; font-size: 14px; color: #475569; padding: 4px 0; }
+                .already-meta-row strong { color: #0f172a; }
+                .btn-manage-sub { background: #875A7B; color: white; border: none; border-radius: 8px; padding: 12px 28px; font-weight: 600; font-size: 15px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: background 0.2s; }
+                .btn-manage-sub:hover { background: #6d4763; color: white; text-decoration: none; }
+                .btn-browse { background: white; color: #334155; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px 24px; font-weight: 600; font-size: 15px; text-decoration: none; display: inline-flex; align-items: center; transition: border-color 0.2s; }
+                .btn-browse:hover { border-color: #875A7B; color: #875A7B; text-decoration: none; }
+            </style>
+            <div id="wrap" class="oe_structure oe_empty already-wrap">
+                <div class="container mt-4">
+
+                            <div class="already-card">
+                                <div class="already-icon"><i class="fa fa-check-circle"></i></div>
+                                <div class="already-badge">&#x2713; Active Subscription</div>
+                                <h1 class="already-heading">You're already subscribed!</h1>
+                                <p class="already-sub">
+                                    You already have an active <strong t-out="plan.name"/> subscription.
+                                    No need to subscribe again — you're all set!
+                                </p>
+
+                                <div class="already-meta" t-if="subscription">
+                                    <div class="already-meta-row">
+                                        <span>Plan</span>
+                                        <strong t-out="plan.name"/>
+                                    </div>
+                                    <div class="already-meta-row">
+                                        <span>Subscription ID</span>
+                                        <strong t-out="subscription.name"/>
+                                    </div>
+                                    <div class="already-meta-row">
+                                        <span>Status</span>
+                                        <strong style="color: #00A09D;">In Progress</strong>
+                                    </div>
+                                    <div class="already-meta-row">
+                                        <span>Billing</span>
+                                        <strong t-out="plan.billing_period or 'monthly'"/>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                                    <a href="/my/subscriptions" class="btn-manage-sub">Manage Subscription <i class="fa fa-arrow-right"></i></a>
+                                    <a href="/subscriptions" class="btn-browse">Browse Plans</a>
+                                </div>
+                            </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="custom_portal_my_invoices" inherit_id="account.portal_my_invoices">
+        <xpath expr="//t[@t-call='portal.portal_searchbar']" position="replace">
+            <div class="custom-invoices-header mt-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h2 class="mb-1" style="font-family: 'Inter', sans-serif; font-weight: 600; color: #1f2937;">Invoices</h2>
+                        <p class="text-muted" style="font-family: 'Inter', sans-serif; font-size: 14px;">Every invoice issued on your account.</p>
+                    </div>
+                </div>
+                
+                <!-- Tabs -->
+                <ul class="nav nav-tabs custom-invoice-tabs mb-4" style="border-bottom: 1px solid #e5e7eb;">
+                    <li class="nav-item">
+                        <a t-attf-class="nav-link #{'active' if filterby in ('all', None) else ''}" href="/my/invoices?filterby=all" style="color: #4b5563; font-weight: 500; font-family: 'Inter', sans-serif; border: none; border-bottom: 2px solid transparent; padding: 0.5rem 1rem;">
+                            All
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a t-attf-class="nav-link #{'active' if filterby == 'paid' else ''}" href="/my/invoices?filterby=paid" style="color: #4b5563; font-weight: 500; font-family: 'Inter', sans-serif; border: none; border-bottom: 2px solid transparent; padding: 0.5rem 1rem;">
+                            Paid
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a t-attf-class="nav-link #{'active' if filterby == 'overdue_invoices' else ''}" href="/my/invoices?filterby=overdue_invoices" style="color: #4b5563; font-weight: 500; font-family: 'Inter', sans-serif; border: none; border-bottom: 2px solid transparent; padding: 0.5rem 1rem;">
+                            Overdue
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a t-attf-class="nav-link #{'active' if filterby == 'awaiting' else ''}" href="/my/invoices?filterby=awaiting" style="color: #4b5563; font-weight: 500; font-family: 'Inter', sans-serif; border: none; border-bottom: 2px solid transparent; padding: 0.5rem 1rem;">
+                            Awaiting Payment
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </xpath>
+
+        <xpath expr="//t[@t-if='not invoices']" position="replace">
+            <t t-if="not invoices">
+                <div class="text-center py-5 bg-white shadow-sm" style="border-radius: 8px;">
+                    <i class="fa fa-file-text-o fa-3x text-muted mb-3"></i>
+                    <p class="text-muted" style="font-family: 'Inter', sans-serif; font-size: 16px;">There are currently no invoices and payments for your account.</p>
+                </div>
+            </t>
+        </xpath>
+
+        <xpath expr="//t[@t-if='invoices']" position="replace">
+            <t t-if="invoices">
+                <style>
+                    .custom-invoice-table { width: 100%; border-collapse: separate; border-spacing: 0; font-family: 'Inter', sans-serif; font-size: 14px; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; }
+                    .custom-invoice-table th { text-transform: uppercase; font-size: 12px; color: #6b7280; font-weight: 600; padding: 12px 16px; background-color: #f9fafb; border-bottom: 1px solid #e5e7eb; }
+                    .custom-invoice-table td { padding: 16px; border-bottom: 1px solid #e5e7eb; vertical-align: middle; color: #374151; }
+                    .custom-invoice-table tr:last-child td { border-bottom: none; }
+                    .custom-invoice-table .badge-paid { background-color: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 9999px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
+                    .custom-invoice-table .badge-overdue { background-color: #fee2e2; color: #991b1b; padding: 4px 10px; border-radius: 9999px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
+                    .custom-invoice-table .badge-waiting { background-color: #f3f4f6; color: #4b5563; padding: 4px 10px; border-radius: 9999px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
+                    .custom-invoice-tabs .nav-link.active { color: #835275 !important; border-bottom-color: #835275 !important; font-weight: 600 !important; }
+                    .btn-download-icon { color: #4b5563; border: 1px solid #d1d5db; border-radius: 4px; padding: 6px 12px; text-decoration: none; display: inline-block; font-size: 14px;}
+                    .btn-download-icon:hover { background-color: #f3f4f6; color: #111827; }
+                    .btn-pay-small { background-color: #835275; color: white; border-radius: 4px; padding: 6px 12px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+                    .btn-pay-small:hover { color: white; opacity: 0.9; }
+                </style>
+                <div class="table-responsive">
+                    <table class="custom-invoice-table bg-white">
+                        <thead>
+                            <tr>
+                                <th>INVOICE</th>
+                                <th>DATE</th>
+                                <th>SUBSCRIPTION</th>
+                                <th>AMOUNT</th>
+                                <th>STATUS</th>
+                                <th class="text-end"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="invoices" t-as="invoice_data">
+                                <t t-set="invoice" t-value="invoice_data['invoice']"/>
+                                <tr>
+                                    <td class="fw-medium text-dark">
+                                        <t t-out="invoice.name" t-if="invoice.name != '/'"/>
+                                        <em t-else="">Draft Invoice</em>
+                                    </td>
+                                    <td>
+                                        <span t-out="invoice.invoice_date" t-options='{"widget": "date", "format": "MMM dd, yyyy"}'/>
+                                    </td>
+                                    <td>
+                                        <span t-out="invoice.invoice_origin or '-'"/>
+                                    </td>
+                                    <td class="fw-medium text-dark">
+                                        <span t-out="invoice.amount_total" t-options='{"widget": "monetary", "display_currency": invoice.currency_id}'/>
+                                    </td>
+                                    <td>
+                                        <t t-if="invoice.state == 'posted'">
+                                            <span t-if="invoice.payment_state in ('paid', 'in_payment', 'reversed')" class="badge-paid">
+                                                <div style="width: 6px; height: 6px; background-color: #166534; border-radius: 50%;"></div> Paid
+                                            </span>
+                                            <span t-elif="invoice.invoice_date_due and invoice.invoice_date_due &lt; datetime.date.today()" class="badge-overdue">
+                                                <div style="width: 6px; height: 6px; background-color: #991b1b; border-radius: 50%;"></div> Overdue
+                                            </span>
+                                            <span t-else="" class="badge-waiting">
+                                                <div style="width: 6px; height: 6px; background-color: #4b5563; border-radius: 50%;"></div> Awaiting Payment
+                                            </span>
+                                        </t>
+                                        <t t-elif="invoice.state == 'cancel'">
+                                            <span class="badge-waiting">Cancelled</span>
+                                        </t>
+                                    </td>
+                                    <td class="text-end" style="white-space: nowrap;">
+                                        <t t-if="invoice.payment_state in ('not_paid', 'partial') and invoice.state == 'posted'">
+                                            <a t-att-href="invoice.get_portal_url(report_type='pdf', download=True)" class="btn-download-icon me-2" title="Download PDF">
+                                                <i class="fa fa-download"></i>
+                                            </a>
+                                            <a t-att-href="invoice.get_portal_url()" class="btn-pay-small">
+                                                <i class="fa fa-credit-card"></i> Pay
+                                            </a>
+                                        </t>
+                                        <t t-else="">
+                                            <a t-att-href="invoice.get_portal_url(report_type='pdf', download=True)" class="btn-download-icon" title="Download PDF">
+                                                <i class="fa fa-download"></i>
+                                            </a>
+                                        </t>
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </xpath>
+    </template>
+
+    <template id="subscription_close_signature_page" name="Close Subscription Signature">
+        <t t-call="portal.portal_layout">
+            <t t-set="no_breadcrumbs" t-value="True"/>
+            <div id="wrap" class="container mt-5 mb-5 pt-3 pb-5">
+                <div class="row justify-content-center">
+                    <div class="col-md-8 col-lg-6">
+                        <div class="card shadow-sm border-0" style="border-radius: 12px; overflow: hidden;">
+                            <div class="card-header bg-white border-bottom-0 pt-4 pb-0 px-4 text-center">
+                                <div class="mb-3">
+                                    <i class="fa fa-pencil-square-o" style="font-size: 48px; color: #875A7B;"></i>
+                                </div>
+                                <h3 class="mb-1 fw-bold" style="color: #111827;">Sign to Close Subscription</h3>
+                                <p class="text-muted mb-0">Please sign below to confirm the cancellation of your subscription.</p>
+                            </div>
+                            <div class="card-body px-4 py-4">
+                                <div class="bg-light p-3 mb-4" style="border-radius: 8px;">
+                                    <div class="row mb-2">
+                                        <div class="col-4 text-muted small">Subscription</div>
+                                        <div class="col-8 fw-bold" style="color: #111827;"><t t-out="sale_order.name"/></div>
+                                    </div>
+                                    <div class="row mb-2">
+                                        <div class="col-4 text-muted small">Plan</div>
+                                        <div class="col-8 fw-bold" style="color: #111827;"><t t-out="sale_order.plan_id.name"/></div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-4 text-muted small">Customer</div>
+                                        <div class="col-8 fw-bold" style="color: #111827;"><t t-out="sale_order.partner_id.name"/></div>
+                                    </div>
+                                </div>
+
+                                <form t-attf-action="/my/subscription/#{sale_order.id}/close_signature/accept"
+                                      method="POST"
+                                      id="accept"
+                                      t-att-data-order-id="sale_order.id"
+                                      t-att-data-token="sale_order.access_token"
+                                      class="js_accept_json js_website_submit_form">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    
+                                    <t t-call="portal.signature_form">
+                                        <t t-set="call_url" t-value="sale_order.get_portal_url(suffix='/close_signature/accept')"/>
+                                        <t t-set="default_name" t-value="request.env.user.name if not request.env.user._is_public() else (sale_order.partner_id.name or sale_order.partner_id.commercial_partner_id.name)"/>
+                                    </t>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

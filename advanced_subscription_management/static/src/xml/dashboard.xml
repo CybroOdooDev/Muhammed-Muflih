@@ -1,0 +1,324 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="advanced_subscription_management.Dashboard">
+        <div class="cadence-dashboard o_subscription_dashboard">
+            <t t-if="this.state.isLoading">
+                <div class="d-flex justify-content-center align-items-center" style="height: 50vh;">
+                    <div class="spinner-border text-danger" role="status"></div>
+                    <span class="ms-3 text-muted fw-bold" style="font-family: 'Playfair Display', Georgia, serif;">Loading Cadence...</span>
+                </div>
+            </t>
+            <t t-elif="this.state.error">
+                <div class="alert alert-danger m-4 shadow-sm" role="alert">
+                    <h4 class="alert-heading fw-bold"><i class="fa fa-exclamation-triangle me-2"></i>Dashboard Data Error</h4>
+                    <hr/>
+                    <pre class="bg-light p-3 border rounded text-dark" style="white-space: pre-wrap; font-size: 13px;"><t t-out="this.state.error"/></pre>
+                </div>
+            </t>
+            <t t-else="">
+                <!-- Cadence Top Navigation -->
+                <div class="cadence-top-nav d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center pb-3 border-bottom gap-3" style="margin: -30px -30px 10px -30px; padding: 16px 30px; background: #ffffff;">
+                    <div class="d-flex align-items-center gap-3 gap-md-4 flex-wrap" style="font-size: 0.9rem;">
+                        <button class="btn btn-dark fw-bold px-3 py-1" style="border-radius: 6px; font-size: 0.9rem;">Overview</button>
+                        <div class="nav-item cursor-pointer" t-on-click="this.openSubscriptions" style="cursor: pointer;">
+                            <span class="text-dark fw-bold">Subscriptions</span> <span class="text-muted ms-1" style="font-size: 0.8rem;"><t t-out="this.state.nav_counts.subscriptions.toLocaleString('en-US')"/></span>
+                        </div>
+                        <div class="nav-item cursor-pointer" t-on-click="this.openCustomers" style="cursor: pointer;">
+                            <span class="text-dark fw-bold">Customers</span> <span class="text-muted ms-1" style="font-size: 0.8rem;"><t t-out="this.state.nav_counts.customers.toLocaleString('en-US')"/></span>
+                        </div>
+                        <div class="nav-item cursor-pointer" t-on-click="this.openInvoices" style="cursor: pointer;">
+                            <span class="text-dark fw-bold">Invoices</span> <span class="text-muted ms-1" style="font-size: 0.8rem;"><t t-out="this.state.nav_counts.invoices.toLocaleString('en-US')"/></span>
+                        </div>
+                        <div class="nav-item cursor-pointer" t-on-click="this.openDunningQueue" style="cursor: pointer;">
+                            <span class="text-dark fw-bold">Dunning</span> <span style="color: #C24A2A; font-size: 0.8rem;" class="ms-1 fw-bold"><t t-out="this.state.nav_counts.dunning"/></span>
+                        </div>
+                        <div class="nav-item cursor-pointer" t-on-click="this.openPlans" style="cursor: pointer;">
+                            <span class="text-dark fw-bold">Plans</span> <span class="text-muted ms-1" style="font-size: 0.8rem;"><t t-out="this.state.nav_counts.plans"/></span>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap mt-2 mt-md-0">
+                        <button type="button" class="btn btn-light border text-dark fw-bold px-3 py-1 shadow-sm" style="border-radius: 6px; font-size: 0.9rem;" t-on-click="this.exportDashboard">
+                            <i class="fa fa-download me-1"></i> Export
+                        </button>
+                        <button class="btn fw-bold text-white px-3 py-1 shadow-sm" style="background-color: #C24A2A; border-radius: 6px; font-size: 0.9rem;" t-on-click="this.actionNewSubscription">
+                            + New subscription
+                        </button>
+                    </div>
+                </div>
+
+                <div class="cadence-header mb-4">
+                    <h1 class="cadence-title mt-0">Overview</h1>
+                </div>
+
+                <!-- 4 KPI Cards Row -->
+                <div class="row g-4 mb-4">
+                    <div class="col-xl-3 col-md-6">
+                        <div class="cadence-kpi-card bg-red">
+                            <div class="kpi-card__top">
+                                <span class="kpi-card__eyebrow">MRR</span>
+                                <span class="kpi-card__icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M22 7 13.5 15.5 8.5 10.5 2 17"></path><path d="M16 7h6v6"></path>
+                                    </svg>
+                                </span>
+                            </div>
+                            <div class="kpi-card__figure">$<t t-out="this.state.kpi.mrr.toLocaleString('en-US')"/></div>
+                            <div class="kpi-card__bottom">
+                                <span class="kpi-card__delta"><span class="arrow"><t t-out="this.state.kpi.mrr_trend &gt; 0 ? '↗' : '↘'"/></span><t t-out="this.state.kpi.mrr_trend &gt; 0 ? '+' : ''"/><t t-out="this.state.kpi.mrr_trend"/>% vs last month</span>
+                                <svg width="80" height="28">
+                                    <polygon points="0,28 0,17 6.7,16 13.3,14 20,12 26.7,11 33.3,8 40,6 46.7,5 53.3,4 60,3 66.7,3 73.3,2 80,2 80,28" fill="#FFFFFF" opacity="0.18"></polygon>
+                                    <polyline points="0,17 6.7,16 13.3,14 20,12 26.7,11 33.3,8 40,6 46.7,5 53.3,4 60,3 66.7,3 73.3,2 80,2" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"></polyline>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="cadence-kpi-card bg-green">
+                            <div class="kpi-card__top">
+                                <span class="kpi-card__eyebrow">ARR</span>
+                                <span class="kpi-card__icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                                    </svg>
+                                </span>
+                            </div>
+                            <div class="kpi-card__figure">$<t t-out="this.state.kpi.arr.toLocaleString('en-US')"/></div>
+                            <div class="kpi-card__bottom">
+                                <span class="kpi-card__delta"><span class="arrow"><t t-out="this.state.kpi.arr_trend &gt; 0 ? '↗' : '↘'"/></span><t t-out="this.state.kpi.arr_trend &gt; 0 ? '+' : ''"/><t t-out="this.state.kpi.arr_trend"/>% annualized</span>
+                                <svg width="80" height="28">
+                                    <polygon points="0,28 0,22 10,18 20,20 30,15 40,18 50,12 60,15 70,8 80,10 80,28" fill="#FFFFFF" opacity="0.18"></polygon>
+                                    <polyline points="0,22 10,18 20,20 30,15 40,18 50,12 60,15 70,8 80,10" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"></polyline>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="cadence-kpi-card bg-purple" t-on-click="this.openSubscriptions" style="cursor: pointer;">
+                            <div class="kpi-card__top">
+                                <span class="kpi-card__eyebrow">ACTIVE SUBS</span>
+                                <span class="kpi-card__icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                        <circle cx="9" cy="7" r="4"></circle>
+                                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                                    </svg>
+                                </span>
+                            </div>
+                            <div class="kpi-card__figure"><t t-out="this.state.kpi.active_subscriptions.toLocaleString('en-US')"/></div>
+                            <div class="kpi-card__bottom">
+                                <span class="kpi-card__delta"><span class="arrow"><t t-out="this.state.kpi.active_trend &gt; 0 ? '↗' : '↘'"/></span><t t-out="this.state.kpi.active_trend &gt; 0 ? '+' : ''"/><t t-out="this.state.kpi.active_trend"/> net this month</span>
+                                <svg width="80" height="28">
+                                    <polygon points="0,28 0,10 15,12 30,8 45,15 60,6 80,4 80,28" fill="#FFFFFF" opacity="0.18"></polygon>
+                                    <polyline points="0,10 15,12 30,8 45,15 60,6 80,4" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"></polyline>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="cadence-kpi-card bg-yellow">
+                            <div class="kpi-card__top">
+                                <span class="kpi-card__eyebrow">CHURN</span>
+                                <span class="kpi-card__icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M3 3v18h18"></path>
+                                        <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"></path>
+                                    </svg>
+                                </span>
+                            </div>
+                            <div class="kpi-card__figure"><t t-out="this.state.kpi.churn_rate"/>%</div>
+                            <div class="kpi-card__bottom">
+                                <span class="kpi-card__delta"><span class="arrow"><t t-out="this.state.kpi.churn_trend &gt; 0 ? '↗' : '↘'"/></span><t t-out="this.state.kpi.churn_trend &gt; 0 ? '+' : ''"/><t t-out="this.state.kpi.churn_trend"/> pp vs last month</span>
+                                <svg width="80" height="28">
+                                    <polygon points="0,28 0,20 15,18 30,22 45,15 60,24 80,26 80,28" fill="#FFFFFF" opacity="0.18"></polygon>
+                                    <polyline points="0,20 15,18 30,22 45,15 60,24 80,26" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"></polyline>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row 1 -->
+                <div class="row g-4 mb-4">
+                    <div class="col-xl-8">
+                        <div class="cadence-chart-card">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="chart-header-muted">RECURRING REVENUE</div>
+                                    <h5 class="chart-title">Revenue breakdown — 
+                                        <t t-if="this.state.activeFilter === 'YTD'">year to date</t>
+                                        <t t-elif="this.state.activeFilter === 'All'">all time</t>
+                                        <t t-elif="this.state.activeFilter === '90d'">last 3 months</t>
+                                        <t t-elif="this.state.activeFilter === '30d'">last 30 days</t>
+                                        <t t-elif="this.state.activeFilter === '7d'">last 7 days</t>
+                                        <t t-elif="this.state.activeFilter === 'Today'">today</t>
+                                        <t t-else="">last 6 months</t>
+                                    </h5>
+                                </div>
+                                <div class="chart-filters d-flex gap-2">
+                                    <button type="button" t-att-class="'btn btn-sm filter-btn ' + (!['YTD', 'All'].includes(this.state.activeFilter) ? 'active' : '')" t-on-click="() => this.setFilter('6M')">6M</button>
+                                    <button type="button" t-att-class="'btn btn-sm filter-btn ' + (this.state.activeFilter === 'YTD' ? 'active' : '')" t-on-click="() => this.setFilter('YTD')">YTD</button>
+                                    <button type="button" t-att-class="'btn btn-sm filter-btn ' + (this.state.activeFilter === 'All' ? 'active' : '')" t-on-click="() => this.setFilter('All')">All</button>
+                                </div>
+                            </div>
+                            <div class="chart-container mt-4" style="position: relative; height:250px; width: 65%;">
+                                <canvas t-ref="this.revenueBreakdownChartRef"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-4">
+                        <div class="cadence-chart-card">
+                            <div class="chart-header-muted">BY PLAN</div>
+                            <h5 class="chart-title">MRR distribution</h5>
+                            <div class="row mt-4">
+                                <div class="col-6">
+                                    <div class="chart-container" style="position: relative; height:200px;">
+                                        <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; align-items: center;">
+                                            <canvas t-ref="this.mrrDistributionChartRef"></canvas>
+                                        </div>
+                                        <!-- Content positioned over doughnut center -->
+                                        <div class="doughnut-center-label text-center" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none;">
+                                            <div class="h5 mb-0 fw-bold text-dark">$<t t-out="(this.state.kpi.mrr / 1000).toFixed(1)"/>K</div>
+                                            <div class="text-muted" style="font-size: 0.65rem; letter-spacing: 0.1em; font-weight: bold;">TOTAL</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-6 custom-legend-container d-flex flex-column justify-content-center">
+                                    <t t-foreach="this.state.charts.plan_distribution" t-as="plan" t-key="plan_index">
+                                        <div class="custom-legend-item mb-3 d-flex align-items-start">
+                                            <div class="legend-color-box mt-1 me-2" t-attf-style="background-color: {{ plan.color }};"></div>
+                                            <div>
+                                                <div class="legend-label fw-bold text-dark" style="font-size: 0.85rem;"><t t-out="plan.label"/></div>
+                                                <div class="legend-value text-muted" style="font-size: 0.8rem;">$<t t-out="(plan.value).toLocaleString('en-US')"/></div>
+                                            </div>
+                                        </div>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row 2 -->
+                <div class="row g-4 mb-4">
+                    <div class="col-xl-4">
+                        <div class="cadence-chart-card">
+                            <div class="chart-header-muted">THIS WEEK</div>
+                            <h5 class="chart-title">New vs. churned</h5>
+                            <div class="chart-container mt-4" style="position: relative; height:250px;">
+                                <canvas t-ref="this.newVsChurnedChartRef"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-4">
+                        <div class="cadence-chart-card">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <div>
+                                    <div class="chart-header-muted">TOP CUSTOMERS</div>
+                                    <h5 class="chart-title mb-0">By MRR · this month</h5>
+                                </div>
+                                <button class="btn btn-sm btn-link text-muted p-0 text-decoration-none" style="font-size: 0.8rem;" t-on-click="this.actionViewCustomers">View all <i class="fa fa-arrow-right ms-1"></i></button>
+                            </div>
+                            <div class="top-customers-list mt-4">
+                                <t t-if="!this.state.widgets.top_customers.length">
+                                    <div class="text-center text-muted py-4">No top customers found.</div>
+                                </t>
+                                <t t-foreach="this.state.widgets.top_customers" t-as="cust" t-key="cust_index">
+                                    <div class="customer-row mb-4">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <div class="customer-name text-dark fw-bold" style="font-size: 0.9rem;"><t t-out="cust.name"/></div>
+                                            <div class="customer-mrr fw-bold text-dark" style="font-size: 0.9rem;">
+                                                $<t t-out="cust.amount.toLocaleString('en-US')"/>
+                                            </div>
+                                        </div>
+                                        <div class="customer-bar-container">
+                                            <div class="customer-bar" t-attf-style="width: {{ cust.percent }}%; background-color: {{ cust.color }};"></div>
+                                        </div>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-4">
+                        <div class="cadence-chart-card">
+                            <div class="chart-header-muted fw-bold" style="color: #A37B3C; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px;">DUNNING - 30D</div>
+                            <h5 class="chart-title text-dark fw-bold mb-4" style="font-size: 1.1rem;">Recovery rate</h5>
+                            <div class="chart-container" style="position: relative; height:160px; display: flex; justify-content: center; align-items: center; flex-direction: column;">
+                                <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; align-items: center;">
+                                    <canvas t-ref="this.recoveryRateChartRef"></canvas>
+                                </div>
+                                <div class="recovery-label text-center" style="position: absolute; top: 75%; left: 50%; transform: translate(-50%, -50%); pointer-events: none;">
+                                    <div class="h3 mb-0" style="font-family: 'Playfair Display', Georgia, serif; color: #1a1a1a; font-size: 2.8rem; letter-spacing: -0.02em;"><t t-out="this.state.widgets.recovery_details.rate"/>%</div>
+                                    <div class="text-muted fw-bold" style="font-size: 0.65rem; letter-spacing: 0.15em; margin-top: -5px;">RECOVERED</div>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-end mt-4 pt-3" style="border-top: 1px solid rgba(0,0,0,0.05);">
+                                <div>
+                                    <div class="text-muted fw-bold mb-1" style="font-size: 0.65rem; letter-spacing: 0.1em;">AT RISK</div>
+                                    <div class="fw-normal" style="font-size: 1.3rem; color: #C24A2A;">$<t t-out="this.state.widgets.recovery_details.at_risk.toLocaleString('en-US')"/></div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="text-muted fw-bold mb-1" style="font-size: 0.65rem; letter-spacing: 0.1em;">RECOVERED</div>
+                                    <div class="text-muted fw-normal" style="font-size: 1.3rem;">$<t t-out="this.state.widgets.recovery_details.recovered.toLocaleString('en-US')"/></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Charts Row 3 -->
+                <div class="row g-4 mb-4">
+                    <div class="col-xl-8">
+                        <div class="cadence-chart-card recent-activity-card" style="padding: 28px 32px; border: 1px solid rgba(0,0,0,0.06); box-shadow: 0 4px 12px rgba(0,0,0,0.02);">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <div>
+                                    <div class="chart-header-primary" style="color: #27675C; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; margin-bottom: 4px;">LIVE</div>
+                                    <h5 class="chart-title mb-0" style="font-size: 1.25rem;">Recent activity</h5>
+                                </div>
+                                <button class="btn btn-sm btn-link p-0 text-decoration-none view-all-btn" style="font-size: 0.8rem; color: #444; border-bottom: 1px solid transparent; border-radius: 0; padding-bottom: 2px !important;" t-on-click="this.openRecentActivity">View all <span style="margin-left: 2px;">→</span></button>
+                            </div>
+                            <div class="recent-activity-list mt-3 pt-1">
+                                <t t-foreach="this.state.widgets.recent_activity" t-as="activity" t-key="activity_index">
+                                    <div class="activity-row d-flex align-items-start py-3" style="border-bottom: 1px solid #EAE6DF;">
+                                        <div class="activity-dot me-3 mt-2" t-attf-style="background-color: {{ activity.color }}; width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;"></div>
+                                        <div class="flex-grow-1" style="line-height: 1.4;">
+                                            <div class="text-dark" style="font-size: 0.9rem;">
+                                                <span class="fw-bold"><t t-out="activity.customer"/></span> <span style="color: #444;"><t t-out="activity.message"/></span>
+                                            </div>
+                                            <div class="text-muted mt-1" style="font-size: 0.8rem; color: #888 !important;">
+                                                <t t-out="activity.time_ago"/> <t t-if="activity.subtitle">· <t t-out="activity.subtitle"/></t>
+                                            </div>
+                                        </div>
+                                        <div class="activity-amount fw-bold text-dark text-end" style="font-size: 0.9rem; line-height: 1.4;">
+                                            $<t t-out="activity.amount.toLocaleString('en-US', {minimumFractionDigits: 2})"/>
+                                        </div>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-4">
+                        <div class="cadence-chart-card bg-red-dunning position-relative overflow-hidden h-100" style="padding: 24px 28px;">
+                            <div class="dunning-circle-bg"></div>
+                            <div class="position-relative z-1 d-flex flex-column h-100 justify-content-between">
+                                <div>
+                                    <div class="chart-header-light" style="color: rgba(255,255,255,0.85); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; margin-bottom: 6px;">AT RISK</div>
+                                    <h5 class="chart-title text-white" style="font-size: 1.1rem; font-weight: 600; margin-bottom: 4px;">Dunning queue</h5>
+                                    <div class="dunning-value text-white" style="font-family: 'Playfair Display', Georgia, serif; font-size: 3.4rem; font-weight: 400; line-height: 1.1; margin-bottom: 8px; letter-spacing: -0.01em;">
+                                        $<t t-out="this.state.widgets.dunning_queue.at_risk_amount.toLocaleString('en-US')"/>
+                                    </div>
+                                    <div style="color: rgba(255,255,255,0.9); font-size: 0.75rem;">
+                                        <t t-out="this.state.widgets.dunning_queue.failed_payments"/> failed payments · next retry <t t-out="this.state.widgets.dunning_queue.next_retry"/>
+                                    </div>
+                                </div>
+                                <div class="d-flex gap-2 mt-4 pt-2">
+                                    <button class="btn bg-white fw-bold flex-grow-1" style="border-radius: 6px; color: #B24629 !important; font-size: 0.9rem; padding: 8px 16px;" t-on-click="this.openDunningQueue">Open queue</button>
+                                    <button class="btn text-white px-3" style="border-radius: 6px; border: 1px solid rgba(255,255,255,0.4); font-size: 0.9rem; padding: 8px 16px;" t-on-click="this.openDunningSettings">Settings</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>
