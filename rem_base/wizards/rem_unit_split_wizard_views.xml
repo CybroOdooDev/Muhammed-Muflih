@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_rem_unit_split_wizard_form" model="ir.ui.view">
+        <field name="name">rem.unit.split.wizard.form</field>
+        <field name="model">rem.unit.split.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Split Unit">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="unit_id" readonly="1"/>
+                            <field name="building_id"/>
+                            <field name="floor_id"/>
+                        </group>
+                        <group>
+                            <field name="parent_total_area"/>
+                            <field name="sum_child_area"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="New Child Units" name="child_units">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="name"/>
+                                    <field name="usage"/>
+                                    <field name="unit_type_id"/>
+                                    <field name="bedrooms"/>
+                                    <field name="bathrooms"/>
+                                    <field name="internal_area"/>
+                                    <field name="balcony_area"/>
+                                    <field name="total_area"/>
+                                    <field name="list_sale_price"/>
+                                    <field name="list_rent_annual"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <footer>
+                    <button name="action_split" string="Confirm Split" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_rem_unit_split_wizard" model="ir.actions.act_window">
+        <field name="name">Split Unit</field>
+        <field name="res_model">rem.unit.split.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

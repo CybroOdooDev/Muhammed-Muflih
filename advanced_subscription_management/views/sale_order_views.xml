@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <record id="view_subscription_order_form" model="ir.ui.view">
+    <record id="view_order_form_inherit_sale_timesheet_inherit_advanced_subscription_management" model="ir.ui.view">
         <field name="name">sale.order.form.subscription</field>
         <field name="model">sale.order</field>
         <field name="inherit_id" ref="sale_timesheet.view_order_form_inherit_sale_timesheet"/>
@@ -85,23 +85,23 @@
 
             <!-- 3. Inject premium state and status badges next to the Sheet Title -->
             <xpath expr="//div[hasclass('oe_title')]" position="replace">
-                <div class="oe_title" style="max-width: 100% !important; width: 100% !important;">
-                    <div class="d-flex justify-content-between align-items-center w-100" style="width: 100% !important; display: flex !important; min-width: 0; margin-bottom: 1rem;">
+                <div class="oe_title o_sub_order_title w-100 mw-100">
+                    <div class="d-flex justify-content-between align-items-center w-100 mb-3">
                         <field name="subscription_state" invisible="1"/>
                         <field name="subscription_id" invisible="1"/>
                         <field name="is_subscription" invisible="1"/>
                         <h1 class="m-0">
                              <field name="name" readonly="1"/>
                         </h1>
-                        <div class="d-flex gap-2 ms-auto" style="overflow: visible !important; min-width: max-content !important; flex-shrink: 0 !important; margin-right: 10px;">
-                            <span class="badge rounded-pill text-bg-primary px-3 py-2 fw-bold text-white shadow-sm" style="font-size: 12px; background-color: #4f46e5 !important; white-space: nowrap !important; max-width: none !important; width: auto !important; overflow: visible !important; display: inline-block !important;" invisible="not plan_id or subscription_state != '1_draft'">Subscription Quotation</span>
-                            <span class="badge rounded-pill text-bg-secondary px-3 py-2 fw-bold text-white shadow-sm" style="font-size: 12px; background-color: #6c757d !important; white-space: nowrap !important; max-width: none !important; width: auto !important; overflow: visible !important; display: inline-block !important;" invisible="subscription_state != '2_renewal'">Renewal</span>
-                            <span class="badge rounded-pill text-bg-success px-3 py-2 fw-bold text-white shadow-sm" style="font-size: 12px; background-color: #4caf50 !important; white-space: nowrap !important; max-width: none !important; width: auto !important; overflow: visible !important; display: inline-block !important;" invisible="subscription_state != '3_progress'">In Progress</span>
-                            <span class="badge rounded-pill text-bg-info px-3 py-2 fw-bold text-white shadow-sm" style="font-size: 12px; background-color: #17a2b8 !important; white-space: nowrap !important; max-width: none !important; width: auto !important; overflow: visible !important; display: inline-block !important;" invisible="subscription_state != '4_paused'">Paused</span>
-                            <span class="badge rounded-pill text-bg-secondary px-3 py-2 fw-bold text-white shadow-sm" style="font-size: 12px; background-color: #6c757d !important; white-space: nowrap !important; max-width: none !important; width: auto !important; overflow: visible !important; display: inline-block !important;" invisible="subscription_state != '5_renewed'">Renewed</span>
-                            <span class="badge rounded-pill text-bg-danger px-3 py-2 fw-bold text-white shadow-sm" style="font-size: 12px; background-color: #dc3545 !important; white-space: nowrap !important; max-width: none !important; width: auto !important; overflow: visible !important; display: inline-block !important;" invisible="subscription_state != '6_churn'">Churned</span>
-                            <span class="badge rounded-pill text-bg-primary px-3 py-2 fw-bold text-white shadow-sm" style="font-size: 12px; background-color: #007bff !important; white-space: nowrap !important; max-width: none !important; width: auto !important; overflow: visible !important; display: inline-block !important;" invisible="subscription_state != '7_upsell'">Upsell</span>
-                            <span class="badge rounded-pill text-bg-secondary px-3 py-2 fw-bold text-white shadow-sm" style="font-size: 12px; background-color: #6c757d !important; white-space: nowrap !important; max-width: none !important; width: auto !important; overflow: visible !important; display: inline-block !important;" invisible="subscription_state != '9_cancel'">Cancelled</span>
+                        <div class="d-flex gap-2 ms-auto flex-shrink-0 me-2 o_sub_badges">
+                            <span class="badge rounded-pill px-3 py-2 fw-bold text-white shadow-sm o_sub_badge o_sub_badge_draft" invisible="not plan_id or subscription_state != '1_draft'">Subscription Quotation</span>
+                            <span class="badge rounded-pill px-3 py-2 fw-bold text-white shadow-sm o_sub_badge o_sub_badge_secondary" invisible="subscription_state != '2_renewal'">Renewal</span>
+                            <span class="badge rounded-pill px-3 py-2 fw-bold text-white shadow-sm o_sub_badge o_sub_badge_progress" invisible="subscription_state != '3_progress'">In Progress</span>
+                            <span class="badge rounded-pill px-3 py-2 fw-bold text-white shadow-sm o_sub_badge o_sub_badge_paused" invisible="subscription_state != '4_paused'">Paused</span>
+                            <span class="badge rounded-pill px-3 py-2 fw-bold text-white shadow-sm o_sub_badge o_sub_badge_secondary" invisible="subscription_state != '5_renewed'">Renewed</span>
+                            <span class="badge rounded-pill px-3 py-2 fw-bold text-white shadow-sm o_sub_badge o_sub_badge_churn" invisible="subscription_state != '6_churn'">Churned</span>
+                            <span class="badge rounded-pill px-3 py-2 fw-bold text-white shadow-sm o_sub_badge o_sub_badge_upsell" invisible="subscription_state != '7_upsell'">Upsell</span>
+                            <span class="badge rounded-pill px-3 py-2 fw-bold text-white shadow-sm o_sub_badge o_sub_badge_secondary" invisible="subscription_state != '9_cancel'">Cancelled</span>
                         </div>
                     </div>
                 </div>
@@ -135,12 +135,12 @@
             <!-- 7. Subtotals block: Inject MRR and Non Recurring totals -->
             <xpath expr="//group[@name='sale_total']" position="inside">
                 <div class="d-flex justify-content-between border-top pt-2 mt-2">
-                    <strong style="color: #666;">MRR:</strong>
-                    <field name="mrr_total" widget="monetary" options="{'currency_field': 'currency_id'}" style="font-weight: bold; color: #333;"/>
+                    <strong class="text-muted">MRR:</strong>
+                    <field name="mrr_total" widget="monetary" options="{'currency_field': 'currency_id'}" class="fw-bold text-dark"/>
                 </div>
                 <div class="d-flex justify-content-between">
-                    <strong style="color: #666;">Non Recurring:</strong>
-                    <field name="non_recurring_total" widget="monetary" options="{'currency_field': 'currency_id'}" style="font-weight: bold; color: #333;"/>
+                    <strong class="text-muted">Non Recurring:</strong>
+                    <field name="non_recurring_total" widget="monetary" options="{'currency_field': 'currency_id'}" class="fw-bold text-dark"/>
                 </div>
             </xpath>
 

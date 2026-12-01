@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="amenity_pool" model="rem.amenity">
+            <field name="name">Swimming Pool</field>
+            <field name="scope">all</field>
+            <field name="icon">fa-swimming-pool</field>
+        </record>
+
+        <record id="amenity_gym" model="rem.amenity">
+            <field name="name">Gymnasium</field>
+            <field name="scope">all</field>
+            <field name="icon">fa-dumbbell</field>
+        </record>
+
+        <record id="amenity_parking" model="rem.amenity">
+            <field name="name">Covered Parking</field>
+            <field name="scope">all</field>
+            <field name="icon">fa-car</field>
+        </record>
+
+        <record id="amenity_security" model="rem.amenity">
+            <field name="name">24/7 Security &amp; CCTV</field>
+            <field name="scope">community</field>
+            <field name="icon">fa-shield</field>
+        </record>
+
+        <record id="amenity_kids_play" model="rem.amenity">
+            <field name="name">Kids Play Area</field>
+            <field name="scope">community</field>
+            <field name="icon">fa-child</field>
+        </record>
+
+        <record id="amenity_balcony" model="rem.amenity">
+            <field name="name">Private Balcony</field>
+            <field name="scope">unit</field>
+            <field name="icon">fa-building</field>
+        </record>
+
+        <record id="amenity_central_ac" model="rem.amenity">
+            <field name="name">Central Air Conditioning</field>
+            <field name="scope">all</field>
+            <field name="icon">fa-snowflake-o</field>
+        </record>
+
+        <record id="amenity_chiller_free" model="rem.amenity">
+            <field name="name">Chiller-Free</field>
+            <field name="scope">all</field>
+            <field name="icon">fa-leaf</field>
+        </record>
+    </data>
+</odoo>

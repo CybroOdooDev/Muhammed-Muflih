@@ -3,44 +3,44 @@
     <t t-name="advanced_subscription_management.Dashboard">
         <div class="cadence-dashboard o_subscription_dashboard">
             <t t-if="this.state.isLoading">
-                <div class="d-flex justify-content-center align-items-center" style="height: 50vh;">
+                <div class="d-flex justify-content-center align-items-center cadence-loading">
                     <div class="spinner-border text-danger" role="status"></div>
-                    <span class="ms-3 text-muted fw-bold" style="font-family: 'Playfair Display', Georgia, serif;">Loading Cadence...</span>
+                    <span class="ms-3 text-muted fw-bold cadence-loading-text">Loading Cadence...</span>
                 </div>
             </t>
             <t t-elif="this.state.error">
                 <div class="alert alert-danger m-4 shadow-sm" role="alert">
                     <h4 class="alert-heading fw-bold"><i class="fa fa-exclamation-triangle me-2"></i>Dashboard Data Error</h4>
                     <hr/>
-                    <pre class="bg-light p-3 border rounded text-dark" style="white-space: pre-wrap; font-size: 13px;"><t t-out="this.state.error"/></pre>
+                    <pre class="bg-light p-3 border rounded text-dark cadence-error-pre"><t t-out="this.state.error"/></pre>
                 </div>
             </t>
             <t t-else="">
                 <!-- Cadence Top Navigation -->
-                <div class="cadence-top-nav d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center pb-3 border-bottom gap-3" style="margin: -30px -30px 10px -30px; padding: 16px 30px; background: #ffffff;">
-                    <div class="d-flex align-items-center gap-3 gap-md-4 flex-wrap" style="font-size: 0.9rem;">
-                        <button class="btn btn-dark fw-bold px-3 py-1" style="border-radius: 6px; font-size: 0.9rem;">Overview</button>
-                        <div class="nav-item cursor-pointer" t-on-click="this.openSubscriptions" style="cursor: pointer;">
-                            <span class="text-dark fw-bold">Subscriptions</span> <span class="text-muted ms-1" style="font-size: 0.8rem;"><t t-out="this.state.nav_counts.subscriptions.toLocaleString('en-US')"/></span>
+                <div class="cadence-top-nav d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center pb-3 border-bottom gap-3">
+                    <div class="d-flex align-items-center gap-3 gap-md-4 flex-wrap cadence-nav-links">
+                        <button class="btn btn-dark fw-bold px-3 py-1 cadence-nav-btn">Overview</button>
+                        <div class="nav-item cursor-pointer" t-on-click="this.openSubscriptions">
+                            <span class="text-dark fw-bold">Subscriptions</span> <span class="text-muted ms-1 cadence-nav-count"><t t-out="this.state.nav_counts.subscriptions.toLocaleString('en-US')"/></span>
                         </div>
-                        <div class="nav-item cursor-pointer" t-on-click="this.openCustomers" style="cursor: pointer;">
-                            <span class="text-dark fw-bold">Customers</span> <span class="text-muted ms-1" style="font-size: 0.8rem;"><t t-out="this.state.nav_counts.customers.toLocaleString('en-US')"/></span>
+                        <div class="nav-item cursor-pointer" t-on-click="this.openCustomers">
+                            <span class="text-dark fw-bold">Customers</span> <span class="text-muted ms-1 cadence-nav-count"><t t-out="this.state.nav_counts.customers.toLocaleString('en-US')"/></span>
                         </div>
-                        <div class="nav-item cursor-pointer" t-on-click="this.openInvoices" style="cursor: pointer;">
-                            <span class="text-dark fw-bold">Invoices</span> <span class="text-muted ms-1" style="font-size: 0.8rem;"><t t-out="this.state.nav_counts.invoices.toLocaleString('en-US')"/></span>
+                        <div class="nav-item cursor-pointer" t-on-click="this.openInvoices">
+                            <span class="text-dark fw-bold">Invoices</span> <span class="text-muted ms-1 cadence-nav-count"><t t-out="this.state.nav_counts.invoices.toLocaleString('en-US')"/></span>
                         </div>
-                        <div class="nav-item cursor-pointer" t-on-click="this.openDunningQueue" style="cursor: pointer;">
-                            <span class="text-dark fw-bold">Dunning</span> <span style="color: #C24A2A; font-size: 0.8rem;" class="ms-1 fw-bold"><t t-out="this.state.nav_counts.dunning"/></span>
+                        <div class="nav-item cursor-pointer" t-on-click="this.openDunningQueue">
+                            <span class="text-dark fw-bold">Dunning</span> <span class="ms-1 fw-bold cadence-nav-count-dunning"><t t-out="this.state.nav_counts.dunning"/></span>
                         </div>
-                        <div class="nav-item cursor-pointer" t-on-click="this.openPlans" style="cursor: pointer;">
-                            <span class="text-dark fw-bold">Plans</span> <span class="text-muted ms-1" style="font-size: 0.8rem;"><t t-out="this.state.nav_counts.plans"/></span>
+                        <div class="nav-item cursor-pointer" t-on-click="this.openPlans">
+                            <span class="text-dark fw-bold">Plans</span> <span class="text-muted ms-1 cadence-nav-count"><t t-out="this.state.nav_counts.plans"/></span>
                         </div>
                     </div>
                     <div class="d-flex align-items-center gap-2 flex-wrap mt-2 mt-md-0">
-                        <button type="button" class="btn btn-light border text-dark fw-bold px-3 py-1 shadow-sm" style="border-radius: 6px; font-size: 0.9rem;" t-on-click="this.exportDashboard">
+                        <button type="button" class="btn btn-light border text-dark fw-bold px-3 py-1 shadow-sm cadence-nav-btn" t-on-click="this.exportDashboard">
                             <i class="fa fa-download me-1"></i> Export
                         </button>
-                        <button class="btn fw-bold text-white px-3 py-1 shadow-sm" style="background-color: #C24A2A; border-radius: 6px; font-size: 0.9rem;" t-on-click="this.actionNewSubscription">
+                        <button class="btn fw-bold text-white px-3 py-1 shadow-sm cadence-btn-primary" t-on-click="this.actionNewSubscription">
                             + New subscription
                         </button>
                     </div>
@@ -93,7 +93,7 @@
                         </div>
                     </div>
                     <div class="col-xl-3 col-md-6">
-                        <div class="cadence-kpi-card bg-purple" t-on-click="this.openSubscriptions" style="cursor: pointer;">
+                        <div class="cadence-kpi-card bg-purple cursor-pointer" t-on-click="this.openSubscriptions">
                             <div class="kpi-card__top">
                                 <span class="kpi-card__eyebrow">ACTIVE SUBS</span>
                                 <span class="kpi-card__icon">
@@ -161,7 +161,7 @@
                                     <button type="button" t-att-class="'btn btn-sm filter-btn ' + (this.state.activeFilter === 'All' ? 'active' : '')" t-on-click="() => this.setFilter('All')">All</button>
                                 </div>
                             </div>
-                            <div class="chart-container mt-4" style="position: relative; height:250px; width: 65%;">
+                            <div class="chart-container chart-container-breakdown mt-4">
                                 <canvas t-ref="this.revenueBreakdownChartRef"></canvas>
                             </div>
                         </div>
@@ -172,14 +172,14 @@
                             <h5 class="chart-title">MRR distribution</h5>
                             <div class="row mt-4">
                                 <div class="col-6">
-                                    <div class="chart-container" style="position: relative; height:200px;">
-                                        <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; align-items: center;">
+                                    <div class="chart-container chart-container-doughnut">
+                                        <div class="chart-canvas-fill">
                                             <canvas t-ref="this.mrrDistributionChartRef"></canvas>
                                         </div>
                                         <!-- Content positioned over doughnut center -->
-                                        <div class="doughnut-center-label text-center" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none;">
+                                        <div class="doughnut-center-label text-center">
                                             <div class="h5 mb-0 fw-bold text-dark">$<t t-out="(this.state.kpi.mrr / 1000).toFixed(1)"/>K</div>
-                                            <div class="text-muted" style="font-size: 0.65rem; letter-spacing: 0.1em; font-weight: bold;">TOTAL</div>
+                                            <div class="text-muted doughnut-total-caption">TOTAL</div>
                                         </div>
                                     </div>
                                 </div>
@@ -188,8 +188,8 @@
                                         <div class="custom-legend-item mb-3 d-flex align-items-start">
                                             <div class="legend-color-box mt-1 me-2" t-attf-style="background-color: {{ plan.color }};"></div>
                                             <div>
-                                                <div class="legend-label fw-bold text-dark" style="font-size: 0.85rem;"><t t-out="plan.label"/></div>
-                                                <div class="legend-value text-muted" style="font-size: 0.8rem;">$<t t-out="(plan.value).toLocaleString('en-US')"/></div>
+                                                <div class="legend-label fw-bold text-dark"><t t-out="plan.label"/></div>
+                                                <div class="legend-value text-muted">$<t t-out="(plan.value).toLocaleString('en-US')"/></div>
                                             </div>
                                         </div>
                                     </t>
@@ -205,7 +205,7 @@
                         <div class="cadence-chart-card">
                             <div class="chart-header-muted">THIS WEEK</div>
                             <h5 class="chart-title">New vs. churned</h5>
-                            <div class="chart-container mt-4" style="position: relative; height:250px;">
+                            <div class="chart-container chart-container-bar mt-4">
                                 <canvas t-ref="this.newVsChurnedChartRef"></canvas>
                             </div>
                         </div>
@@ -217,7 +217,7 @@
                                     <div class="chart-header-muted">TOP CUSTOMERS</div>
                                     <h5 class="chart-title mb-0">By MRR · this month</h5>
                                 </div>
-                                <button class="btn btn-sm btn-link text-muted p-0 text-decoration-none" style="font-size: 0.8rem;" t-on-click="this.actionViewCustomers">View all <i class="fa fa-arrow-right ms-1"></i></button>
+                                <button class="btn btn-sm btn-link text-muted p-0 text-decoration-none cadence-view-all-link" t-on-click="this.actionViewCustomers">View all <i class="fa fa-arrow-right ms-1"></i></button>
                             </div>
                             <div class="top-customers-list mt-4">
                                 <t t-if="!this.state.widgets.top_customers.length">
@@ -226,8 +226,8 @@
                                 <t t-foreach="this.state.widgets.top_customers" t-as="cust" t-key="cust_index">
                                     <div class="customer-row mb-4">
                                         <div class="d-flex justify-content-between align-items-center mb-2">
-                                            <div class="customer-name text-dark fw-bold" style="font-size: 0.9rem;"><t t-out="cust.name"/></div>
-                                            <div class="customer-mrr fw-bold text-dark" style="font-size: 0.9rem;">
+                                            <div class="customer-name text-dark fw-bold"><t t-out="cust.name"/></div>
+                                            <div class="customer-mrr fw-bold text-dark">
                                                 $<t t-out="cust.amount.toLocaleString('en-US')"/>
                                             </div>
                                         </div>
@@ -241,25 +241,25 @@
                     </div>
                     <div class="col-xl-4">
                         <div class="cadence-chart-card">
-                            <div class="chart-header-muted fw-bold" style="color: #A37B3C; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px;">DUNNING - 30D</div>
-                            <h5 class="chart-title text-dark fw-bold mb-4" style="font-size: 1.1rem;">Recovery rate</h5>
-                            <div class="chart-container" style="position: relative; height:160px; display: flex; justify-content: center; align-items: center; flex-direction: column;">
-                                <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; align-items: center;">
+                            <div class="chart-header-muted chart-header-dunning fw-bold">DUNNING - 30D</div>
+                            <h5 class="chart-title text-dark fw-bold mb-4">Recovery rate</h5>
+                            <div class="chart-container chart-container-recovery">
+                                <div class="chart-canvas-fill">
                                     <canvas t-ref="this.recoveryRateChartRef"></canvas>
                                 </div>
-                                <div class="recovery-label text-center" style="position: absolute; top: 75%; left: 50%; transform: translate(-50%, -50%); pointer-events: none;">
-                                    <div class="h3 mb-0" style="font-family: 'Playfair Display', Georgia, serif; color: #1a1a1a; font-size: 2.8rem; letter-spacing: -0.02em;"><t t-out="this.state.widgets.recovery_details.rate"/>%</div>
-                                    <div class="text-muted fw-bold" style="font-size: 0.65rem; letter-spacing: 0.15em; margin-top: -5px;">RECOVERED</div>
+                                <div class="recovery-label text-center">
+                                    <div class="h3 mb-0 recovery-rate-value"><t t-out="this.state.widgets.recovery_details.rate"/>%</div>
+                                    <div class="text-muted fw-bold recovery-rate-caption">RECOVERED</div>
                                 </div>
                             </div>
-                            <div class="d-flex justify-content-between align-items-end mt-4 pt-3" style="border-top: 1px solid rgba(0,0,0,0.05);">
+                            <div class="d-flex justify-content-between align-items-end mt-4 pt-3 recovery-footer">
                                 <div>
-                                    <div class="text-muted fw-bold mb-1" style="font-size: 0.65rem; letter-spacing: 0.1em;">AT RISK</div>
-                                    <div class="fw-normal" style="font-size: 1.3rem; color: #C24A2A;">$<t t-out="this.state.widgets.recovery_details.at_risk.toLocaleString('en-US')"/></div>
+                                    <div class="text-muted fw-bold mb-1 recovery-metric-label">AT RISK</div>
+                                    <div class="fw-normal recovery-metric-at-risk">$<t t-out="this.state.widgets.recovery_details.at_risk.toLocaleString('en-US')"/></div>
                                 </div>
                                 <div class="text-end">
-                                    <div class="text-muted fw-bold mb-1" style="font-size: 0.65rem; letter-spacing: 0.1em;">RECOVERED</div>
-                                    <div class="text-muted fw-normal" style="font-size: 1.3rem;">$<t t-out="this.state.widgets.recovery_details.recovered.toLocaleString('en-US')"/></div>
+                                    <div class="text-muted fw-bold mb-1 recovery-metric-label">RECOVERED</div>
+                                    <div class="text-muted fw-normal recovery-metric-recovered">$<t t-out="this.state.widgets.recovery_details.recovered.toLocaleString('en-US')"/></div>
                                 </div>
                             </div>
                         </div>
@@ -268,27 +268,27 @@
                 <!-- Charts Row 3 -->
                 <div class="row g-4 mb-4">
                     <div class="col-xl-8">
-                        <div class="cadence-chart-card recent-activity-card" style="padding: 28px 32px; border: 1px solid rgba(0,0,0,0.06); box-shadow: 0 4px 12px rgba(0,0,0,0.02);">
+                        <div class="cadence-chart-card recent-activity-card">
                             <div class="d-flex justify-content-between align-items-center mb-1">
                                 <div>
-                                    <div class="chart-header-primary" style="color: #27675C; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; margin-bottom: 4px;">LIVE</div>
-                                    <h5 class="chart-title mb-0" style="font-size: 1.25rem;">Recent activity</h5>
+                                    <div class="chart-header-live">LIVE</div>
+                                    <h5 class="chart-title chart-title-lg mb-0">Recent activity</h5>
                                 </div>
-                                <button class="btn btn-sm btn-link p-0 text-decoration-none view-all-btn" style="font-size: 0.8rem; color: #444; border-bottom: 1px solid transparent; border-radius: 0; padding-bottom: 2px !important;" t-on-click="this.openRecentActivity">View all <span style="margin-left: 2px;">→</span></button>
+                                <button class="btn btn-sm btn-link p-0 text-decoration-none view-all-btn" t-on-click="this.openRecentActivity">View all <span class="view-all-arrow">→</span></button>
                             </div>
                             <div class="recent-activity-list mt-3 pt-1">
                                 <t t-foreach="this.state.widgets.recent_activity" t-as="activity" t-key="activity_index">
-                                    <div class="activity-row d-flex align-items-start py-3" style="border-bottom: 1px solid #EAE6DF;">
-                                        <div class="activity-dot me-3 mt-2" t-attf-style="background-color: {{ activity.color }}; width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;"></div>
-                                        <div class="flex-grow-1" style="line-height: 1.4;">
-                                            <div class="text-dark" style="font-size: 0.9rem;">
-                                                <span class="fw-bold"><t t-out="activity.customer"/></span> <span style="color: #444;"><t t-out="activity.message"/></span>
+                                    <div class="activity-row d-flex align-items-start py-3">
+                                        <div class="activity-dot me-3 mt-2" t-attf-style="background-color: {{ activity.color }};"></div>
+                                        <div class="flex-grow-1 activity-body">
+                                            <div class="text-dark activity-title">
+                                                <span class="fw-bold"><t t-out="activity.customer"/></span> <span class="activity-message"><t t-out="activity.message"/></span>
                                             </div>
-                                            <div class="text-muted mt-1" style="font-size: 0.8rem; color: #888 !important;">
+                                            <div class="text-muted mt-1 activity-meta">
                                                 <t t-out="activity.time_ago"/> <t t-if="activity.subtitle">· <t t-out="activity.subtitle"/></t>
                                             </div>
                                         </div>
-                                        <div class="activity-amount fw-bold text-dark text-end" style="font-size: 0.9rem; line-height: 1.4;">
+                                        <div class="activity-amount fw-bold text-dark text-end">
                                             $<t t-out="activity.amount.toLocaleString('en-US', {minimumFractionDigits: 2})"/>
                                         </div>
                                     </div>
@@ -297,22 +297,22 @@
                         </div>
                     </div>
                     <div class="col-xl-4">
-                        <div class="cadence-chart-card bg-red-dunning position-relative overflow-hidden h-100" style="padding: 24px 28px;">
+                        <div class="cadence-chart-card bg-red-dunning position-relative overflow-hidden h-100">
                             <div class="dunning-circle-bg"></div>
                             <div class="position-relative z-1 d-flex flex-column h-100 justify-content-between">
                                 <div>
-                                    <div class="chart-header-light" style="color: rgba(255,255,255,0.85); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; margin-bottom: 6px;">AT RISK</div>
-                                    <h5 class="chart-title text-white" style="font-size: 1.1rem; font-weight: 600; margin-bottom: 4px;">Dunning queue</h5>
-                                    <div class="dunning-value text-white" style="font-family: 'Playfair Display', Georgia, serif; font-size: 3.4rem; font-weight: 400; line-height: 1.1; margin-bottom: 8px; letter-spacing: -0.01em;">
+                                    <div class="chart-header-light">AT RISK</div>
+                                    <h5 class="chart-title text-white chart-title-queue">Dunning queue</h5>
+                                    <div class="dunning-value text-white">
                                         $<t t-out="this.state.widgets.dunning_queue.at_risk_amount.toLocaleString('en-US')"/>
                                     </div>
-                                    <div style="color: rgba(255,255,255,0.9); font-size: 0.75rem;">
+                                    <div class="dunning-subtitle">
                                         <t t-out="this.state.widgets.dunning_queue.failed_payments"/> failed payments · next retry <t t-out="this.state.widgets.dunning_queue.next_retry"/>
                                     </div>
                                 </div>
                                 <div class="d-flex gap-2 mt-4 pt-2">
-                                    <button class="btn bg-white fw-bold flex-grow-1" style="border-radius: 6px; color: #B24629 !important; font-size: 0.9rem; padding: 8px 16px;" t-on-click="this.openDunningQueue">Open queue</button>
-                                    <button class="btn text-white px-3" style="border-radius: 6px; border: 1px solid rgba(255,255,255,0.4); font-size: 0.9rem; padding: 8px 16px;" t-on-click="this.openDunningSettings">Settings</button>
+                                    <button class="btn bg-white fw-bold flex-grow-1 dunning-btn-primary" t-on-click="this.openDunningQueue">Open queue</button>
+                                    <button class="btn text-white px-3 dunning-btn-secondary" t-on-click="this.openDunningSettings">Settings</button>
                                 </div>
                             </div>
                         </div>

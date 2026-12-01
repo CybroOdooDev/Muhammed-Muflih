@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Parking Bay List View -->
+    <record id="view_rem_parking_bay_list" model="ir.ui.view">
+        <field name="name">rem.parking.bay.list</field>
+        <field name="model">rem.parking.bay</field>
+        <field name="arch" type="xml">
+            <list string="Parking Bays">
+                <field name="name"/>
+                <field name="building_id"/>
+                <field name="level"/>
+                <field name="bay_type"/>
+                <field name="unit_id"/>
+                <field name="is_rentable"/>
+                <field name="status" widget="badge"
+                       decoration-success="status == 'available'"
+                       decoration-info="status == 'allocated'"
+                       decoration-primary="status == 'leased'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Parking Bay Form View -->
+    <record id="view_rem_parking_bay_form" model="ir.ui.view">
+        <field name="name">rem.parking.bay.form</field>
+        <field name="model">rem.parking.bay</field>
+        <field name="arch" type="xml">
+            <form string="Parking Bay">
+                <header>
+                    <field name="status" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Bay Number"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. P1-045, B1-12, G-01"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Location">
+                            <field name="building_id" options="{'no_create': True}"/>
+                            <field name="level" placeholder="e.g. Basement 1, Ground, Podium"/>
+                            <field name="bay_type"/>
+                        </group>
+                        <group string="Allocation &amp; Leasing">
+                            <field name="unit_id" options="{'no_create': True}"/>
+                            <field name="is_rentable"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Parking Bay Search View -->
+    <record id="view_rem_parking_bay_search" model="ir.ui.view">
+        <field name="name">rem.parking.bay.search</field>
+        <field name="model">rem.parking.bay</field>
+        <field name="arch" type="xml">
+            <search string="Search Parking Bays">
+                <field name="name"/>
+                <field name="building_id"/>
+                <field name="unit_id"/>
+                <separator/>
+                <filter string="Available" name="available" domain="[('status', '=', 'available')]"/>
+                <filter string="Allocated" name="allocated" domain="[('status', '=', 'allocated')]"/>
+                <filter string="Rentable" name="rentable" domain="[('is_rentable', '=', True)]"/>
+                <separator/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter string="Building" name="group_by_building" context="{'group_by': 'building_id'}"/>
+                    <filter string="Level" name="group_by_level" context="{'group_by': 'level'}"/>
+                    <filter string="Bay Type" name="group_by_bay_type" context="{'group_by': 'bay_type'}"/>
+                    <filter string="Status" name="group_by_status" context="{'group_by': 'status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Parking Bay Action -->
+    <record id="action_rem_parking_bay" model="ir.actions.act_window">
+        <field name="name">Parking Bays</field>
+        <field name="res_model">rem.parking.bay</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_rem_parking_bay_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Register parking bays!
+            </p>
+            <p>
+                Allocate parking bays directly to units or manage them as standalone rentable slots.
+            </p>
+        </field>
+    </record>
+</odoo>

@@ -39,9 +39,12 @@ class ProductProduct(models.Model):
     )
 
     @api.model
-    def _load_pos_data_fields(self, config_id):
+    def _load_pos_data_fields(self, config):
         """Extends the result of the _load_pos_data_fields method by appending
         the 'is_age_restrict' field."""
-        result = super()._load_pos_data_fields(config_id)
-        result.append('is_age_restrict')
+        if isinstance(config, int) and not isinstance(config, bool):
+            config = self.env['pos.config'].browse(config)
+        result = super()._load_pos_data_fields(config)
+        if 'is_age_restrict' not in result:
+            result.append('is_age_restrict')
         return result

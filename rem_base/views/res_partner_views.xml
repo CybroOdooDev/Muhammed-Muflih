@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_rem_base_inherit" model="ir.ui.view">
+        <field name="name">res.partner.form.rem.base.inherit</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_owned_units" type="object" class="oe_stat_button" icon="home" invisible="not rem_is_owner">
+                    <field name="rem_unit_count" widget="statinfo" string="Owned Units"/>
+                </button>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Real Estate" name="real_estate_profile">
+                    <group>
+                        <group string="Identity &amp; Nationality (GCC Compliance)">
+                            <field name="name_ar" placeholder="الاسم بالعربية"/>
+                            <field name="rem_nationality_id" options="{'no_create': True}"/>
+                            <field name="rem_id_type"/>
+                            <field name="rem_id_number"/>
+                            <field name="rem_id_expiry"/>
+                        </group>
+                        <group string="Real Estate Ownership Status">
+                            <field name="rem_is_owner" readonly="1" widget="boolean_toggle"/>
+                            <field name="rem_unit_count" readonly="1"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

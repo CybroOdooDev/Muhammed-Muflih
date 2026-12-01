@@ -9,6 +9,49 @@
     height: 100%;
     
     /* Typography */
+    .cadence-loading {
+        height: 50vh;
+    }
+
+    .cadence-loading-text {
+        font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    .cadence-error-pre {
+        white-space: pre-wrap;
+        font-size: 13px;
+    }
+
+    .cadence-top-nav {
+        margin: -30px -30px 10px -30px;
+        padding: 16px 30px;
+        background: #ffffff;
+
+        .cadence-nav-links {
+            font-size: 0.9rem;
+        }
+
+        .cadence-nav-count {
+            font-size: 0.8rem;
+        }
+
+        .cadence-nav-count-dunning {
+            color: #C24A2A;
+            font-size: 0.8rem;
+        }
+
+        .cadence-nav-btn {
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .cadence-btn-primary {
+            background-color: #C24A2A;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+    }
+
     .cadence-title {
         font-family: 'Playfair Display', Georgia, serif;
         font-size: 2.5rem;
@@ -180,12 +223,141 @@
             margin-bottom: 6px;
         }
 
+        .chart-header-dunning {
+            color: #A37B3C;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 4px;
+        }
+
+        .chart-header-live {
+            color: #27675C;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .chart-header-light {
+            color: rgba(255,255,255,0.85);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
         .chart-title {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
             font-size: 1.1rem;
             font-weight: 700;
             color: #1a1a1a;
             margin-bottom: 0;
+        }
+
+        .chart-title-lg {
+            font-size: 1.25rem;
+        }
+
+        .chart-title-queue {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .chart-container-breakdown {
+            position: relative;
+            height: 250px;
+            width: 65%;
+        }
+
+        .chart-container-doughnut {
+            position: relative;
+            height: 200px;
+        }
+
+        .chart-container-bar {
+            position: relative;
+            height: 250px;
+        }
+
+        .chart-container-recovery {
+            position: relative;
+            height: 160px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .chart-canvas-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .doughnut-center-label {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        .doughnut-total-caption {
+            font-size: 0.65rem;
+            letter-spacing: 0.1em;
+            font-weight: bold;
+        }
+
+        .recovery-label {
+            position: absolute;
+            top: 75%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        .recovery-rate-value {
+            font-family: 'Playfair Display', Georgia, serif;
+            color: #1a1a1a;
+            font-size: 2.8rem;
+            letter-spacing: -0.02em;
+        }
+
+        .recovery-rate-caption {
+            font-size: 0.65rem;
+            letter-spacing: 0.15em;
+            margin-top: -5px;
+        }
+
+        .recovery-footer {
+            border-top: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .recovery-metric-label {
+            font-size: 0.65rem;
+            letter-spacing: 0.1em;
+        }
+
+        .recovery-metric-at-risk {
+            font-size: 1.3rem;
+            color: #C24A2A;
+        }
+
+        .recovery-metric-recovered {
+            font-size: 1.3rem;
+        }
+
+        .cadence-view-all-link {
+            font-size: 0.8rem;
         }
 
         .chart-filters {
@@ -214,12 +386,23 @@
             height: 12px;
             border-radius: 2px;
         }
+        .legend-label {
+            font-size: 0.85rem;
+        }
+        .legend-value {
+            font-size: 0.8rem;
+        }
     }
 
     /* Top Customers List */
     .top-customers-list {
         .customer-row {
             background: #ffffff;
+
+            .customer-name,
+            .customer-mrr {
+                font-size: 0.9rem;
+            }
             
             .customer-bar-container {
                 width: 100%;
@@ -240,6 +423,8 @@
     /* Recent Activity */
     .recent-activity-list {
         .activity-row {
+            border-bottom: 1px solid #EAE6DF;
+
             &:last-child {
                 border-bottom: none !important;
                 margin-bottom: 0 !important;
@@ -252,11 +437,42 @@
             border-radius: 50%;
             flex-shrink: 0;
         }
+        .activity-body {
+            line-height: 1.4;
+        }
+        .activity-title {
+            font-size: 0.9rem;
+        }
+        .activity-message {
+            color: #444;
+        }
+        .activity-meta {
+            font-size: 0.8rem;
+            color: #888;
+        }
+        .activity-amount {
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
     }
 
     /* Custom Recent Activity Card */
     .recent-activity-card {
+        padding: 28px 32px;
+        border: 1px solid rgba(0,0,0,0.06);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+
         .view-all-btn {
+            font-size: 0.8rem;
+            color: #444;
+            border-bottom: 1px solid transparent;
+            border-radius: 0;
+            padding-bottom: 2px;
+
+            .view-all-arrow {
+                margin-left: 2px;
+            }
+
             &:hover {
                 color: #222 !important;
                 border-bottom-color: #222 !important;
@@ -268,6 +484,7 @@
     .bg-red-dunning {
         background-color: #C24A2A !important;
         border: none;
+        padding: 24px 28px;
         
         .dunning-circle-bg {
             position: absolute;
@@ -280,6 +497,34 @@
             z-index: 0;
             pointer-events: none;
         }
+
+        .dunning-value {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 3.4rem;
+            font-weight: 400;
+            line-height: 1.1;
+            margin-bottom: 8px;
+            letter-spacing: -0.01em;
+        }
+
+        .dunning-subtitle {
+            color: rgba(255,255,255,0.9);
+            font-size: 0.75rem;
+        }
+
+        .dunning-btn-primary {
+            border-radius: 6px;
+            color: #B24629;
+            font-size: 0.9rem;
+            padding: 8px 16px;
+        }
+
+        .dunning-btn-secondary {
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.4);
+            font-size: 0.9rem;
+            padding: 8px 16px;
+        }
         
         .btn-outline-light {
             &:hover {
@@ -287,6 +532,51 @@
                 color: #ffffff;
             }
         }
+    }
+}
+
+/* Backend Subscription Form View Styles */
+.o_form_view {
+    .oe_title.o_sub_order_title {
+        max-width: 100%;
+        width: 100%;
+
+        .o_sub_badges {
+            overflow: visible;
+            min-width: max-content;
+        }
+
+        .o_sub_badge {
+            font-size: 12px;
+            white-space: nowrap;
+            max-width: none;
+            width: auto;
+            overflow: visible;
+            display: inline-block;
+        }
+
+        .o_sub_badge_draft { background-color: #4f46e5; }
+        .o_sub_badge_secondary { background-color: #6c757d; }
+        .o_sub_badge_progress { background-color: #4caf50; }
+        .o_sub_badge_paused { background-color: #17a2b8; }
+        .o_sub_badge_churn { background-color: #dc3545; }
+        .o_sub_badge_upsell { background-color: #007bff; }
+    }
+
+    .o_sub_section_divider {
+        font-size: 11px;
+        letter-spacing: 0.5px;
+        border-bottom: 1px solid #ddd;
+        padding-bottom: 5px;
+    }
+
+    .o_sub_template_label {
+        font-size: 14px;
+        letter-spacing: 0.5px;
+    }
+
+    .o_sub_duration_input {
+        width: 4rem;
     }
 }
 

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Root Menu -->
+    <menuitem id="menu_rem_root"
+              name="Real Estate"
+              web_icon="rem_base,static/description/icon.png"
+              sequence="45"/>
+
+    <!-- Properties Parent Menu -->
+    <menuitem id="menu_rem_properties"
+              name="Properties"
+              parent="menu_rem_root"
+              sequence="10"
+              groups="rem_base.group_rem_property_user"/>
+
+    <!-- Properties Submenus -->
+    <menuitem id="menu_rem_community"
+              name="Communities"
+              parent="menu_rem_properties"
+              action="action_rem_community"
+              sequence="10"/>
+
+    <menuitem id="menu_rem_building"
+              name="Buildings"
+              parent="menu_rem_properties"
+              action="action_rem_building"
+              sequence="20"/>
+
+    <menuitem id="menu_rem_unit"
+              name="Units"
+              parent="menu_rem_properties"
+              action="action_rem_unit"
+              sequence="30"/>
+
+    <menuitem id="menu_rem_parking_bay"
+              name="Parking"
+              parent="menu_rem_properties"
+              action="action_rem_parking_bay"
+              sequence="40"/>
+
+    <!-- Configuration Parent Menu (Manager only) -->
+    <menuitem id="menu_rem_configuration"
+              name="Configuration"
+              parent="menu_rem_root"
+              sequence="100"
+              groups="rem_base.group_rem_property_manager,account.group_account_manager"/>
+
+    <!-- Configuration Submenus -->
+    <menuitem id="menu_rem_settings"
+              name="Settings"
+              parent="menu_rem_configuration"
+              action="action_rem_config_settings"
+              sequence="10"/>
+
+    <menuitem id="menu_rem_unit_type"
+              name="Unit Types"
+              parent="menu_rem_configuration"
+              action="action_rem_unit_type"
+              sequence="20"/>
+
+    <menuitem id="menu_rem_property_type"
+              name="Property Types"
+              parent="menu_rem_configuration"
+              action="action_rem_property_type"
+              sequence="30"/>
+
+    <menuitem id="menu_rem_view_type"
+              name="View Types"
+              parent="menu_rem_configuration"
+              action="action_rem_view_type"
+              sequence="40"/>
+
+    <menuitem id="menu_rem_amenity"
+              name="Amenities"
+              parent="menu_rem_configuration"
+              action="action_rem_amenity"
+              sequence="50"/>
+</odoo>

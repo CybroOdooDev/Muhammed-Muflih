@@ -2105,9 +2105,9 @@
             <script type="text/javascript">
 //<![CDATA[
                 (function() {
-                    var retries = 0;
-                    var checkExist = setInterval(function() {
-                        var inboxCard = document.getElementById("inbox_action_card");
+                    let retries = 0;
+                    const checkExist = setInterval(function() {
+                        const inboxCard = document.getElementById("inbox_action_card");
                         if (inboxCard) {
                             clearInterval(checkExist);
                             runEmailScript(inboxCard);
@@ -2116,14 +2116,14 @@
                     }, 100);
 
                     function runEmailScript(inboxCard) {
-                        var orderId = inboxCard.getAttribute("data-order-id");
-                        var accessToken = inboxCard.getAttribute("data-access-token");
-                        var partnerEmail = inboxCard.getAttribute("data-partner-email");
+                        const orderId = inboxCard.getAttribute("data-order-id");
+                        const accessToken = inboxCard.getAttribute("data-access-token");
+                        const partnerEmail = inboxCard.getAttribute("data-partner-email");
                         
-                        var inboxIcon = document.getElementById("inbox_icon");
-                        var inboxDesc = document.getElementById("inbox_desc");
-                        var inboxLink = document.getElementById("inbox_link");
-                        var inboxTitle = document.getElementById("inbox_title");
+                        const inboxIcon = document.getElementById("inbox_icon");
+                        const inboxDesc = document.getElementById("inbox_desc");
+                        const inboxLink = document.getElementById("inbox_link");
+                        const inboxTitle = document.getElementById("inbox_title");
                         
                         if (!partnerEmail) {
                             inboxDesc.innerHTML = "<span class='text-danger'>No email registered.</span>";
@@ -2132,11 +2132,11 @@
                         }
                         
                         // Configure domain redirect with customer's specific email address
-                        var targetUrl = "#";
-                        var domain = partnerEmail.split('@')[1] || '';
+                        let targetUrl = "#";
+                        let domain = partnerEmail.split('@')[1] || '';
                         
                         domain = domain.toLowerCase();
-                        var encodedEmail = encodeURIComponent(partnerEmail);
+                        const encodedEmail = encodeURIComponent(partnerEmail);
                         
                         if (domain.includes('gmail.com') || domain.includes('googlemail.com')) {
                             targetUrl = 'https://accounts.google.com/AccountChooser?Email=' + encodedEmail + '&continue=https://mail.google.com/mail/';

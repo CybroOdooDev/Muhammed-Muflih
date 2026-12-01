@@ -26,7 +26,7 @@
     'summary': 'Manage recurring billing, subscriptions, and customer lifecycle.',
     'description': """
 Advanced Subscription Management System
-==============================
+=======================================
 A commercial-grade Advanced Subscription Management application that provides feature parity with Odoo Enterprise Subscriptions.
 Features include:
 - Subscription plans and pricing tiers
@@ -39,8 +39,15 @@ Features include:
     'company': 'Cybrosys Techno Solutions',
     'maintainer': 'Cybrosys Techno Solutions',
     'website': 'https://www.cybrosys.com',
-    'depends': ['sale_management', 'account', 'mail', 'portal', 'website', 'website_sale', 'payment', 'stock',
-                'delivery', 'sale_project', 'sale_timesheet', 'loyalty', 'sale_loyalty'],
+    'depends': [
+        'sale_management',
+        'account',
+        'website',
+        'payment',
+        'stock',
+        'sale_timesheet',
+        'sale_loyalty',
+    ],
     'data': [
         'security/advanced_subscription_management_security.xml',
         'security/ir.access.csv',

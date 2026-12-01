@@ -55,13 +55,13 @@ class SubscriptionPlan(models.Model):
         ('semi_annually', 'Semi-Annually'),
         ('yearly', 'Yearly'),
         ('custom', 'Custom Days')
-    ], string='Billing Period', required=True, default='monthly',
+    ], string='Billing Period', required=True,
         compute='_compute_billing_period',
-        store=True, readonly=False, help='Billing Period')
+        store=True, readonly=False, precompute=True, help='Billing Period')
     custom_days = fields.Integer(
         string='Custom Days',
         help='Used only if Billing Period is set to Custom Days.',
-        compute='_compute_billing_period', store=True, readonly=False
+        compute='_compute_billing_period', store=True, readonly=False, precompute=True
     )
     trial_period_days = fields.Integer(
         string='Trial Period (Days)', default=0,
@@ -124,6 +124,8 @@ class SubscriptionPlan(models.Model):
             val = plan.billing_period_value
             unit = plan.billing_period_unit
             if not val or not unit:
+                if not plan.billing_period:
+                    plan.billing_period = 'monthly'
                 continue
             if unit == 'days':
                 if val == 1:

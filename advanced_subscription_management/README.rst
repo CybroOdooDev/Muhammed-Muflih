@@ -13,49 +13,56 @@
 |license| |odoo| |maintainer|
 
 Advanced Subscription Management
-==============================
-Advanced Subscription Management
+================================
+
+Manage recurring subscriptions, automated billing cycles, dunning retries,
+self-service portal actions, and subscription analytics dashboards in Odoo 20.0.
 
 Key Features
 ------------
 
-* Full Lifecycle Management
-* Advanced Analytics Dashboard
-* Customer Self-Service Portal
-* Prorated Pricing
-* Seamless Subscription Upselling
-* Dunning Management
-* Comprehensive Reporting
-
+* Full Subscription Lifecycle Management (draft, active, paused, blocked, churned, renewed, cancelled)
+* Advanced MRR, ARR, Churn, and Retention Analytics Dashboard
+* Customer Self-Service Website Pricing, Checkout, and Portal Management
+* Mid-Cycle Prorated Seat Upgrades, Ramp Pricing Rules, and Metered Usage Lines
+* Seamless Subscription Upsell and Renewal Quotations
+* Multi-Stage Dunning Engine with Email and UltraMsg WhatsApp Alerts
+* Comprehensive Cohort Retention and MRR Breakdown Reporting
 
 Installation
 ------------
-No external dependencies.
 
-
-
+* No external Python package dependencies are required beyond standard Odoo 20.0 dependencies.
+* Install the ``advanced_subscription_management`` addon from the Odoo Apps menu.
 
 Configuration
-=============
-- Install our custom addon
-- Additional configuration not required
+-------------
+
+* Create recurring plans under **Subscriptions > Configuration > Subscription Plans**.
+* Configure dunning plans and automated retry stages under **Subscriptions > Configuration > Dunning Plans**.
+* Set up an Odoo Payment Provider under **Accounting / Website > Configuration > Payment Providers** to enable checkout and saved-token auto-billing.
+* Optionally configure UltraMsg WhatsApp credentials and templates under **Subscriptions > Configuration > Settings**.
 
 License
 -------
+
 Lesser General Public License, Version 3 (LGPL v3).
 (https://www.gnu.org/licenses/lgpl-3.0-standalone.html)
 
 Company
 -------
+
 * `Cybrosys Techno Solutions <https://cybrosys.com/>`__
 
 Contacts
 --------
-* Mail Contact : odoo@cybrosys.com
-* Website : https://cybrosys.com
+
+* Mail Contact: odoo@cybrosys.com
+* Website: https://cybrosys.com
 
 Maintainer
-==========
+----------
+
 .. image:: https://cybrosys.com/images/logo.png
    :target: https://cybrosys.com
 

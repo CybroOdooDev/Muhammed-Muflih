@@ -88,7 +88,8 @@ export class SubscriptionDashboard extends Component {
             this.state.user_name = result.user_name;
             this.state.isLoading = false;
         } catch (error) {
-            console.error("Error fetching dashboard data:", error);
+            this.state.error = error?.data?.message || error?.message || String(error);
+            this.state.isLoading = false;
         }
     }
 

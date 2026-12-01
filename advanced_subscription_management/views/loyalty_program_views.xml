@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <record id="view_loyalty_program_form_subscription" model="ir.ui.view">
+    <record id="loyalty_program_view_form_inherit_advanced_subscription_management" model="ir.ui.view">
         <field name="name">loyalty.program.form.subscription</field>
         <field name="model">loyalty.program</field>
         <field name="inherit_id" ref="loyalty.loyalty_program_view_form"/>

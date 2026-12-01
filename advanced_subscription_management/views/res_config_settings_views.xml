@@ -25,7 +25,7 @@
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
-                    <div class="alert alert-info text-center" role="alert" style="margin-bottom: 20px;">
+                    <div class="alert alert-info text-center mb-4" role="alert">
                         <i class="fa fa-info-circle me-2"/> 
                         Configure your <strong>UltraMsg WhatsApp Gateway</strong> credentials below. 
                         Messages will be dispatched automatically during payment retries and dunning actions.

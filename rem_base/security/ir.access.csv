@@ -1,0 +1,34 @@
+id,name,model_id,group_id/id,operation,domain
+access_rem_community_user,rem.community.user,rem.community,rem_base.group_rem_property_user,r,
+access_rem_community_manager,rem.community.manager,rem.community,rem_base.group_rem_property_manager,crud,
+rem_community_comp_rule,Community multi-company,rem.community,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_rem_building_user,rem.building.user,rem.building,rem_base.group_rem_property_user,r,
+access_rem_building_manager,rem.building.manager,rem.building,rem_base.group_rem_property_manager,crud,
+rem_building_comp_rule,Building multi-company,rem.building,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_rem_floor_user,rem.floor.user,rem.floor,rem_base.group_rem_property_user,r,
+access_rem_floor_manager,rem.floor.manager,rem.floor,rem_base.group_rem_property_manager,crud,
+rem_floor_comp_rule,Floor multi-company,rem.floor,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_rem_unit_user,rem.unit.user,rem.unit,rem_base.group_rem_property_user,cru,
+access_rem_unit_manager,rem.unit.manager,rem.unit,rem_base.group_rem_property_manager,crud,
+rem_unit_comp_rule,Unit multi-company,rem.unit,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_rem_unit_image_user,rem.unit.image.user,rem.unit.image,rem_base.group_rem_property_user,crud,
+access_rem_unit_image_manager,rem.unit.image.manager,rem.unit.image,rem_base.group_rem_property_manager,crud,
+rem_unit_image_comp_rule,Unit Image multi-company,rem.unit.image,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_rem_parking_bay_user,rem.parking.bay.user,rem.parking.bay,rem_base.group_rem_property_user,cru,
+access_rem_parking_bay_manager,rem.parking.bay.manager,rem.parking.bay,rem_base.group_rem_property_manager,crud,
+rem_parking_bay_comp_rule,Parking Bay multi-company,rem.parking.bay,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_rem_unit_ownership_user,rem.unit.ownership.user,rem.unit.ownership,rem_base.group_rem_property_user,cru,
+access_rem_unit_ownership_manager,rem.unit.ownership.manager,rem.unit.ownership,rem_base.group_rem_property_manager,crud,
+rem_unit_ownership_comp_rule,Unit Ownership multi-company,rem.unit.ownership,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_rem_unit_type_user,rem.unit.type.user,rem.unit.type,rem_base.group_rem_property_user,r,
+access_rem_unit_type_manager,rem.unit.type.manager,rem.unit.type,rem_base.group_rem_property_manager,crud,
+access_rem_property_type_user,rem.property.type.user,rem.property.type,rem_base.group_rem_property_user,r,
+access_rem_property_type_manager,rem.property.type.manager,rem.property.type,rem_base.group_rem_property_manager,crud,
+access_rem_view_type_user,rem.view.type.user,rem.view.type,rem_base.group_rem_property_user,r,
+access_rem_view_type_manager,rem.view.type.manager,rem.view.type,rem_base.group_rem_property_manager,crud,
+access_rem_amenity_user,rem.amenity.user,rem.amenity,rem_base.group_rem_property_user,r,
+access_rem_amenity_manager,rem.amenity.manager,rem.amenity,rem_base.group_rem_property_manager,crud,
+access_rem_unit_split_wizard_user,rem.unit.split.wizard.user,rem.unit.split.wizard,rem_base.group_rem_property_user,crud,
+access_rem_unit_split_line_user,rem.unit.split.line.user,rem.unit.split.line,rem_base.group_rem_property_user,crud,
+access_rem_unit_merge_wizard_user,rem.unit.merge.wizard.user,rem.unit.merge.wizard,rem_base.group_rem_property_user,crud,
+access_rem_unit_block_wizard_user,rem.unit.block.wizard.user,rem.unit.block.wizard,rem_base.group_rem_property_user,crud,

@@ -1,0 +1,678 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Demo Partners -->
+    <record id="partner_developer_emaar" model="res.partner">
+        <field name="name">Marina Horizon Master Developer</field>
+        <field name="name_ar">مطور أفق مارينا الرئيسي</field>
+        <field name="rem_id_type">cr</field>
+        <field name="rem_id_number">CR-9928172</field>
+        <field name="is_company">True</field>
+        <field name="city">Dubai</field>
+        <field name="country_id" ref="base.ae"/>
+    </record>
+
+    <record id="partner_owner_khalid" model="res.partner">
+        <field name="name">Khalid Al Mansoori</field>
+        <field name="name_ar">خالد المنصوري</field>
+        <field name="rem_id_type">national_id</field>
+        <field name="rem_id_number">784-1985-1234567-1</field>
+        <field name="rem_nationality_id" ref="base.ae"/>
+        <field name="email">khalid.mansoori@example.ae</field>
+        <field name="phone">+971 50 112 2334</field>
+        <field name="city">Dubai</field>
+        <field name="country_id" ref="base.ae"/>
+    </record>
+
+    <record id="partner_owner_fatima" model="res.partner">
+        <field name="name">Fatima Al Suwaidi</field>
+        <field name="name_ar">فاطمة السويدي</field>
+        <field name="rem_id_type">national_id</field>
+        <field name="rem_id_number">784-1990-7654321-2</field>
+        <field name="rem_nationality_id" ref="base.ae"/>
+        <field name="email">fatima.suwaidi@example.ae</field>
+        <field name="phone">+971 50 223 3445</field>
+        <field name="city">Dubai</field>
+        <field name="country_id" ref="base.ae"/>
+    </record>
+
+    <!-- 1 Community -->
+    <record id="demo_community_marina" model="rem.community">
+        <field name="name">Dubai Marina Gateway</field>
+        <field name="code">DMG</field>
+        <field name="country_id" ref="base.ae"/>
+        <field name="city">Dubai</field>
+        <field name="district">Dubai Marina</field>
+        <field name="latitude">25.078020</field>
+        <field name="longitude">55.133240</field>
+        <field name="master_developer_id" ref="partner_developer_emaar"/>
+        <field name="land_area">150000.0</field>
+        <field name="description">&lt;p&gt;Premium waterfront master community in Dubai Marina featuring luxury residential towers, commercial offices, and retail promenade.&lt;/p&gt;</field>
+    </record>
+
+    <!-- 2 Buildings -->
+    <record id="demo_building_tower_a" model="rem.building">
+        <field name="name">Marina Gateway Tower A</field>
+        <field name="code">MG-A</field>
+        <field name="community_id" ref="demo_community_marina"/>
+        <field name="property_type_id" ref="prop_type_residential"/>
+        <field name="building_status">completed</field>
+        <field name="floor_count">3</field>
+        <field name="basement_count">1</field>
+        <field name="year_built">2024</field>
+        <field name="plot_number">Plot 392-581</field>
+        <field name="amenity_ids" eval="[(4, ref('amenity_pool')), (4, ref('amenity_gym')), (4, ref('amenity_parking')), (4, ref('amenity_security'))]"/>
+    </record>
+
+    <record id="demo_building_tower_b" model="rem.building">
+        <field name="name">Marina Gateway Tower B</field>
+        <field name="code">MG-B</field>
+        <field name="community_id" ref="demo_community_marina"/>
+        <field name="property_type_id" ref="prop_type_mixed_use"/>
+        <field name="building_status">completed</field>
+        <field name="floor_count">3</field>
+        <field name="basement_count">1</field>
+        <field name="year_built">2025</field>
+        <field name="plot_number">Plot 392-582</field>
+        <field name="amenity_ids" eval="[(4, ref('amenity_pool')), (4, ref('amenity_central_ac')), (4, ref('amenity_chiller_free'))]"/>
+    </record>
+
+    <!-- 6 Floors (3 per building) -->
+    <record id="demo_floor_a_g" model="rem.floor">
+        <field name="name">Ground Floor</field>
+        <field name="building_id" ref="demo_building_tower_a"/>
+        <field name="level_number">0</field>
+        <field name="sequence">1</field>
+        <field name="gross_area">12000.0</field>
+    </record>
+    <record id="demo_floor_a_1" model="rem.floor">
+        <field name="name">Floor 1</field>
+        <field name="building_id" ref="demo_building_tower_a"/>
+        <field name="level_number">1</field>
+        <field name="sequence">2</field>
+        <field name="gross_area">10000.0</field>
+    </record>
+    <record id="demo_floor_a_2" model="rem.floor">
+        <field name="name">Floor 2</field>
+        <field name="building_id" ref="demo_building_tower_a"/>
+        <field name="level_number">2</field>
+        <field name="sequence">3</field>
+        <field name="gross_area">10000.0</field>
+    </record>
+
+    <record id="demo_floor_b_g" model="rem.floor">
+        <field name="name">Ground Floor</field>
+        <field name="building_id" ref="demo_building_tower_b"/>
+        <field name="level_number">0</field>
+        <field name="sequence">1</field>
+        <field name="gross_area">14000.0</field>
+    </record>
+    <record id="demo_floor_b_1" model="rem.floor">
+        <field name="name">Floor 1</field>
+        <field name="building_id" ref="demo_building_tower_b"/>
+        <field name="level_number">1</field>
+        <field name="sequence">2</field>
+        <field name="gross_area">11000.0</field>
+    </record>
+    <record id="demo_floor_b_2" model="rem.floor">
+        <field name="name">Floor 2</field>
+        <field name="building_id" ref="demo_building_tower_b"/>
+        <field name="level_number">2</field>
+        <field name="sequence">3</field>
+        <field name="gross_area">11000.0</field>
+    </record>
+
+    <!-- 30 Units (15 in Tower A, 15 in Tower B) -->
+    <!-- Tower A Floor G (5 units: 2 retail, 3 residential) -->
+    <record id="demo_unit_a_g01" model="rem.unit">
+        <field name="name">G01</field>
+        <field name="building_id" ref="demo_building_tower_a"/>
+        <field name="floor_id" ref="demo_floor_a_g"/>
+        <field name="unit_type_id" ref="unit_type_shop"/>
+        <field name="usage">retail</field>
+        <field name="internal_area">1200.0</field>
+        <field name="balcony_area">0.0</field>
+        <field name="list_rent_annual">180000.0</field>
+        <field name="list_sale_price">2400000.0</field>
+    </record>
+    <record id="demo_unit_a_g02" model="rem.unit">
+        <field name="name">G02</field>
+        <field name="building_id" ref="demo_building_tower_a"/>
+        <field name="floor_id" ref="demo_floor_a_g"/>
+        <field name="unit_type_id" ref="unit_type_shop"/>
+        <field name="usage">retail</field>
+        <field name="internal_area">950.0</field>
+        <field name="balcony_area">0.0</field>
+        <field name="list_rent_annual">140000.0</field>
+        <field name="list_sale_price">1900000.0</field>
+    </record>
+    <record id="demo_unit_a_g03" model="rem.unit">
+        <field name="name">G03</field>
+        <field name="building_id" ref="demo_building_tower_a"/>
+        <field name="floor_id" ref="demo_floor_a_g"/>
+        <field name="unit_type_id" ref="unit_type_1br"/>
+        <field name="usage">residential</field>
+        <field name="bedrooms">1</field>
+        <field name="bathrooms">1</field>
+        <field name="internal_area">750.0</field>
+        <field name="balcony_area">80.0</field>
+        <field name="list_rent_annual">85000.0</field>
+        <field name="list_sale_price">1100000.0</field>
+    </record>
+    <record id="demo_unit_a_g04" model="rem.unit">
+        <field name="name">G04</field>
+        <field name="building_id" ref="demo_building_tower_a"/>
+        <field name="floor_id" ref="demo_floor_a_g"/>
+        <field name="unit_type_id" ref="unit_type_2br"/>
+        <field name="usage">residential</field>
+        <field name="bedrooms">2</field>
+        <field name="bathrooms">2</field>
+        <field name="internal_area">1150.0</field>
+        <field name="balcony_area">120.0</field>
+        <field name="list_rent_annual">130000.0</field>
+        <field name="list_sale_price">1750000.0</field>
+    </record>
+    <record id="demo_unit_a_g05" model="rem.unit">
+        <field name="name">G05</field>
+        <field name="building_id" ref="demo_building_tower_a"/>
+        <field name="floor_id" ref="demo_floor_a_g"/>
+        <field name="unit_type_id" ref="unit_type_studio"/>
+        <field name="usage">residential</field>
+        <field name="bedrooms">0</field>
+        <field name="bathrooms">1</field>
+        <field name="internal_area">480.0</field>
+        <field name="balcony_area">50.0</field>
+        <field name="list_rent_annual">60000.0</field>
+        <field name="list_sale_price">800000.0</field>
+    </record>
+
+    <!-- Tower A Floor 1 (5 units: 101 to 105) -->
+    <record id="demo_unit_a_101" model="rem.unit">
+        <field name="name">101</field>
+        <field name="building_id" ref="demo_building_tower_a"/>
+        <field name="floor_id" ref="demo_floor_a_1"/>
+        <field name="unit_type_id" ref="unit_type_1br"/>
+        <field name="usage">residential</field>
+        <field name="bedrooms">1</field>
+        <field name="bathrooms">1</field>
+        <field name="internal_area">780.0</field>
+        <field name="balcony_area">70.0</field>
+        <field name="view_type_id" ref="view_type_marina"/>
+        <field name="list_rent_annual">90000.0</field>
+        <field name="list_sale_price">1200000.0</field>
+    </record>
+    <record id="demo_unit_a_102" model="rem.unit">
+        <field name="name">102</field>
+        <field name="building_id" ref="demo_building_tower_a"/>
+        <field name="floor_id" ref="demo_floor_a_1"/>
+        <field name="unit_type_id" ref="unit_type_1br"/>
+        <field name="usage">residential</field>
+        <field name="bedrooms">1</field>
+        <field name="bathrooms">1</field>
+        <field name="internal_area">780.0</field>
+        <field name="balcony_area">70.0</field>
+        <field name="list_rent_annual">88000.0</field>
+        <field name="list_sale_price">1180000.0</field>
+    </record>
+    <record id="demo_unit_a_103" model="rem.unit">
+        <field name="name">103</field>
+        <field name="building_id" ref="demo_building_tower_a"/>
+        <field name="floor_id" ref="demo_floor_a_1"/>
+        <field name="unit_type_id" ref="unit_type_2br"/>
+        <field name="usage">residential</field>
+        <field name="bedrooms">2</field>
+        <field name="bathrooms">2</field>
+        <field name="internal_area">1200.0</field>
+        <field name="balcony_area">100.0</field>
+        <field name="view_type_id" ref="view_type_marina"/>
+        <field name="list_rent_annual">140000.0</field>
+        <field name="list_sale_price">1850000.0</field>
+    </record>
+    <record id="demo_unit_a_104" model="rem.unit">
+        <field name="name">104</field>
+        <field name="building_id" ref="demo_building_tower_a"/>
+        <field name="floor_id" ref="demo_floor_a_1"/>
+        <field name="unit_type_id" ref="unit_type_2br"/>
+        <field name="usage">residential</field>
+        <field name="bedrooms">2</field>
+        <field name="bathrooms">2</field>
+        <field name="internal_area">1200.0</field>
+        <field name="balcony_area">100.0</field>
+        <field name="list_rent_annual">138000.0</field>
+        <field name="list_sale_price">1800000.0</field>
+    </record>
+    <record id="demo_unit_a_105" model="rem.unit">
+        <field name="name">105</field>
+        <field name="building_id" ref="demo_building_tower_a"/>
+        <field name="floor_id" ref="demo_floor_a_1"/>
+        <field name="unit_type_id" ref="unit_type_studio"/>
+        <field name="usage">residential</field>
+        <field name="bedrooms">0</field>
+        <field name="bathrooms">1</field>
+        <field name="internal_area">490.0</field>
+        <field name="balcony_area">45.0</field>
+        <field name="list_rent_annual">62000.0</field>
+        <field name="list_sale_price">820000.0</field>
+    </record>
+
+    <!-- Tower A Floor 2 (5 units: 201 to 205) -->
+    <record id="demo_unit_a_201" model="rem.unit">
+        <field name="name">201</field>
+        <field name="building_id" ref="demo_building_tower_a"/>
+        <field name="floor_id" ref="demo_floor_a_2"/>
+        <field name="unit_type_id" ref="unit_type_3br"/>
+        <field name="usage">residential</field>
+        <field name="bedrooms">3</field>
+        <field name="bathrooms">3</field>
+        <field name="maid_room">True</field>
+        <field name="internal_area">1850.0</field>
+        <field name="balcony_area">180.0</field>
+        <field name="view_type_id" ref="view_type_marina"/>
+        <field name="list_rent_annual">220000.0</field>
+        <field name="list_sale_price">3100000.0</field>
+    </record>
+    <record id="demo_unit_a_202" model="rem.unit">
+        <field name="name">202</field>
+        <field name="building_id" ref="demo_building_tower_a"/>
+        <field name="floor_id" ref="demo_floor_a_2"/>
+        <field name="unit_type_id" ref="unit_type_2br"/>
+        <field name="usage">residential</field>
+        <field name="bedrooms">2</field>
+        <field name="bathrooms">2</field>
+        <field name="internal_area">1220.0</field>
+        <field name="balcony_area">110.0</field>
+        <field name="list_rent_annual">142000.0</field>
+        <field name="list_sale_price">1900000.0</field>
+    </record>
+    <record id="demo_unit_a_203" model="rem.unit">
+        <field name="name">203</field>
+        <field name="building_id" ref="demo_building_tower_a"/>
+        <field name="floor_id" ref="demo_floor_a_2"/>
+        <field name="unit_type_id" ref="unit_type_2br"/>
+        <field name="usage">residential</field>
+        <field name="bedrooms">2</field>
+        <field name="bathrooms">2</field>
+        <field name="internal_area">1220.0</field>
+        <field name="balcony_area">110.0</field>
+        <field name="list_rent_annual">142000.0</field>
+        <field name="list_sale_price">1900000.0</field>
+    </record>
+    <record id="demo_unit_a_204" model="rem.unit">
+        <field name="name">204</field>
+        <field name="building_id" ref="demo_building_tower_a"/>
+        <field name="floor_id" ref="demo_floor_a_2"/>
+        <field name="unit_type_id" ref="unit_type_1br"/>
+        <field name="usage">residential</field>
+        <field name="bedrooms">1</field>
+        <field name="bathrooms">1</field>
+        <field name="internal_area">800.0</field>
+        <field name="balcony_area">70.0</field>
+        <field name="list_rent_annual">92000.0</field>
+        <field name="list_sale_price">1220000.0</field>
+    </record>
+    <record id="demo_unit_a_205" model="rem.unit">
+        <field name="name">205</field>
+        <field name="building_id" ref="demo_building_tower_a"/>
+        <field name="floor_id" ref="demo_floor_a_2"/>
+        <field name="unit_type_id" ref="unit_type_4br"/>
+        <field name="usage">residential</field>
+        <field name="bedrooms">4</field>
+        <field name="bathrooms">4</field>
+        <field name="maid_room">True</field>
+        <field name="internal_area">2400.0</field>
+        <field name="balcony_area">250.0</field>
+        <field name="view_type_id" ref="view_type_sea"/>
+        <field name="list_rent_annual">300000.0</field>
+        <field name="list_sale_price">4500000.0</field>
+    </record>
+
+    <!-- Tower B Floor G (5 units: 3 retail, 2 storage) -->
+    <record id="demo_unit_b_g01" model="rem.unit">
+        <field name="name">BG-01</field>
+        <field name="building_id" ref="demo_building_tower_b"/>
+        <field name="floor_id" ref="demo_floor_b_g"/>
+        <field name="unit_type_id" ref="unit_type_shop"/>
+        <field name="usage">retail</field>
+        <field name="internal_area">1500.0</field>
+        <field name="balcony_area">0.0</field>
+        <field name="list_rent_annual">220000.0</field>
+        <field name="list_sale_price">3000000.0</field>
+    </record>
+    <record id="demo_unit_b_g02" model="rem.unit">
+        <field name="name">BG-02</field>
+        <field name="building_id" ref="demo_building_tower_b"/>
+        <field name="floor_id" ref="demo_floor_b_g"/>
+        <field name="unit_type_id" ref="unit_type_shop"/>
+        <field name="usage">retail</field>
+        <field name="internal_area">1300.0</field>
+        <field name="balcony_area">0.0</field>
+        <field name="list_rent_annual">195000.0</field>
+        <field name="list_sale_price">2600000.0</field>
+    </record>
+    <record id="demo_unit_b_g03" model="rem.unit">
+        <field name="name">BG-03</field>
+        <field name="building_id" ref="demo_building_tower_b"/>
+        <field name="floor_id" ref="demo_floor_b_g"/>
+        <field name="unit_type_id" ref="unit_type_shop"/>
+        <field name="usage">retail</field>
+        <field name="internal_area">1100.0</field>
+        <field name="balcony_area">0.0</field>
+        <field name="list_rent_annual">165000.0</field>
+        <field name="list_sale_price">2200000.0</field>
+    </record>
+    <record id="demo_unit_b_g04" model="rem.unit">
+        <field name="name">BG-STR1</field>
+        <field name="building_id" ref="demo_building_tower_b"/>
+        <field name="floor_id" ref="demo_floor_b_g"/>
+        <field name="usage">storage</field>
+        <field name="internal_area">250.0</field>
+        <field name="balcony_area">0.0</field>
+        <field name="list_rent_annual">20000.0</field>
+        <field name="list_sale_price">200000.0</field>
+    </record>
+    <record id="demo_unit_b_g05" model="rem.unit">
+        <field name="name">BG-STR2</field>
+        <field name="building_id" ref="demo_building_tower_b"/>
+        <field name="floor_id" ref="demo_floor_b_g"/>
+        <field name="usage">storage</field>
+        <field name="internal_area">300.0</field>
+        <field name="balcony_area">0.0</field>
+        <field name="list_rent_annual">24000.0</field>
+        <field name="list_sale_price">240000.0</field>
+    </record>
+
+    <!-- Tower B Floor 1 (5 commercial office units: B101 to B105) -->
+    <record id="demo_unit_b_101" model="rem.unit">
+        <field name="name">B101</field>
+        <field name="building_id" ref="demo_building_tower_b"/>
+        <field name="floor_id" ref="demo_floor_b_1"/>
+        <field name="unit_type_id" ref="unit_type_office"/>
+        <field name="usage">office</field>
+        <field name="internal_area">1600.0</field>
+        <field name="balcony_area">0.0</field>
+        <field name="list_rent_annual">190000.0</field>
+        <field name="list_sale_price">2500000.0</field>
+    </record>
+    <record id="demo_unit_b_102" model="rem.unit">
+        <field name="name">B102</field>
+        <field name="building_id" ref="demo_building_tower_b"/>
+        <field name="floor_id" ref="demo_floor_b_1"/>
+        <field name="unit_type_id" ref="unit_type_office"/>
+        <field name="usage">office</field>
+        <field name="internal_area">1400.0</field>
+        <field name="balcony_area">0.0</field>
+        <field name="list_rent_annual">170000.0</field>
+        <field name="list_sale_price">2200000.0</field>
+    </record>
+    <record id="demo_unit_b_103" model="rem.unit">
+        <field name="name">B103</field>
+        <field name="building_id" ref="demo_building_tower_b"/>
+        <field name="floor_id" ref="demo_floor_b_1"/>
+        <field name="unit_type_id" ref="unit_type_office"/>
+        <field name="usage">office</field>
+        <field name="internal_area">1200.0</field>
+        <field name="balcony_area">0.0</field>
+        <field name="list_rent_annual">150000.0</field>
+        <field name="list_sale_price">1900000.0</field>
+    </record>
+    <record id="demo_unit_b_104" model="rem.unit">
+        <field name="name">B104</field>
+        <field name="building_id" ref="demo_building_tower_b"/>
+        <field name="floor_id" ref="demo_floor_b_1"/>
+        <field name="unit_type_id" ref="unit_type_office"/>
+        <field name="usage">office</field>
+        <field name="internal_area">2000.0</field>
+        <field name="balcony_area">0.0</field>
+        <field name="list_rent_annual">240000.0</field>
+        <field name="list_sale_price">3200000.0</field>
+    </record>
+    <record id="demo_unit_b_105" model="rem.unit">
+        <field name="name">B105</field>
+        <field name="building_id" ref="demo_building_tower_b"/>
+        <field name="floor_id" ref="demo_floor_b_1"/>
+        <field name="unit_type_id" ref="unit_type_office"/>
+        <field name="usage">office</field>
+        <field name="internal_area">1800.0</field>
+        <field name="balcony_area">0.0</field>
+        <field name="list_rent_annual">210000.0</field>
+        <field name="list_sale_price">2800000.0</field>
+    </record>
+
+    <!-- Tower B Floor 2 (5 residential units: B201 to B205) -->
+    <record id="demo_unit_b_201" model="rem.unit">
+        <field name="name">B201</field>
+        <field name="building_id" ref="demo_building_tower_b"/>
+        <field name="floor_id" ref="demo_floor_b_2"/>
+        <field name="unit_type_id" ref="unit_type_2br"/>
+        <field name="usage">residential</field>
+        <field name="bedrooms">2</field>
+        <field name="bathrooms">2</field>
+        <field name="internal_area">1300.0</field>
+        <field name="balcony_area">120.0</field>
+        <field name="view_type_id" ref="view_type_sea"/>
+        <field name="list_rent_annual">150000.0</field>
+        <field name="list_sale_price">2050000.0</field>
+    </record>
+    <record id="demo_unit_b_202" model="rem.unit">
+        <field name="name">B202</field>
+        <field name="building_id" ref="demo_building_tower_b"/>
+        <field name="floor_id" ref="demo_floor_b_2"/>
+        <field name="unit_type_id" ref="unit_type_2br"/>
+        <field name="usage">residential</field>
+        <field name="bedrooms">2</field>
+        <field name="bathrooms">2</field>
+        <field name="internal_area">1300.0</field>
+        <field name="balcony_area">120.0</field>
+        <field name="list_rent_annual">148000.0</field>
+        <field name="list_sale_price">2000000.0</field>
+    </record>
+    <record id="demo_unit_b_203" model="rem.unit">
+        <field name="name">B203</field>
+        <field name="building_id" ref="demo_building_tower_b"/>
+        <field name="floor_id" ref="demo_floor_b_2"/>
+        <field name="unit_type_id" ref="unit_type_1br"/>
+        <field name="usage">residential</field>
+        <field name="bedrooms">1</field>
+        <field name="bathrooms">1</field>
+        <field name="internal_area">820.0</field>
+        <field name="balcony_area">80.0</field>
+        <field name="list_rent_annual">95000.0</field>
+        <field name="list_sale_price">1250000.0</field>
+    </record>
+    <record id="demo_unit_b_204" model="rem.unit">
+        <field name="name">B204</field>
+        <field name="building_id" ref="demo_building_tower_b"/>
+        <field name="floor_id" ref="demo_floor_b_2"/>
+        <field name="unit_type_id" ref="unit_type_3br"/>
+        <field name="usage">residential</field>
+        <field name="bedrooms">3</field>
+        <field name="bathrooms">3</field>
+        <field name="maid_room">True</field>
+        <field name="internal_area">1900.0</field>
+        <field name="balcony_area">200.0</field>
+        <field name="view_type_id" ref="view_type_sea"/>
+        <field name="list_rent_annual">230000.0</field>
+        <field name="list_sale_price">3300000.0</field>
+    </record>
+    <record id="demo_unit_b_205" model="rem.unit">
+        <field name="name">B205</field>
+        <field name="building_id" ref="demo_building_tower_b"/>
+        <field name="floor_id" ref="demo_floor_b_2"/>
+        <field name="unit_type_id" ref="unit_type_studio"/>
+        <field name="usage">residential</field>
+        <field name="bedrooms">0</field>
+        <field name="bathrooms">1</field>
+        <field name="internal_area">510.0</field>
+        <field name="balcony_area">50.0</field>
+        <field name="list_rent_annual">65000.0</field>
+        <field name="list_sale_price">850000.0</field>
+    </record>
+
+    <!-- 20 Parking Bays (10 Tower A, 10 Tower B) -->
+    <record id="demo_bay_a_01" model="rem.parking.bay">
+        <field name="name">PA-01</field>
+        <field name="building_id" ref="demo_building_tower_a"/>
+        <field name="level">B1</field>
+        <field name="bay_type">covered</field>
+        <field name="unit_id" ref="demo_unit_a_101"/>
+    </record>
+    <record id="demo_bay_a_02" model="rem.parking.bay">
+        <field name="name">PA-02</field>
+        <field name="building_id" ref="demo_building_tower_a"/>
+        <field name="level">B1</field>
+        <field name="bay_type">covered</field>
+        <field name="unit_id" ref="demo_unit_a_102"/>
+    </record>
+    <record id="demo_bay_a_03" model="rem.parking.bay">
+        <field name="name">PA-03</field>
+        <field name="building_id" ref="demo_building_tower_a"/>
+        <field name="level">B1</field>
+        <field name="bay_type">ev</field>
+        <field name="unit_id" ref="demo_unit_a_103"/>
+    </record>
+    <record id="demo_bay_a_04" model="rem.parking.bay">
+        <field name="name">PA-04</field>
+        <field name="building_id" ref="demo_building_tower_a"/>
+        <field name="level">B1</field>
+        <field name="bay_type">covered</field>
+        <field name="unit_id" ref="demo_unit_a_104"/>
+    </record>
+    <record id="demo_bay_a_05" model="rem.parking.bay">
+        <field name="name">PA-05</field>
+        <field name="building_id" ref="demo_building_tower_a"/>
+        <field name="level">B1</field>
+        <field name="bay_type">covered</field>
+        <field name="unit_id" ref="demo_unit_a_201"/>
+    </record>
+    <record id="demo_bay_a_06" model="rem.parking.bay">
+        <field name="name">PA-06</field>
+        <field name="building_id" ref="demo_building_tower_a"/>
+        <field name="level">B1</field>
+        <field name="bay_type">ev</field>
+        <field name="unit_id" ref="demo_unit_a_205"/>
+    </record>
+    <record id="demo_bay_a_07" model="rem.parking.bay">
+        <field name="name">PA-07</field>
+        <field name="building_id" ref="demo_building_tower_a"/>
+        <field name="level">Ground</field>
+        <field name="bay_type">open</field>
+        <field name="is_rentable">True</field>
+    </record>
+    <record id="demo_bay_a_08" model="rem.parking.bay">
+        <field name="name">PA-08</field>
+        <field name="building_id" ref="demo_building_tower_a"/>
+        <field name="level">Ground</field>
+        <field name="bay_type">open</field>
+        <field name="is_rentable">True</field>
+    </record>
+    <record id="demo_bay_a_09" model="rem.parking.bay">
+        <field name="name">PA-09</field>
+        <field name="building_id" ref="demo_building_tower_a"/>
+        <field name="level">B1</field>
+        <field name="bay_type">covered</field>
+        <field name="is_rentable">True</field>
+    </record>
+    <record id="demo_bay_a_10" model="rem.parking.bay">
+        <field name="name">PA-10</field>
+        <field name="building_id" ref="demo_building_tower_a"/>
+        <field name="level">B1</field>
+        <field name="bay_type">covered</field>
+        <field name="is_rentable">True</field>
+    </record>
+
+    <!-- Tower B bays 11-20 -->
+    <record id="demo_bay_b_01" model="rem.parking.bay">
+        <field name="name">PB-01</field>
+        <field name="building_id" ref="demo_building_tower_b"/>
+        <field name="level">B1</field>
+        <field name="bay_type">covered</field>
+        <field name="unit_id" ref="demo_unit_b_101"/>
+    </record>
+    <record id="demo_bay_b_02" model="rem.parking.bay">
+        <field name="name">PB-02</field>
+        <field name="building_id" ref="demo_building_tower_b"/>
+        <field name="level">B1</field>
+        <field name="bay_type">covered</field>
+        <field name="unit_id" ref="demo_unit_b_102"/>
+    </record>
+    <record id="demo_bay_b_03" model="rem.parking.bay">
+        <field name="name">PB-03</field>
+        <field name="building_id" ref="demo_building_tower_b"/>
+        <field name="level">B1</field>
+        <field name="bay_type">ev</field>
+        <field name="unit_id" ref="demo_unit_b_103"/>
+    </record>
+    <record id="demo_bay_b_04" model="rem.parking.bay">
+        <field name="name">PB-04</field>
+        <field name="building_id" ref="demo_building_tower_b"/>
+        <field name="level">B1</field>
+        <field name="bay_type">covered</field>
+        <field name="unit_id" ref="demo_unit_b_104"/>
+    </record>
+    <record id="demo_bay_b_05" model="rem.parking.bay">
+        <field name="name">PB-05</field>
+        <field name="building_id" ref="demo_building_tower_b"/>
+        <field name="level">B1</field>
+        <field name="bay_type">covered</field>
+        <field name="unit_id" ref="demo_unit_b_201"/>
+    </record>
+    <record id="demo_bay_b_06" model="rem.parking.bay">
+        <field name="name">PB-06</field>
+        <field name="building_id" ref="demo_building_tower_b"/>
+        <field name="level">B1</field>
+        <field name="bay_type">covered</field>
+        <field name="unit_id" ref="demo_unit_b_204"/>
+    </record>
+    <record id="demo_bay_b_07" model="rem.parking.bay">
+        <field name="name">PB-07</field>
+        <field name="building_id" ref="demo_building_tower_b"/>
+        <field name="level">Ground</field>
+        <field name="bay_type">open</field>
+        <field name="is_rentable">True</field>
+    </record>
+    <record id="demo_bay_b_08" model="rem.parking.bay">
+        <field name="name">PB-08</field>
+        <field name="building_id" ref="demo_building_tower_b"/>
+        <field name="level">Ground</field>
+        <field name="bay_type">open</field>
+        <field name="is_rentable">True</field>
+    </record>
+    <record id="demo_bay_b_09" model="rem.parking.bay">
+        <field name="name">PB-09</field>
+        <field name="building_id" ref="demo_building_tower_b"/>
+        <field name="level">B1</field>
+        <field name="bay_type">ev</field>
+        <field name="is_rentable">True</field>
+    </record>
+    <record id="demo_bay_b_10" model="rem.parking.bay">
+        <field name="name">PB-10</field>
+        <field name="building_id" ref="demo_building_tower_b"/>
+        <field name="level">B1</field>
+        <field name="bay_type">covered</field>
+        <field name="is_rentable">True</field>
+    </record>
+
+    <!-- Demo Ownership Records -->
+    <record id="demo_ownership_unit_101" model="rem.unit.ownership">
+        <field name="unit_id" ref="demo_unit_a_101"/>
+        <field name="partner_id" ref="partner_owner_khalid"/>
+        <field name="share_percent">100.0</field>
+        <field name="title_ref">TD-DXB-2024-8819</field>
+        <field name="source">initial</field>
+    </record>
+
+    <record id="demo_ownership_unit_201_khalid" model="rem.unit.ownership">
+        <field name="unit_id" ref="demo_unit_a_201"/>
+        <field name="partner_id" ref="partner_owner_khalid"/>
+        <field name="share_percent">50.0</field>
+        <field name="title_ref">TD-DXB-2024-9920-A</field>
+        <field name="source">initial</field>
+    </record>
+
+    <record id="demo_ownership_unit_201_fatima" model="rem.unit.ownership">
+        <field name="unit_id" ref="demo_unit_a_201"/>
+        <field name="partner_id" ref="partner_owner_fatima"/>
+        <field name="share_percent">50.0</field>
+        <field name="title_ref">TD-DXB-2024-9920-B</field>
+        <field name="source">initial</field>
+    </record>
+</odoo>

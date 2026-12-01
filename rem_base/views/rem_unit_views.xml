@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Unit List View -->
+    <record id="view_rem_unit_list" model="ir.ui.view">
+        <field name="name">rem.unit.list</field>
+        <field name="model">rem.unit</field>
+        <field name="arch" type="xml">
+            <list string="Units">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="building_id"/>
+                <field name="floor_id"/>
+                <field name="unit_type_id"/>
+                <field name="usage"/>
+                <field name="total_area" string="Total Area"/>
+                <field name="area_uom_id" optional="show"/>
+                <field name="status" widget="badge"
+                       decoration-success="status == 'available'"
+                       decoration-info="status in ('reserved', 'booked')"
+                       decoration-primary="status in ('leased', 'occupied')"
+                       decoration-muted="status == 'sold'"
+                       decoration-danger="status == 'blocked'"
+                       decoration-warning="status == 'maintenance'"/>
+                <field name="list_rent_annual" widget="monetary" optional="show"/>
+                <field name="list_sale_price" widget="monetary" optional="show"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="is_blocked" column_invisible="True"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Unit Kanban View -->
+    <record id="view_rem_unit_kanban" model="ir.ui.view">
+        <field name="name">rem.unit.kanban</field>
+        <field name="model">rem.unit</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="status" class="o_kanban_small_column" records_draggable="0">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="building_id"/>
+                <field name="unit_type_id"/>
+                <field name="status"/>
+                <field name="total_area"/>
+                <field name="list_rent_annual"/>
+                <field name="list_sale_price"/>
+                <field name="currency_id"/>
+                <field name="is_blocked"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between align-items-start mb-1">
+                            <div>
+                                <strong class="fs-6"><field name="name"/></strong>
+                                <span class="text-muted ms-1 small">(<field name="code"/>)</span>
+                            </div>
+                            <field name="status" widget="badge"
+                                   decoration-success="status == 'available'"
+                                   decoration-info="status in ('reserved', 'booked')"
+                                   decoration-primary="status in ('leased', 'occupied')"
+                                   decoration-muted="status == 'sold'"
+                                   decoration-danger="status == 'blocked'"
+                                   decoration-warning="status == 'maintenance'"/>
+                        </div>
+                        <div class="text-muted small mb-2">
+                            <field name="building_id"/> · <field name="unit_type_id"/>
+                        </div>
+                        <div class="d-flex justify-content-between text-muted small border-top pt-2 mt-2">
+                            <span><field name="total_area"/> <field name="area_uom_id"/></span>
+                            <span t-if="record.list_rent_annual.raw_value" class="text-primary fw-bold">
+                                Rent: <field name="list_rent_annual" widget="monetary"/>
+                            </span>
+                            <span t-elif="record.list_sale_price.raw_value" class="text-success fw-bold">
+                                Price: <field name="list_sale_price" widget="monetary"/>
+                            </span>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Unit Form View -->
+    <record id="view_rem_unit_form" model="ir.ui.view">
+        <field name="name">rem.unit.form</field>
+        <field name="model">rem.unit</field>
+        <field name="arch" type="xml">
+            <form string="Unit">
+                <header>
+                    <button name="action_block" string="Block Unit" type="object" class="btn-danger"
+                            invisible="is_blocked"/>
+                    <button name="action_unblock" string="Unblock Unit" type="object" class="btn-secondary"
+                            invisible="not is_blocked"/>
+                    <button name="action_open_split_wizard" string="Split Unit" type="object" class="btn-secondary"
+                            invisible="is_blocked"/>
+                    <field name="status" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box"/>
+                    <widget name="web_ribbon" title="Blocked" bg_color="text-bg-danger" invisible="not is_blocked"/>
+                    <field name="image_1920" widget="image" class="oe_avatar" options="{'preview_image': 'image_128'}"/>
+                    <div class="oe_title">
+                        <label for="name" string="Unit Number"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. 101, Villa 4, Retail-A"/>
+                        </h1>
+                        <h3>
+                            <field name="code"/>
+                        </h3>
+                    </div>
+                    <group>
+                        <group string="Location">
+                            <field name="building_id" options="{'no_create': True}"/>
+                            <field name="floor_id" options="{'no_create': True}"/>
+                            <field name="community_id" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="is_blocked" invisible="1"/>
+                            <field name="block_reason" invisible="not is_blocked" readonly="1"/>
+                        </group>
+                        <group string="Classification">
+                            <field name="usage"/>
+                            <field name="unit_type_id"/>
+                            <field name="ownership_type"/>
+                            <field name="analytic_account_id" groups="analytic.group_analytic_accounting"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Details" name="details">
+                            <group>
+                                <group string="Layout &amp; Specifications">
+                                    <field name="bedrooms"/>
+                                    <field name="bathrooms"/>
+                                    <field name="maid_room"/>
+                                    <field name="furnishing"/>
+                                    <field name="view_type_id"/>
+                                </group>
+                                <group string="Parking &amp; Amenities">
+                                    <field name="amenity_ids" widget="many2many_tags" options="{'color_field': 'id'}"/>
+                                    <field name="parking_ids">
+                                        <list>
+                                            <field name="name"/>
+                                            <field name="level"/>
+                                            <field name="bay_type"/>
+                                            <field name="status" widget="badge"/>
+                                        </list>
+                                    </field>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Areas" name="areas">
+                            <group>
+                                <group string="Dimensions">
+                                    <field name="internal_area"/>
+                                    <field name="balcony_area"/>
+                                    <field name="total_area"/>
+                                    <field name="area_uom_id" options="{'no_create': True}"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Ownership" name="ownership">
+                            <group>
+                                <field name="current_owner_ids" widget="many2many_tags"/>
+                            </group>
+                            <field name="ownership_ids">
+                                <list editable="bottom">
+                                    <field name="partner_id"/>
+                                    <field name="share_percent"/>
+                                    <field name="date_from"/>
+                                    <field name="date_to"/>
+                                    <field name="title_ref"/>
+                                    <field name="source"/>
+                                    <field name="is_active" widget="boolean_toggle" readonly="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Pricing" name="pricing">
+                            <group>
+                                <group string="Sales">
+                                    <field name="list_sale_price"/>
+                                    <field name="price_per_area"/>
+                                    <field name="currency_id" invisible="1"/>
+                                </group>
+                                <group string="Leasing">
+                                    <field name="list_rent_annual"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="History / Lineage" name="lineage" invisible="not parent_unit_id and not child_unit_ids and not merged_from_ids">
+                            <group>
+                                <group string="Split History">
+                                    <field name="parent_unit_id" invisible="not parent_unit_id"/>
+                                    <field name="child_unit_ids" invisible="not child_unit_ids">
+                                        <list>
+                                            <field name="name"/>
+                                            <field name="total_area"/>
+                                            <field name="status"/>
+                                        </list>
+                                    </field>
+                                </group>
+                                <group string="Merge History">
+                                    <field name="merged_from_ids" widget="many2many_tags" invisible="not merged_from_ids"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Photo Gallery" name="gallery">
+                            <field name="image_ids">
+                                <kanban class="o_kanban_mobile">
+                                    <field name="id"/>
+                                    <field name="name"/>
+                                    <field name="sequence" widget="handle"/>
+                                    <templates>
+                                        <t t-name="card">
+                                            <div class="o_kanban_image text-center">
+                                                <field name="image_1920" widget="image" options="{'preview_image': 'image_256', 'img_class': 'object-fit-contain w-100', 'size': [0, 180]}" alt="Unit Photo"/>
+                                            </div>
+                                            <div class="oe_kanban_details mt-1 text-center">
+                                                <field name="name"/>
+                                            </div>
+                                        </t>
+                                    </templates>
+                                </kanban>
+                                <form string="Unit Photo">
+                                    <sheet>
+                                        <group>
+                                            <field name="name" placeholder="e.g. Living Room, Balcony View"/>
+                                            <field name="image_1920" widget="image" filename="name" options="{'size': [0, 300]}"/>
+                                        </group>
+                                    </sheet>
+                                </form>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Unit Pivot View -->
+    <record id="view_rem_unit_pivot" model="ir.ui.view">
+        <field name="name">rem.unit.pivot</field>
+        <field name="model">rem.unit</field>
+        <field name="arch" type="xml">
+            <pivot string="Unit Analysis" sample="1">
+                <field name="building_id" type="row"/>
+                <field name="status" type="col"/>
+                <field name="total_area" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Unit Graph View -->
+    <record id="view_rem_unit_graph" model="ir.ui.view">
+        <field name="name">rem.unit.graph</field>
+        <field name="model">rem.unit</field>
+        <field name="arch" type="xml">
+            <graph string="Unit Statistics" type="bar" sample="1">
+                <field name="status"/>
+                <field name="total_area" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Unit Search View -->
+    <record id="view_rem_unit_search" model="ir.ui.view">
+        <field name="name">rem.unit.search</field>
+        <field name="model">rem.unit</field>
+        <field name="arch" type="xml">
+            <search string="Search Units">
+                <field name="name" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]"/>
+                <field name="code"/>
+                <field name="building_id"/>
+                <field name="floor_id"/>
+                <field name="unit_type_id"/>
+                <field name="current_owner_ids"/>
+                <separator/>
+                <filter string="Available" name="available" domain="[('status', '=', 'available')]"/>
+                <filter string="Reserved / Booked" name="reserved" domain="[('status', 'in', ['reserved', 'booked'])]"/>
+                <filter string="Leased / Occupied" name="leased" domain="[('status', 'in', ['leased', 'occupied'])]"/>
+                <filter string="Sold" name="sold" domain="[('status', '=', 'sold')]"/>
+                <filter string="Blocked" name="blocked" domain="[('status', '=', 'blocked')]"/>
+                <filter string="Maintenance" name="maintenance" domain="[('status', '=', 'maintenance')]"/>
+                <separator/>
+                <filter string="Residential" name="usage_residential" domain="[('usage', '=', 'residential')]"/>
+                <filter string="Commercial / Office" name="usage_commercial" domain="[('usage', 'in', ['office', 'retail'])]"/>
+                <separator/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter string="Building" name="group_by_building" context="{'group_by': 'building_id'}"/>
+                    <filter string="Floor" name="group_by_floor" context="{'group_by': 'floor_id'}"/>
+                    <filter string="Status" name="group_by_status" context="{'group_by': 'status'}"/>
+                    <filter string="Usage" name="group_by_usage" context="{'group_by': 'usage'}"/>
+                    <filter string="Unit Type" name="group_by_unit_type" context="{'group_by': 'unit_type_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Unit Action -->
+    <record id="action_rem_unit" model="ir.actions.act_window">
+        <field name="name">Units</field>
+        <field name="res_model">rem.unit</field>
+        <field name="view_mode">kanban,list,form,pivot,graph</field>
+        <field name="search_view_id" ref="view_rem_unit_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Register your first property unit!
+            </p>
+            <p>
+                Units represent apartments, offices, retail spaces, warehouses, plots, and parking bays.
+            </p>
+        </field>
+    </record>
+</odoo>

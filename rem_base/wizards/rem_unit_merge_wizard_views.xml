@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_rem_unit_merge_wizard_form" model="ir.ui.view">
+        <field name="name">rem.unit.merge.wizard.form</field>
+        <field name="model">rem.unit.merge.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Merge Units">
+                <sheet>
+                    <group>
+                        <group string="Configuration">
+                            <field name="new_unit_name" placeholder="e.g. 101-102 Combined"/>
+                            <field name="building_id"/>
+                            <field name="floor_id"/>
+                            <field name="unit_type_id"/>
+                            <field name="usage"/>
+                        </group>
+                        <group string="Specifications">
+                            <field name="bedrooms"/>
+                            <field name="bathrooms"/>
+                            <field name="total_internal_area"/>
+                            <field name="total_balcony_area"/>
+                            <field name="total_merged_area"/>
+                            <field name="list_sale_price"/>
+                            <field name="list_rent_annual"/>
+                        </group>
+                    </group>
+                    <group string="Selected Units to Merge">
+                        <field name="unit_ids" widget="many2many_tags"/>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_merge" string="Confirm Merge" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_rem_unit_merge_wizard" model="ir.actions.act_window">
+        <field name="name">Merge Units</field>
+        <field name="res_model">rem.unit.merge.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="rem_base.model_rem_unit"/>
+        <field name="binding_type">action</field>
+        <field name="binding_view_types">list</field>
+    </record>
+</odoo>

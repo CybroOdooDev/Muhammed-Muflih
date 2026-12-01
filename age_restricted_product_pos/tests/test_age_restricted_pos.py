@@ -93,11 +93,17 @@ class TestAgeRestrictedProductPos(TransactionCase):
 
     def test_04_load_pos_data_fields(self):
         """Test that _load_pos_data_fields on product.product appends is_age_restrict."""
-        pos_fields = self.env['product.product']._load_pos_data_fields(self.pos_config.id)
+        pos_fields = self.env['product.product']._load_pos_data_fields(self.pos_config)
         self.assertIn(
             'is_age_restrict',
             pos_fields,
             "'is_age_restrict' must be included in product.product pos data fields.",
+        )
+        pos_fields_by_id = self.env['product.product']._load_pos_data_fields(self.pos_config.id)
+        self.assertIn(
+            'is_age_restrict',
+            pos_fields_by_id,
+            "'is_age_restrict' must be included when config ID is passed.",
         )
 
     def test_05_multi_recordset_operations(self):
@@ -118,4 +124,22 @@ class TestAgeRestrictedProductPos(TransactionCase):
         self.assertTrue(
             all(variants.mapped('is_age_restrict')),
             "All variants in batch should have is_age_restrict set to True.",
+        )
+
+    def test_06_load_pos_data_read(self):
+        """Test that POS data read includes is_age_restrict with expected values."""
+        restricted_variant = self.product_tmpl_restricted.product_variant_id
+        unrestricted_variant = self.product_tmpl_unrestricted.product_variant_id
+        records = restricted_variant | unrestricted_variant
+
+        read_res = self.env['product.product']._load_pos_data_read(records, self.pos_config)
+        res_by_id = {rec['id']: rec for rec in read_res}
+
+        self.assertTrue(
+            res_by_id[restricted_variant.id].get('is_age_restrict'),
+            "Restricted product variant POS data should have is_age_restrict=True.",
+        )
+        self.assertFalse(
+            res_by_id[unrestricted_variant.id].get('is_age_restrict'),
+            "Unrestricted product variant POS data should have is_age_restrict=False.",
         )

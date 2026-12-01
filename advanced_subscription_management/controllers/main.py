@@ -20,8 +20,10 @@
 #
 #############################################################################
 import json
+import logging
 from odoo import http, fields, _
 from odoo.http import request
+from odoo.tools import consteq
 from odoo.addons.portal.controllers.portal import CustomerPortal, pager as portal_pager
 from odoo.addons.payment.controllers.portal import PaymentPortal
 from odoo.addons.payment.controllers.payment_status import PaymentStatus
@@ -52,6 +54,7 @@ class SubscriptionController(http.Controller):
         ], limit=1)
 
         if existing:
+            existing._portal_ensure_token()
             return request.render('advanced_subscription_management.subscription_success_page', {
                 'plan': plan,
                 'subscription': existing,
@@ -95,15 +98,52 @@ class SubscriptionController(http.Controller):
             try:
                 order.action_confirm()
             except Exception as e:
-                import logging
                 logging.getLogger(__name__).error("Failed to confirm 1-click subscription order %s: %s", order.name, e)
                 # We do not pass silently anymore in logs
 
+        order._portal_ensure_token()
         return request.render('advanced_subscription_management.subscription_success_page', {
             'plan': plan,
             'subscription': order,
             'message': 'Your subscription has been successfully created and is waiting for activation.'
         })
+
+    def _get_authorized_subscription_order(self, order_id, access_token=None):
+        """Return sudo sale.order only when caller passes a valid token, owns the order, or holds the session draft."""
+        order_sudo = request.env['sale.order'].sudo().browse(order_id)
+        if not order_sudo.exists() or not order_sudo.plan_id:
+            return None
+
+        token = access_token or request.httprequest.args.get('access_token')
+        if token and order_sudo.access_token and consteq(order_sudo.access_token, token):
+            return order_sudo
+
+        if not request.env.user._is_public():
+            if (
+                order_sudo.partner_id.commercial_partner_id == request.env.user.partner_id.commercial_partner_id
+                or request.env['sale.order'].browse(order_id).has_access('read')
+            ):
+                return order_sudo
+
+        session_key = f'subscription_order_{order_sudo.plan_id.id}'
+        if request.session.get(session_key) == order_sudo.id:
+            return order_sudo
+
+        return None
+
+    def _has_valid_subscription_checkout_payment(self, order_sudo, tx_id=None):
+        """Verify paid/pending payment transaction or zero-charge trial eligibility before confirming a draft order."""
+        is_free_trial = bool(order_sudo.plan_id and order_sudo.plan_id.trial_period_days > 0)
+        if is_free_trial or order_sudo.amount_total <= 0.0:
+            return True
+        if tx_id:
+            try:
+                tx = request.env['payment.transaction'].sudo().browse(int(tx_id))
+                if tx.exists() and order_sudo in tx.sale_order_ids and tx.state in ('done', 'authorized', 'pending'):
+                    return True
+            except (TypeError, ValueError):
+                pass
+        return any(tx.state in ('done', 'authorized', 'pending') for tx in order_sudo.transaction_ids)
 
     def _prepare_subscription_payment_context(self, order_sudo, partner_sudo, amount):
         """Build Odoo 20 payment.form rendering context for subscription checkout and payment pages."""
@@ -149,6 +189,10 @@ class SubscriptionController(http.Controller):
                 type='http', auth="public", website=True)
     def subscription_checkout(self, plan, **kw):
         """Render the custom subscription checkout page with billing, coupon, and payment provider options."""
+        plan_sudo = plan.sudo()
+        if not plan_sudo.exists() or not plan_sudo.active:
+            return request.not_found()
+        plan = plan_sudo
         partner = request.env.user.partner_id if not request.env.user._is_public() else request.env['res.partner']
         if not partner:
             partner_id = request.session.get('subscription_guest_partner_id')
@@ -680,6 +724,7 @@ class SubscriptionController(http.Controller):
         ], limit=1)
 
         if existing:
+            existing._portal_ensure_token()
             return request.render('advanced_subscription_management.subscription_success_page', {
                 'plan': plan,
                 'subscription': existing,
@@ -738,6 +783,7 @@ class SubscriptionController(http.Controller):
             'partner_invoice_id': partner.id,
             'partner_shipping_id': partner.id,
         })
+        request.session[session_key] = order.id
             
         coupon_code = kw.get('coupon_code')
         if coupon_code:
@@ -770,30 +816,30 @@ class SubscriptionController(http.Controller):
                 # Rollback or handle error
                 countries = request.env['res.country'].sudo().search([])
                 states = request.env['res.country.state'].sudo().search([])
-                providers = request.env['payment.provider'].sudo().search([('state', 'in', ['test', 'enabled'])])
-                return request.render('advanced_subscription_management.subscription_checkout_page', {
+                amount = 0.0 if plan.trial_period_days > 0 else order.amount_total
+                render_values = {
                     'plan': plan,
+                    'order': order,
                     'partner': partner,
                     'countries': countries,
                     'states': states,
-                    'providers': providers,
                     'coupon_error': coupon_error,
-                    'kw': kw
-                })
+                    'kw': kw,
+                }
+                render_values.update(self._prepare_subscription_payment_context(order, partner, amount))
+                return request.render('advanced_subscription_management.subscription_checkout_page', render_values)
 
-        return request.redirect(f'/subscriptions/payment/{order.id}')
+        access_token = order._portal_ensure_token()
+        return request.redirect(f'/subscriptions/payment/{order.id}?access_token={access_token}')
 
     @http.route(['/subscriptions/payment/<int:order_id>'], type='http', auth="public", website=True)
-    def subscription_payment(self, order_id, **kw):
-        """Render the native Odoo payment form for the draft subscription order."""
-        order_sudo = request.env['sale.order'].sudo().browse(order_id)
-        if not order_sudo.exists() or order_sudo.state not in ['draft', 'sent']:
+    def subscription_payment(self, order_id, access_token=None, **kw):
+        """Render the native Odoo payment form for the authorized draft subscription order."""
+        order_sudo = self._get_authorized_subscription_order(order_id, access_token=access_token)
+        if not order_sudo or order_sudo.state not in ['draft', 'sent']:
             return request.redirect('/subscriptions')
 
         plan = order_sudo.plan_id
-        if not plan:
-            return request.redirect('/subscriptions')
-
         logged_in = not request.env.user._is_public()
         partner_sudo = request.env.user.partner_id if logged_in else order_sudo.partner_id
         amount = 0.0 if plan.trial_period_days > 0 else order_sudo.amount_total
@@ -804,22 +850,24 @@ class SubscriptionController(http.Controller):
         return request.render('advanced_subscription_management.subscription_payment_page', render_values)
 
     @http.route(['/subscriptions/success/<int:order_id>'], type='http', auth="public", website=True)
-    def subscription_success(self, order_id, **kw):
-        """Landing route after successful payment transaction."""
-        order_sudo = request.env['sale.order'].sudo().browse(order_id)
-        if not order_sudo.exists():
+    def subscription_success(self, order_id, access_token=None, tx_id=None, **kw):
+        """Landing route after successful payment transaction for authorized orders."""
+        order_sudo = self._get_authorized_subscription_order(order_id, access_token=access_token)
+        if not order_sudo:
             return request.redirect('/subscriptions')
 
         confirm_error = False
         if order_sudo.state == 'draft':
+            if not self._has_valid_subscription_checkout_payment(order_sudo, tx_id=tx_id):
+                token = order_sudo._portal_ensure_token()
+                return request.redirect(f'/subscriptions/payment/{order_sudo.id}?access_token={token}')
             try:
                 order_sudo.action_confirm()
             except Exception as e:
-                import logging
                 logging.getLogger(__name__).error(
                     "Failed to confirm subscription order %s: %s", order_sudo.name, e)
                 confirm_error = str(e)
-                
+
         # Instantly generate the first invoice if it hasn't been generated yet
         # (This catches orders confirmed by the payment gateway before reaching this page)
         is_free_trial = order_sudo.plan_id and order_sudo.plan_id.trial_period_days > 0
@@ -838,7 +886,7 @@ class SubscriptionController(http.Controller):
         from dateutil.relativedelta import relativedelta
         today = date.today()
         next_billing = order_sudo.next_invoice_date
-        
+
         if not next_billing:
             period = order_sudo.plan_id.billing_period if order_sudo.plan_id else 'month'
             if period == 'month':
@@ -850,6 +898,7 @@ class SubscriptionController(http.Controller):
             else:
                 next_billing = today + relativedelta(months=1)
 
+        order_sudo._portal_ensure_token()
         return request.render('advanced_subscription_management.subscription_success_page', {
             'plan': order_sudo.plan_id,
             'subscription': order_sudo,
@@ -863,23 +912,14 @@ class SubscriptionController(http.Controller):
     @http.route(['/subscriptions/api/trigger_emails/<int:order_id>'], type='http', auth="public", website=True, csrf=False)
     def trigger_subscription_emails(self, order_id, **kw):
         """API endpoint to trigger welcome and receipt emails asynchronously."""
-        import json
-        
-        order_sudo = request.env['sale.order'].sudo().browse(order_id)
-        if not order_sudo.exists():
-            return request.make_response(json.dumps({'status': 'error', 'message': 'Order not found'}),
+        order_sudo = self._get_authorized_subscription_order(order_id, access_token=kw.get('access_token'))
+        if not order_sudo:
+            existing = request.env['sale.order'].sudo().browse(order_id).exists()
+            msg = 'Access denied' if existing else 'Order not found'
+            status_code = 403 if existing else 404
+            return request.make_response(json.dumps({'status': 'error', 'message': msg}),
+                                         status=status_code,
                                          headers=[('Content-Type', 'application/json')])
-            
-        # Security Validation
-        access_token = kw.get('access_token')
-        if not request.env.user._is_public():
-            if order_sudo.partner_id != request.env.user.partner_id and not request.env.user.has_group('base.group_user'):
-                return request.make_response(json.dumps({'status': 'error', 'message': 'Access denied'}),
-                                             headers=[('Content-Type', 'application/json')])
-        else:
-            if order_sudo.access_token and order_sudo.access_token != access_token:
-                return request.make_response(json.dumps({'status': 'error', 'message': 'Access denied'}),
-                                             headers=[('Content-Type', 'application/json')])
 
         if order_sudo.state not in ['sale', 'done']:
             return request.make_response(json.dumps({'status': 'error', 'message': 'Invalid order state'}),
@@ -888,9 +928,7 @@ class SubscriptionController(http.Controller):
         if not order_sudo.partner_id.email:
             return request.make_response(json.dumps({'status': 'error', 'message': 'Missing customer email'}),
                                          headers=[('Content-Type', 'application/json')])
-            
-        welcome_queued = False
-        receipt_queued = False
+
         # Trigger Welcome Email synchronously
         try:
             sale_template = request.env.ref('sale.mail_template_sale_confirmation', raise_if_not_found=False)
@@ -899,7 +937,7 @@ class SubscriptionController(http.Controller):
                 sale_template.sudo().send_mail(order_sudo.id, force_send=True)
         except Exception as e:
             order_sudo.message_post(body="Failed to trigger Welcome Email: %s" % str(e))
-            
+
         # Trigger Receipt/Invoice Email synchronously
         try:
             invoice = request.env['account.move'].sudo().search([
@@ -996,12 +1034,7 @@ class CustomPortalAccount(PortalAccount):
     def _get_account_searchbar_filters(self):
         """Extend the default account searchbar filters with paid, awaiting, and overdue invoice filters."""
         filters = super()._get_account_searchbar_filters()
-        
-        from odoo import fields
-        from odoo.http import request
-        
-        partner = request.env.user.partner_id.commercial_partner_id.id
-        
+
         filters.update({
             'paid': {'label': 'Paid', 'domain': [
                 ('payment_state', 'in', ('paid', 'in_payment', 'reversed'))

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <record id="product_pricelist_view_inherit_subscription" model="ir.ui.view">
+    <record id="product_pricelist_view_inherit_advanced_subscription_management" model="ir.ui.view">
         <field name="name">product.pricelist.form.inherit.subscription</field>
         <field name="model">product.pricelist</field>
         <field name="inherit_id" ref="product.product_pricelist_view"/>

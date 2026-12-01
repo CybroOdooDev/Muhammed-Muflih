@@ -1,25 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!-- Inherit and customize Quotation Templates form view -->
-    <record id="sale_order_template_view_form_inherit" model="ir.ui.view">
+    <record id="sale_order_template_view_form_inherit_advanced_subscription_management" model="ir.ui.view">
         <field name="name">sale.order.template.form.inherit</field>
         <field name="model">sale.order.template</field>
         <field name="inherit_id" ref="sale_management.sale_order_template_view_form"/>
         <field name="arch" type="xml">
             <!-- 1. Above the main title, replace standard label with 'Template' -->
             <xpath expr="//div[@name='sale_order_template_title']/label[@for='name']" position="replace">
-                <div class="text-muted fw-bold mb-1" style="font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; color: #7c7c7c !important;">Template</div>
+                <div class="text-muted text-uppercase fw-bold mb-1 o_sub_template_label">Template</div>
             </xpath>
 
             <!-- 2. Re-arrange and layout fields on the left column to exactly match the screenshot -->
             <xpath expr="//group" position="replace">
-                <group style="margin-top: 1rem; margin-bottom: 1rem;">
-                    <group name="subscription_template_left" style="width: 50%;">
+                <group class="my-3">
+                    <group name="subscription_template_left" class="w-50">
                         <field name="plan_id" options="{'no_create': True}"/>
                         <field name="is_forever"/>
                         <label for="duration_value" string="End After" invisible="is_forever"/>
                         <div class="o_row" invisible="is_forever">
-                            <field name="duration_value" class="oe_inline" style="width: 4rem; margin-right: 0.5rem;"/>
+                            <field name="duration_value" class="oe_inline me-2 o_sub_duration_input"/>
                             <field name="duration_unit" class="oe_inline"/>
                         </div>
                         <field name="template_type"/>
@@ -28,7 +28,7 @@
                         <field name="sales_team_id" options="{'no_create': True}"/>
                         <field name="company_id" options="{'no_create': True}"/>
                     </group>
-                    <group name="subscription_template_right" style="width: 50%;">
+                    <group name="subscription_template_right" class="w-50">
                         <!-- Left blank to match the layout in the screenshot -->
                     </group>
                 </group>
@@ -43,7 +43,7 @@
             </xpath>
             <xpath expr="//notebook/page[@name='terms_and_conditions']" position="after">
                 <page string="Quote Builder" name="quote_builder">
-                    <div class="alert alert-info m-3" role="alert" style="border-radius: 6px;">
+                    <div class="alert alert-info m-3 rounded" role="alert">
                         Interactive Quote Builder content goes here.
                     </div>
                 </page>

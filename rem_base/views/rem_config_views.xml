@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ==================== UNIT TYPES ==================== -->
+    <record id="view_rem_unit_type_list" model="ir.ui.view">
+        <field name="name">rem.unit.type.list</field>
+        <field name="model">rem.unit.type</field>
+        <field name="arch" type="xml">
+            <list string="Unit Types" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="usage"/>
+                <field name="default_bedrooms"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_rem_unit_type" model="ir.actions.act_window">
+        <field name="name">Unit Types</field>
+        <field name="res_model">rem.unit.type</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Define unit types (e.g. Studio, 1 BR, 2 BR, Villa, Penthouse, Retail Shop).</p>
+        </field>
+    </record>
+
+    <!-- ==================== PROPERTY TYPES ==================== -->
+    <record id="view_rem_property_type_list" model="ir.ui.view">
+        <field name="name">rem.property.type.list</field>
+        <field name="model">rem.property.type</field>
+        <field name="arch" type="xml">
+            <list string="Property Types" editable="bottom">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="category"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_rem_property_type" model="ir.actions.act_window">
+        <field name="name">Property Types</field>
+        <field name="res_model">rem.property.type</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Define property categories (e.g. Residential, Commercial, Mixed Use, Industrial).</p>
+        </field>
+    </record>
+
+    <!-- ==================== VIEW TYPES ==================== -->
+    <record id="view_rem_view_type_list" model="ir.ui.view">
+        <field name="name">rem.view.type.list</field>
+        <field name="model">rem.view.type</field>
+        <field name="arch" type="xml">
+            <list string="View Types" editable="bottom">
+                <field name="name"/>
+                <field name="code"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_rem_view_type" model="ir.actions.act_window">
+        <field name="name">View Types</field>
+        <field name="res_model">rem.view.type</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Define view orientations (e.g. Sea View, City Skyline, Pool View, Garden View).</p>
+        </field>
+    </record>
+
+    <!-- ==================== AMENITIES ==================== -->
+    <record id="view_rem_amenity_list" model="ir.ui.view">
+        <field name="name">rem.amenity.list</field>
+        <field name="model">rem.amenity</field>
+        <field name="arch" type="xml">
+            <list string="Amenities" editable="bottom">
+                <field name="name"/>
+                <field name="scope"/>
+                <field name="icon"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_rem_amenity" model="ir.actions.act_window">
+        <field name="name">Amenities</field>
+        <field name="res_model">rem.amenity</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Configure amenities (e.g. Swimming Pool, Gymnasium, 24/7 Security, Chiller Free).</p>
+        </field>
+    </record>
+</odoo>

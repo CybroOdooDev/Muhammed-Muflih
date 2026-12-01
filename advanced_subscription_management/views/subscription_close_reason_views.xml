@@ -22,7 +22,7 @@
                         <field name="name" string="Reason" placeholder="The reason for closing a subscription"/>
                         <field name="visible_in_portal" string="Selectable in Portal"/>
                     </group>
-                    <div class="o_horizontal_separator mt-4 mb-3 fw-bold text-uppercase" style="font-size: 11px; letter-spacing: 0.5px; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Portal: Retention Step</div>
+                    <div class="o_horizontal_separator mt-4 mb-3 fw-bold text-uppercase o_sub_section_divider">Portal: Retention Step</div>
                     <group>
                         <field name="retention_message" string="Message" placeholder="This message will be displayed to convince the customer to stay (e.g., We don't want you to leave, can we offer to schedule a meeting with your account manager?)"/>
                         <field name="retention_button_text" string="Button Text" placeholder="The text to display on the call to action"/>

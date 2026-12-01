@@ -29,7 +29,7 @@
            On apps.odoo.com Bootstrap moves .active as you click and this repaints
            the pill; in the Apps list the block is gone, every pill renders in its
            resting state, and the anchors act as jump links. */
-        #cybrosys-acc-kit .nav-link.active {
+        #cybrosys-adv-sub .nav-link.active {
             background-color: #b12126 !important;
             border-color: #b12126 !important;
             color: #ffffff !important;
@@ -38,21 +38,21 @@
 
         @media screen and (max-width: 768px) {
 
-            #cybrosys-acc-kit .mob-stack,
-            #cybrosys-acc-kit .mob-stack > tbody,
-            #cybrosys-acc-kit .mob-stack > tbody > tr,
-            #cybrosys-acc-kit .mob-stack > tbody > tr > td {
+            #cybrosys-adv-sub .mob-stack,
+            #cybrosys-adv-sub .mob-stack > tbody,
+            #cybrosys-adv-sub .mob-stack > tbody > tr,
+            #cybrosys-adv-sub .mob-stack > tbody > tr > td {
                 display: block !important;
                 width: 100% !important;
                 padding-left: 0 !important;
                 padding-right: 0 !important;
             }
 
-            #cybrosys-acc-kit .mob-space {
+            #cybrosys-adv-sub .mob-space {
                 padding-bottom: 20px !important;
             }
 
-            #cybrosys-acc-kit .mob-text-center {
+            #cybrosys-adv-sub .mob-text-center {
                 text-align: center !important;
             }
         }
@@ -61,7 +61,7 @@
 
 <body style="margin:0; padding:0;">
 
-<div id="cybrosys-acc-kit"
+<div id="cybrosys-adv-sub"
      style="font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background-color:#fafafa; color:#1e293b; margin:0; padding:0; line-height:1.6; -webkit-font-smoothing:antialiased;">
     <div class="main-container"
          style="width:100%; max-width:1240px; margin:0 auto; padding:24px 20px 60px; box-sizing:border-box;">
@@ -81,7 +81,7 @@
                             <td width="24%" valign="middle" class="mob-space mob-text-center">
                                 <a href="https://www.cybrosys.com" target="_blank" rel="noopener"
                                    style="text-decoration: none;">
-                                    <img src="https://apps.odoocdn.com/apps/assets/17.0/theme_boec/images/Cybrosys.png?fcdde35"
+                                    <img src="https://apps.odoocdn.com/apps/assets/20.0/theme_boec/images/Cybrosys.png?fcdde35"
                                          alt="Cybrosys Technologies"
                                          style="height: 40px; max-width: 100%; border: 0; vertical-align: middle;" />
                                 </a>
@@ -174,7 +174,7 @@
                                    rel="noopener"
                                    style="width: 160px;text-align: center;    text-decoration: unset;font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; display: inline-block;  color: #b12126; padding: 10px 26px; border-radius: 30px; font-size: 14px; font-weight: 700; border: 1px solid #b221261f;">
                                     <img src="./assets/icons/ic-f466c5f2-b12126.png" alt="" style="width: 24px; height: 24px; display: inline-block; vertical-align: middle;" />
-                                    <span style="vertical-align: middle;">Whatsapp</span>
+                                    <span style="vertical-align: middle;">WhatsApp</span>
                                 </a>
                             </td>
                         </tr>
@@ -398,28 +398,28 @@
              so it survives either way. The "nav" class is required: Bootstrap's
              tab plugin walks closest(".nav, .list-group") to find the sibling
              tabs, and silently throws without it. -->
-        <div id="cakTabs" class="nav" role="tablist"
+        <div id="asmTabs" class="nav" role="tablist"
              style="text-align: center; justify-content: center; flex-wrap: wrap; margin-bottom: 20px;">
-            <a href="#cak-pane-2" id="cak-tab-2-btn" class="nav-link active" data-bs-toggle="tab" data-bs-target="#cak-pane-2"
-               role="tab" aria-controls="cak-pane-2" aria-selected="true"
+            <a href="#asm-pane-2" id="asm-tab-2-btn" class="nav-link active" data-bs-toggle="tab" data-bs-target="#asm-pane-2"
+               role="tab" aria-controls="asm-pane-2" aria-selected="true"
                style="display: inline-block; text-decoration: none; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; font-size: 14px; font-weight: 700; border-radius: 30px; padding: 10px 24px; margin: 4px 3px; background-color: #ffffff; border: 1px solid #f1dcdf; color: #5b6472;">Screenshots</a>
-            <a href="#cak-pane-3" id="cak-tab-3-btn" class="nav-link" data-bs-toggle="tab" data-bs-target="#cak-pane-3"
-               role="tab" aria-controls="cak-pane-3" aria-selected="false"
+            <a href="#asm-pane-3" id="asm-tab-3-btn" class="nav-link" data-bs-toggle="tab" data-bs-target="#asm-pane-3"
+               role="tab" aria-controls="asm-pane-3" aria-selected="false"
                style="display: inline-block; text-decoration: none; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; font-size: 14px; font-weight: 700; border-radius: 30px; padding: 10px 24px; margin: 4px 3px; background-color: #ffffff; border: 1px solid #f1dcdf; color: #5b6472;">Feature Matrix</a>
-            <a href="#cak-pane-1" id="cak-tab-1-btn" class="nav-link" data-bs-toggle="tab" data-bs-target="#cak-pane-1"
-               role="tab" aria-controls="cak-pane-1" aria-selected="false"
+            <a href="#asm-pane-1" id="asm-tab-1-btn" class="nav-link" data-bs-toggle="tab" data-bs-target="#asm-pane-1"
+               role="tab" aria-controls="asm-pane-1" aria-selected="false"
                style="display: inline-block; text-decoration: none; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; font-size: 14px; font-weight: 700; border-radius: 30px; padding: 10px 24px; margin: 4px 3px; background-color: #ffffff; border: 1px solid #f1dcdf; color: #5b6472;">Frequent Questions</a>
-            <a href="#cak-pane-4" id="cak-tab-4-btn" class="nav-link" data-bs-toggle="tab" data-bs-target="#cak-pane-4"
-               role="tab" aria-controls="cak-pane-4" aria-selected="false"
+            <a href="#asm-pane-4" id="asm-tab-4-btn" class="nav-link" data-bs-toggle="tab" data-bs-target="#asm-pane-4"
+               role="tab" aria-controls="asm-pane-4" aria-selected="false"
                style="display: inline-block; text-decoration: none; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; font-size: 14px; font-weight: 700; border-radius: 30px; padding: 10px 24px; margin: 4px 3px; background-color: #ffffff; border: 1px solid #f1dcdf; color: #5b6472;">Release Notes</a>
         </div>
 
         <!-- Tab Content Box -->
-        <div class="tab-content" id="cakTabsContent"
+        <div class="tab-content" id="asmTabsContent"
              style="background-color: #ffffff; border: 1px solid #b221261f; border-radius: 12px; margin-bottom: 48px; padding: 28px 24px; box-sizing:border-box;">
 
             <!-- TAB PANE: SCREENSHOTS -->
-            <div id="cak-pane-2" class="tab-pane fade show active" role="tabpanel" aria-labelledby="cak-tab-2-btn">
+            <div id="asm-pane-2" class="tab-pane fade show active" role="tabpanel" aria-labelledby="asm-tab-2-btn">
                     <!-- Screenshot Item 1: Subscription Analytics Dashboard -->
                     <div style="text-align: center; margin-bottom: 16px;">
                         <h3
@@ -635,7 +635,7 @@
 
 
 <!-- TAB PANE: FEATURE MATRIX -->
-            <div id="cak-pane-3" class="tab-pane fade" role="tabpanel" aria-labelledby="cak-tab-3-btn">
+            <div id="asm-pane-3" class="tab-pane fade" role="tabpanel" aria-labelledby="asm-tab-3-btn">
 
                 <!-- Pane heading -->
                 <div style="text-align: center; margin-bottom: 26px;">
@@ -848,7 +848,7 @@
 
 
 <!-- TAB PANE: FREQUENT QUESTIONS (static Q&A — no inputs, no stylesheet dependency) -->
-            <div id="cak-pane-1" class="tab-pane fade" role="tabpanel" aria-labelledby="cak-tab-1-btn">
+            <div id="asm-pane-1" class="tab-pane fade" role="tabpanel" aria-labelledby="asm-tab-1-btn">
 
                 <!-- Pane heading -->
                 <div style="text-align: center; margin-bottom: 26px;">
@@ -1032,7 +1032,7 @@
 
 
 <!-- TAB PANE: RELEASES (static cards — no inputs, no svg, no stylesheet dependency) -->
-            <div id="cak-pane-4" class="tab-pane fade" role="tabpanel" aria-labelledby="cak-tab-4-btn">
+            <div id="asm-pane-4" class="tab-pane fade" role="tabpanel" aria-labelledby="asm-tab-4-btn">
 
                 <!-- Pane heading -->
                 <div style="text-align: center; margin-bottom: 26px;">
@@ -1083,7 +1083,7 @@
                                 </div>
                                 <div
                                         style="font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; font-size: 12px; color: #94a3b8; margin-top: 6px;">
-                                    Sep 2026
+                                    December 2026
                                 </div>
                                 <div style="border-top: 1px solid #f6eaea; margin-top: 18px; padding-top: 18px;">
                                     <div
@@ -1357,7 +1357,7 @@
                                 </div>
                                 <div
                                     style="font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; font-size: 19px; font-weight: 800; color: #0f172a; line-height: 1.28; letter-spacing: -0.3px;">
-                                    Hide Any Menu User & Group Wise
+                                    Hide Any Menu User &amp; Group Wise
                                 </div>
                                 <div
                                     style="width: 34px; height: 3px; background-color: #b12126; border-radius: 2px; margin-top: 13px;">
@@ -1398,7 +1398,7 @@
                                         style="font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; font-size: 14px; color: #666; line-height: 1.6; margin-top:0; margin-bottom: 22px; max-width: 600px;">
                                     Our certified team of 150+ Odoo professionals is ready to assist with
                                     deployment,
-                                    custom localization modules, and chart of accounts migrations.
+                                    custom billing workflows, and subscription platform migrations.
                                 </p>
                                 <table cellpadding="0" cellspacing="0" border="0">
                                     <tr>

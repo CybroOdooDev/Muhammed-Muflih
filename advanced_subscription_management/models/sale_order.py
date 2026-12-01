@@ -249,7 +249,7 @@ class SaleOrder(models.Model):
             'res_model': 'sale.order',
             'res_id': self.subscription_id.id,
             'view_mode': 'form',
-            'views': [(self.env.ref('advanced_subscription_management.view_subscription_order_form').id, 'form')],
+            'views': [(self.env.ref('advanced_subscription_management.view_order_form_inherit_sale_timesheet_inherit_advanced_subscription_management').id, 'form')],
         }
 
     def action_open_subscription_history(self):
@@ -262,7 +262,7 @@ class SaleOrder(models.Model):
             "name": _("Sales History"),
             "views": [
                 [self.env.ref('advanced_subscription_management.view_subscription_order_tree').id, "list"],
-                [self.env.ref('advanced_subscription_management.view_subscription_order_form').id, "form"]
+                [self.env.ref('advanced_subscription_management.view_order_form_inherit_sale_timesheet_inherit_advanced_subscription_management').id, "form"]
             ],
             "domain": [
                 '|', ('id', '=', parent_id), ('subscription_id', '=', parent_id),
@@ -448,7 +448,7 @@ class SaleOrder(models.Model):
             'res_model': 'sale.order',
             'view_mode': 'form',
             'res_id': upsell_order.id,
-            'views': [(self.env.ref('advanced_subscription_management.view_subscription_order_form').id, 'form')],
+            'views': [(self.env.ref('advanced_subscription_management.view_order_form_inherit_sale_timesheet_inherit_advanced_subscription_management').id, 'form')],
             'target': 'current',
         }
 
@@ -480,7 +480,7 @@ class SaleOrder(models.Model):
         upsells = self.subscription_child_ids.filtered(lambda o: o.subscription_state == '7_upsell')
         action = self.env["ir.actions.actions"]._for_xml_id("advanced_subscription_management.action_subscription_upsells")
         if len(upsells) == 1:
-            action['views'] = [(self.env.ref('advanced_subscription_management.view_subscription_order_form').id, 'form')]
+            action['views'] = [(self.env.ref('advanced_subscription_management.view_order_form_inherit_sale_timesheet_inherit_advanced_subscription_management').id, 'form')]
             action['res_id'] = upsells.id
         else:
             action['domain'] = [('id', 'in', upsells.ids)]
@@ -532,7 +532,7 @@ class SaleOrder(models.Model):
             'res_model': 'sale.order',
             'view_mode': 'form',
             'res_id': renew_order.id,
-            'views': [(self.env.ref('advanced_subscription_management.view_subscription_order_form').id, 'form')],
+            'views': [(self.env.ref('advanced_subscription_management.view_order_form_inherit_sale_timesheet_inherit_advanced_subscription_management').id, 'form')],
             'target': 'current',
         }
 
@@ -588,12 +588,14 @@ class SaleOrder(models.Model):
     def action_pause(self):
         """Pauses billing cycle processing and places the subscription in paused state."""
         self.write({'subscription_state': '4_paused'})
-        self.message_post(body=_("Subscription has been paused."))
+        for order in self:
+            order.message_post(body=_("Subscription has been paused."))
 
     def action_resume(self):
         """Resumes active recurring billing cycle processing on this paused subscription."""
         self.write({'subscription_state': '3_progress'})
-        self.message_post(body=_("Subscription has been resumed."))
+        for order in self:
+            order.message_post(body=_("Subscription has been resumed."))
 
     def action_change_seats(self, line_id, new_quantity):
         """Modifies recurring line quantities (seats) dynamically,
@@ -968,7 +970,7 @@ class SaleOrder(models.Model):
                     tx._send_payment_request()
                     if tx.state in ('done', 'authorized'):
                         payment_success = True
-                        tx.invoice_ids = [(6, 0, invoice.ids)]
+                        tx.with_context(payment_safe_write=True).invoice_ids = [(6, 0, invoice.ids)]
             except Exception as e:
                 self.message_post(body=Markup(_("Payment attempt failed: %s")) % str(e))
 
@@ -1087,7 +1089,7 @@ class SaleOrder(models.Model):
                         tx._send_payment_request()
                         if tx.state in ('done', 'authorized'):
                             payment_success = True
-                            tx.invoice_ids = [(6, 0, invoice.ids)]
+                            tx.with_context(payment_safe_write=True).invoice_ids = [(6, 0, invoice.ids)]
                     except Exception as e:
                         sub.message_post(body=Markup(_("Smart Retry failed: %s")) % str(e))
                         
