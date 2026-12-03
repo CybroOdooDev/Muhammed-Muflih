@@ -1,37 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <record id="view_order_form_inherit_sale_timesheet_inherit_advanced_subscription_management" model="ir.ui.view">
+    <record id="view_subscription_order_form" model="ir.ui.view">
         <field name="name">sale.order.form.subscription</field>
         <field name="model">sale.order</field>
-        <field name="inherit_id" ref="sale_timesheet.view_order_form_inherit_sale_timesheet"/>
+        <field name="inherit_id" ref="sale.view_order_form"/>
         <field name="mode">primary</field>
         <field name="arch" type="xml">
-            <!-- Hide standard project and timesheet buttons from the parent views -->
-            <xpath expr="//button[@name='action_view_project_ids']" position="attributes">
-                <attribute name="invisible">1</attribute>
-            </xpath>
-            <xpath expr="//button[@name='action_view_timesheet']" position="attributes">
-                <attribute name="invisible">1</attribute>
-            </xpath>
-
             <!-- 1. Inject detailed stat buttons in the header button box -->
             <xpath expr="//div[@name='button_box']" position="inside">
-                <button class="oe_stat_button" icon="check" type="object" name="action_view_project_ids">
-                    <div class="o_stat_info">
-                        <div class="o_row">
-                            <span class="o_stat_text fw-bold"><field name="project_count"/> Projects</span>
-                        </div>
-                        <div class="o_row">
-                            <span class="o_stat_text fw-bold"><field name="tasks_count"/> Tasks</span>
-                        </div>
-                    </div>
-                </button>
-                <button class="oe_stat_button" icon="schedule" type="object" name="action_view_timesheet">
-                    <div class="o_stat_info">
-                        <span class="o_stat_value"><field name="timesheet_count"/> Hours</span>
-                        <span class="o_stat_text">Recorded</span>
-                    </div>
-                </button>
                 <button class="oe_stat_button" 
                         icon="show_chart"
                         name="action_view_mrr"

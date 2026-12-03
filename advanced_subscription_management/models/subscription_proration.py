@@ -28,10 +28,10 @@ class SubscriptionProration(models.Model):
     _order = 'date desc, id desc'
 
     subscription_order_id = fields.Many2one('sale.order', string='Subscription',
-                                            required=True, ondelete='cascade', help='Subscription Order')
-    product_id = fields.Many2one('product.product', string='Product', required=True, help='Product')
-    description = fields.Char(string='Description', required=True, help='Description')
-    quantity = fields.Float(string='Quantity', default=1.0, help='Quantity')
-    amount = fields.Float(string='Total Prorated Amount', required=True, help='Amount')
-    date = fields.Date(string='Date', default=fields.Date.context_today, required=True, help='Date')
-    invoiced = fields.Boolean(string='Invoiced', default=False, readonly=True, help='Invoiced')
+                                            required=True, ondelete='cascade')
+    product_id = fields.Many2one('product.product', string='Product', required=True)
+    description = fields.Char(string='Description', required=True)
+    quantity = fields.Float(string='Quantity', default=1.0)
+    amount = fields.Float(string='Total Prorated Amount', required=True)
+    date = fields.Date(string='Date', default=fields.Date.context_today, required=True)
+    invoiced = fields.Boolean(string='Invoiced', default=False, readonly=True)

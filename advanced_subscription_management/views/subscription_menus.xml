@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!-- Dashboard Menu -->
-    <menuitem id="subscription_menu_dashboard" 
-              name="Dashboard" 
-              parent="subscription_menu_root" 
+    <menuitem id="subscription_menu_dashboard"
+              name="Dashboard"
+              parent="subscription_menu_root"
               action="action_subscription_dashboard"
+              groups="advanced_subscription_management.group_subscription_user"
               sequence="5"/>
               
 
@@ -12,7 +13,7 @@
         <field name="name">New Subscription</field>
         <field name="res_model">sale.order</field>
         <field name="view_mode">form</field>
-        <field name="view_id" ref="advanced_subscription_management.view_order_form_inherit_sale_timesheet_inherit_advanced_subscription_management"/>
+        <field name="view_id" ref="advanced_subscription_management.view_subscription_order_form"/>
         <field name="context">{'default_subscription_state': '1_draft', 'default_plan_id': True}</field>
     </record>
 
@@ -41,7 +42,7 @@
     <record id="action_subscription_subscriptions_view_form" model="ir.actions.act_window.view">
         <field name="sequence" eval="2"/>
         <field name="view_mode">form</field>
-        <field name="view_id" ref="advanced_subscription_management.view_order_form_inherit_sale_timesheet_inherit_advanced_subscription_management"/>
+        <field name="view_id" ref="advanced_subscription_management.view_subscription_order_form"/>
         <field name="act_window_id" ref="action_subscription_subscriptions"/>
     </record>
 
@@ -70,7 +71,7 @@
     <record id="action_subscription_dunning_queue_list_view_form" model="ir.actions.act_window.view">
         <field name="sequence" eval="2"/>
         <field name="view_mode">form</field>
-        <field name="view_id" ref="advanced_subscription_management.view_order_form_inherit_sale_timesheet_inherit_advanced_subscription_management"/>
+        <field name="view_id" ref="advanced_subscription_management.view_subscription_order_form"/>
         <field name="act_window_id" ref="action_subscription_dunning_queue_list"/>
     </record>
 
@@ -96,7 +97,7 @@
     <record id="action_subscription_quotations_view_form" model="ir.actions.act_window.view">
         <field name="sequence" eval="2"/>
         <field name="view_mode">form</field>
-        <field name="view_id" ref="advanced_subscription_management.view_order_form_inherit_sale_timesheet_inherit_advanced_subscription_management"/>
+        <field name="view_id" ref="advanced_subscription_management.view_subscription_order_form"/>
         <field name="act_window_id" ref="action_subscription_quotations"/>
     </record>
 
@@ -122,7 +123,7 @@
     <record id="action_subscription_to_renew_view_form" model="ir.actions.act_window.view">
         <field name="sequence" eval="2"/>
         <field name="view_mode">form</field>
-        <field name="view_id" ref="advanced_subscription_management.view_order_form_inherit_sale_timesheet_inherit_advanced_subscription_management"/>
+        <field name="view_id" ref="advanced_subscription_management.view_subscription_order_form"/>
         <field name="act_window_id" ref="action_subscription_to_renew"/>
     </record>
 
@@ -148,7 +149,7 @@
     <record id="action_subscription_upsells_view_form" model="ir.actions.act_window.view">
         <field name="sequence" eval="2"/>
         <field name="view_mode">form</field>
-        <field name="view_id" ref="advanced_subscription_management.view_order_form_inherit_sale_timesheet_inherit_advanced_subscription_management"/>
+        <field name="view_id" ref="advanced_subscription_management.view_subscription_order_form"/>
         <field name="act_window_id" ref="action_subscription_upsells"/>
     </record>
 

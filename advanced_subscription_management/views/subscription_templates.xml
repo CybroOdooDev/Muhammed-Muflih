@@ -295,7 +295,7 @@
                             </div>
                             <div class="grow">
                                 <div class="title d-flex align-items-center">
-                                    <t t-out="sub.plan_id.name"/> — <span class="text-capitalize me-2"><t t-out="sub.plan_id.billing_period"/></span>
+                                    <t t-out="sub.plan_id.name"/> — <span class="me-2"><t t-out="sub.plan_id._get_billing_period_label()"/></span>
                                     <t t-set="state_label" t-value="dict(sub._fields['subscription_state'].selection).get(sub.subscription_state)"/>
                                     <span t-if="sub.subscription_state in ['3_progress', '5_renewed']" class="saas-badge saas-badge-success state-badge">
                                         <div class="dot"></div><t t-out="state_label"/>
@@ -360,7 +360,7 @@
                         <!-- Header -->
                         <div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-3">
                     <div>
-                        <h1 class="sub-theme-header-title mb-1"><t t-out="subscription.plan_id.name"/> — <span style="text-transform: capitalize;"><t t-out="subscription.plan_id.billing_period"/></span></h1>
+                        <h1 class="sub-theme-header-title mb-1"><t t-out="subscription.plan_id.name"/> — <span><t t-out="subscription.plan_id._get_billing_period_label()"/></span></h1>
                         <div class="d-flex align-items-center gap-2 mt-2">
                             <span class="text-muted" style="font-size: 14px;"><t t-out="subscription.name"/></span>
                             
@@ -448,7 +448,7 @@
                                     <div class="col-md-6 ps-md-4 mt-3 mt-md-0">
                                         <div class="d-flex mb-3">
                                             <div style="width: 140px; color: #64748b; font-size: 14px;">Billing cycle</div>
-                                            <div style="color: #0f172a; font-size: 14px; text-transform: capitalize;"><t t-out="subscription.plan_id.billing_period"/> - auto-renewing</div>
+                                            <div style="color: #0f172a; font-size: 14px;"><t t-out="subscription.plan_id._get_billing_period_label()"/> - auto-renewing</div>
                                         </div>
                                         <div class="d-flex mb-3">
                                             <div style="width: 140px; color: #64748b; font-size: 14px;">Payment method</div>
@@ -456,7 +456,7 @@
                                         </div>
                                         <div class="d-flex">
                                             <div style="width: 140px; color: #64748b; font-size: 14px;">Recurring total</div>
-                                            <div style="color: #0f172a; font-size: 14px; font-weight: 600;"><span t-field="subscription.amount_total" t-options="{'widget': 'monetary', 'display_currency': subscription.currency_id}"/> <span style="font-weight: 400; color: #64748b;">per <t t-out="subscription.plan_id.billing_period"/></span></div>
+                                            <div style="color: #0f172a; font-size: 14px; font-weight: 600;"><span t-field="subscription.amount_total" t-options="{'widget': 'monetary', 'display_currency': subscription.currency_id}"/> <span style="font-weight: 400; color: #64748b;">per <t t-out="subscription.plan_id._get_period_unit_label()"/></span></div>
                                         </div>
                                     </div>
                                 </div>
@@ -754,7 +754,8 @@
                                             <h5 class="card-title font-weight-bold" style="color: #1f2937;"><t t-out="opt_plan.name"/></h5>
                                             <p class="text-muted small mb-4 flex-grow-1">
                                                 <t t-if="opt_plan.product_id">
-                                                    Starting from <span t-field="opt_plan.product_id.list_price" t-options="{'widget': 'monetary', 'display_currency': subscription.currency_id}"/> / <t t-out="opt_plan.billing_period_value"/> <t t-out="opt_plan.billing_period_unit"/>
+                                                    <t t-set="opt_price" t-value="opt_plan._get_plan_price(pricelist=subscription.pricelist_id)"/>
+                                                    Starting from <span t-out="opt_price" t-options="{'widget': 'monetary', 'display_currency': subscription.currency_id}"/> / <t t-out="opt_plan._get_period_unit_label()"/>
                                                 </t>
                                             </p>
                                             <a t-attf-href="/subscriptions/checkout/#{opt_plan.id}?clear=1" class="btn w-100 mt-auto" style="background-color: #f1f5f9; color: #334155; border-radius: 6px; font-weight: 500; border: 1px solid #cbd5e1;">
@@ -1007,6 +1008,7 @@
                     background: #5F3F57;
                     color: white;
                     text-decoration: none;
+                }
                 .seat-input-no-spin::-webkit-outer-spin-button,
                 .seat-input-no-spin::-webkit-inner-spin-button {
                     -webkit-appearance: none !important;
@@ -1058,17 +1060,18 @@
                                     </div>
                                     
                                     <div class="plan-price-2">
-                                        <t t-set="website_price" t-value="plan.product_id.list_price if plan.product_id else plan.total_price"/>
+                                        <t t-set="website_price" t-value="plan_prices.get(plan.id) if plan_prices else plan._get_plan_price(pricelist=active_pricelist)"/>
+                                        <t t-set="website_currency" t-value="active_pricelist.currency_id if active_pricelist else plan.currency_id"/>
                                         <t t-set="formatted_price" t-value="website_price"/>
-                                        <span class="currency"><t t-out="plan.currency_id.symbol"/></span>
+                                        <span class="currency"><t t-out="website_currency.symbol"/></span>
                                         <span class="amount"><t t-out="'{:,.2f}'.format(website_price)"/></span>
-                                        <span class="period">/<t t-out="plan.billing_period"/></span>
+                                        <span class="period">/<t t-out="plan._get_period_unit_label()"/></span>
                                     </div>
                                 </div>
                                 
                                 <div class="plan-bottom">
                                     <div class="billed-pill">
-                                        <i class="fa fa-refresh"></i> Billed <span class="text-capitalize"><t t-out="plan.billing_period"/></span>
+                                        <i class="fa fa-refresh"></i> Billed <span><t t-out="plan._get_billing_period_label()"/></span>
                                     </div>
                                     
                                     <ul class="plan-features-2">
@@ -1085,7 +1088,7 @@
                                     </ul>
                                     
                                     <a t-attf-href="/subscriptions/checkout/#{plan.id}?clear=1" t-attf-class="plan-btn-2 #{'btn-solid' if is_popular else 'btn-outline'}">
-                                        Choose <t t-out="plan.billing_period"/> &#8594;
+                                        Choose <t t-out="plan._get_billing_period_label()"/> &#8594;
                                     </a>
                                 </div>
                             </div>
@@ -1212,8 +1215,9 @@
                                                     </div>
                                                 </div>
                                                 <t t-set="seat_qty_calc" t-value="int(order.order_line[0].product_uom_qty) if order.order_line else 1"/>
-                                                <t t-set="website_price" t-value="base_amount / seat_qty_calc if seat_qty_calc > 0 else (plan.product_id.list_price if plan.product_id else plan.total_price)"/>
-                                                <div style="font-size: 13px; color: #64748b;"><span style="color: #549ED6;"><span t-out="website_price" t-options="{'widget': 'monetary', 'display_currency': plan.currency_id}"/></span> per seat per <span style="color: #549ED6;"><t t-out="plan.billing_period"/></span></div>
+                                                <t t-set="checkout_currency" t-value="order.currency_id or plan.currency_id"/>
+                                                <t t-set="website_price" t-value="base_amount / seat_qty_calc if seat_qty_calc > 0 else plan._get_plan_price(pricelist=order.pricelist_id, product=plan.product_id)"/>
+                                                <div style="font-size: 13px; color: #64748b;"><span style="color: #549ED6;"><span t-out="website_price" t-options="{'widget': 'monetary', 'display_currency': checkout_currency}"/></span> per seat per <span style="color: #549ED6;"><t t-out="plan._get_period_unit_label()"/></span></div>
                                             </div>
                                         </div>
                                     </div>
@@ -1336,7 +1340,7 @@
                                         <div class="d-flex justify-content-between align-items-start mb-1">
                                             <div>
                                                 <div class="font-weight-bold" style="color: #212529; font-size: 15px;"><t t-out="plan.name"/></div>
-                                                <div class="text-muted" style="font-size: 12px;"><span id="summary_seat_qty"><t t-out="seat_qty"/></span> seat(s) × <span t-out="website_price" t-options="{'widget': 'monetary', 'display_currency': plan.currency_id}"/> / <t t-out="plan.billing_period"/></div>
+                                                <div class="text-muted" style="font-size: 12px;"><span id="summary_seat_qty"><t t-out="seat_qty"/></span> seat(s) × <span t-out="website_price" t-options="{'widget': 'monetary', 'display_currency': order.currency_id or plan.currency_id}"/> / <t t-out="plan._get_period_unit_label()"/></div>
                                             </div>
                                             <div class="font-weight-bold" style="color: #212529; font-size: 15px;">
                                                 <span id="summary_subtotal_top" t-out="subtotal" t-options="{'widget': 'monetary', 'display_currency': plan.currency_id}"/>
@@ -1361,19 +1365,19 @@
 
                                         <div class="d-flex justify-content-between mb-3" style="font-size: 14px; color: #495057;">
                                             <span>Subtotal</span>
-                                            <span class="font-weight-bold" style="color: #212529;"><span id="summary_subtotal_bottom" t-out="subtotal" t-options="{'widget': 'monetary', 'display_currency': plan.currency_id}"/></span>
+                                            <span class="font-weight-bold" style="color: #212529;"><span id="summary_subtotal_bottom" t-out="subtotal" t-options="{'widget': 'monetary', 'display_currency': order.currency_id or plan.currency_id}"/></span>
                                         </div>
                                         
                                         <!-- Dynamic Discount Row -->
                                         <div id="discount_row" class="d-flex justify-content-between mb-3 text-success" style="font-size: 14px;" t-attf-style="{{ 'display: none !important;' if not discount_amount else '' }}">
                                             <span id="discount_label">Discount</span>
-                                            <span class="font-weight-bold">-<span id="discount_amount"><t t-out="discount_amount" t-options="{'widget': 'monetary', 'display_currency': plan.currency_id}"/></span></span>
+                                            <span class="font-weight-bold">-<span id="discount_amount"><t t-out="discount_amount" t-options="{'widget': 'monetary', 'display_currency': order.currency_id or plan.currency_id}"/></span></span>
                                         </div>
 
                                         <t t-if="plan.trial_period_days > 0">
                                             <div class="d-flex justify-content-between mb-3 text-success" style="font-size: 14px;">
                                                 <span><t t-out="plan.trial_period_days"/>-Day Free Trial</span>
-                                                <span class="font-weight-bold">-<span id="free_trial_amount" t-out="subtotal" t-options="{'widget': 'monetary', 'display_currency': plan.currency_id}"/></span>
+                                                <span class="font-weight-bold">-<span id="free_trial_amount" t-out="subtotal" t-options="{'widget': 'monetary', 'display_currency': order.currency_id or plan.currency_id}"/></span>
                                             </div>
                                             <t t-set="subtotal" t-value="0.0"/>
                                         </t>
@@ -1381,7 +1385,7 @@
                                         <!-- Taxes Row -->
                                         <div id="taxes_row" class="d-flex justify-content-between mb-3 text-muted" style="font-size: 14px;" t-attf-style="{{ 'display: none !important;' if order.amount_tax == 0 or plan.trial_period_days > 0 else '' }}">
                                             <span>Taxes</span>
-                                            <span class="font-weight-bold" id="taxes_amount"><span t-out="order.amount_tax" t-options="{'widget': 'monetary', 'display_currency': plan.currency_id}"/></span>
+                                            <span class="font-weight-bold" id="taxes_amount"><span t-out="order.amount_tax" t-options="{'widget': 'monetary', 'display_currency': order.currency_id or plan.currency_id}"/></span>
                                         </div>
                                         
                                         <hr style="border-color: #E9ECEF; margin: 1.5rem 0;"/>
@@ -1390,15 +1394,15 @@
                                             <div class="font-weight-bold" style="color: #212529; font-size: 16px;">Total</div>
                                             <div class="font-weight-bold" style="color: #212529; font-size: 20px;" id="total_amount">
                                                 <t t-set="grand_total" t-value="0.0 if plan.trial_period_days > 0 else order.amount_total"/>
-                                                <span t-out="grand_total" t-options="{'widget': 'monetary', 'display_currency': plan.currency_id}"/>
+                                                <span t-out="grand_total" t-options="{'widget': 'monetary', 'display_currency': order.currency_id or plan.currency_id}"/>
                                             </div>
                                         </div>
                                         <div class="text-muted mb-4" style="font-size: 12px;">
                                             <t t-if="plan.trial_period_days &gt; 0">
-                                                Charged <span t-out="0.0" t-options="{'widget': 'monetary', 'display_currency': plan.currency_id}"/> today, then regular price every <t t-out="plan.billing_period"/> starting in <t t-out="plan.trial_period_days"/> days.
+                                                Charged <span t-out="0.0" t-options="{'widget': 'monetary', 'display_currency': order.currency_id or plan.currency_id}"/> today, then regular price every <t t-out="plan._get_period_unit_label()"/> starting in <t t-out="plan.trial_period_days"/> days.
                                             </t>
                                             <t t-else="">
-                                                Charged today, then every <t t-out="plan.billing_period"/>
+                                                Charged today, then every <t t-out="plan._get_period_unit_label()"/>
                                             </t>
                                         </div>
 
@@ -1418,7 +1422,7 @@
                                                 Pay
                                                 <span>
                                                     <t t-set="grand_total_btn" t-value="order.amount_total"/>
-                                                    <t t-out="grand_total_btn" t-options="{'widget': 'monetary', 'display_currency': plan.currency_id}"/>
+                                                    <t t-out="grand_total_btn" t-options="{'widget': 'monetary', 'display_currency': order.currency_id or plan.currency_id}"/>
                                                 </span>
                                             </t>
                                         </button>
@@ -1808,9 +1812,9 @@
                                             <div>
                                                 <div class="font-weight-bold" style="color: #212529; font-size: 15px;"><t t-out="plan.name"/></div>
                                                 <t t-set="seats_qty" t-value="sum(line.product_uom_qty for line in order.order_line if line.product_id == (plan.product_id or line.product_id))"/>
-                                                <t t-set="base_unit_price" t-value="plan.product_id.list_price if plan.product_id else plan.total_price"/>
+                                                <t t-set="base_unit_price" t-value="plan._get_plan_price(pricelist=order.pricelist_id, product=plan.product_id)"/>
                                                 <div class="text-muted" style="font-size: 12px;">
-                                                    <t t-out="int(seats_qty)"/> seat(s) × <span t-out="base_unit_price" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}"/> / <t t-out="plan.billing_period"/>
+                                                    <t t-out="int(seats_qty)"/> seat(s) × <span t-out="base_unit_price" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}"/> / <t t-out="plan._get_period_unit_label()"/>
                                                 </div>
                                             </div>
                                             <div class="font-weight-bold" style="color: #212529; font-size: 15px;">
@@ -1860,10 +1864,10 @@
                                         </div>
                                         <div class="text-muted mb-4" style="font-size: 12px;">
                                             <t t-if="plan.trial_period_days &gt; 0">
-                                                Charged <span t-out="0.0" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}"/> today, then regular price every <t t-out="plan.billing_period"/> starting in <t t-out="plan.trial_period_days"/> days.
+                                                Charged <span t-out="0.0" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}"/> today, then regular price every <t t-out="plan._get_period_unit_label()"/> starting in <t t-out="plan.trial_period_days"/> days.
                                             </t>
                                             <t t-else="">
-                                                Charged today, then every <t t-out="plan.billing_period"/>
+                                                Charged today, then every <t t-out="plan._get_period_unit_label()"/>
                                             </t>
                                         </div>
                                         
@@ -1998,7 +2002,7 @@
                                 <div>
                                     <div class="receipt-item-label">Plan</div>
                                     <div class="receipt-item-value">
-                                        <t t-if="plan"><t t-out="plan.name"/> · billed <t t-out="plan.billing_period or 'monthly'"/></t>
+                                        <t t-if="plan"><t t-out="plan.name"/> · billed <t t-out="plan._get_billing_period_label()"/></t>
                                         <t t-else="">—</t>
                                     </div>
                                 </div>
@@ -2038,7 +2042,7 @@
                                 <div class="receipt-item-value" style="color: #0f172a;">
                                     <t t-if="subscription">
                                         <span t-field="subscription.amount_total" t-options="{'widget': 'monetary', 'display_currency': subscription.currency_id}"/>
-                                        every <t t-out="plan.billing_period or 'month'"/>
+                                        every <t t-out="plan._get_period_unit_label() if plan else 'month'"/>
                                     </t>
                                     <t t-else="">—</t>
                                 </div>
@@ -2245,7 +2249,7 @@
                                     </div>
                                     <div class="already-meta-row">
                                         <span>Billing</span>
-                                        <strong t-out="plan.billing_period or 'monthly'"/>
+                                        <strong t-out="plan._get_billing_period_label() if plan else 'Monthly'"/>
                                     </div>
                                 </div>
 

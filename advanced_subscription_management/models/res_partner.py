@@ -34,8 +34,8 @@ class ResPartner(models.Model):
                                                                              '5_renewed',
                                                                              '6_churn',
                                                                              '7_upsell',
-                                                                             '8_blocked'])], help='Subscription Ids')
-    subscription_count = fields.Integer(string='Subscription Count', compute='_compute_subscription_count', help='Subscription Count')
+                                                                             '8_blocked'])])
+    subscription_count = fields.Integer(string='Subscription Count', compute='_compute_subscription_count')
 
     def _compute_subscription_count(self):
         """Compute the total count of active subscription contracts for this customer."""

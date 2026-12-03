@@ -22,10 +22,10 @@ class SubscriptionChangePlan(models.TransientModel):
 
     sale_order_id = fields.Many2one(
         'sale.order', string='Subscription (Sale Order)', required=True
-    , help='Sale Order')
+    )
     plan_id = fields.Many2one(
         'subscription.plan', string='New Plan', required=True
-    , help='Plan')
+    )
 
     def action_change_plan(self):
         """Update the subscription's plan and post a chatter message with the change."""

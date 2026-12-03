@@ -20,10 +20,11 @@
 #
 #############################################################################
 from odoo import models, fields
+from odoo.tools.sql import drop_view_if_exists, SQL
 
 
-# Shared MRR formula snippet (used as a Python f-string fragment in SQL)
-MRR_EXPR = """
+# Shared MRR formula snippet
+MRR_EXPR = SQL("""
     CASE
         WHEN p.billing_period = 'daily'        THEN (l.price_unit * l.product_uom_qty * (1.0 - COALESCE(l.discount, 0.0) / 100.0)) * 30.0
         WHEN p.billing_period = 'weekly'       THEN (l.price_unit * l.product_uom_qty * (1.0 - COALESCE(l.discount, 0.0) / 100.0)) * 4.33
@@ -35,7 +36,7 @@ MRR_EXPR = """
                                                THEN (l.price_unit * l.product_uom_qty * (1.0 - COALESCE(l.discount, 0.0) / 100.0)) * (30.0 / p.custom_days)
         ELSE (l.price_unit * l.product_uom_qty * (1.0 - COALESCE(l.discount, 0.0) / 100.0))
     END
-"""
+""")
 
 
 class SubscriptionMrrBreakdown(models.Model):
@@ -45,34 +46,33 @@ class SubscriptionMrrBreakdown(models.Model):
     _auto = False
     _order = 'event_date asc'
 
-    event_date = fields.Date(string='Event Date', readonly=True, help='Event Date')
+    event_date = fields.Date(string='Event Date', readonly=True)
     event_type = fields.Selection([
         ('new', 'New'),
         ('churn', 'Churn'),
-    ], string='Event Type', readonly=True, help='Event Type')
-    mrr_change = fields.Float(string='MRR Change', readonly=True, help='Mrr Change')
-    new_mrr = fields.Float(string='New MRR', readonly=True, help='New Mrr')
-    sale_order_id = fields.Many2one('sale.order', string='Sale Order', readonly=True, help='Sale Order')
-    user_id = fields.Many2one('res.users', string='Salesperson', readonly=True, help='User')
-    team_id = fields.Many2one('crm.team', string='Sales Team', readonly=True, help='Team')
-    company_id = fields.Many2one('res.company', string='Company', readonly=True, help='Company')
-    currency_id = fields.Many2one('res.currency', string='Currency', readonly=True, help='Currency')
+    ], string='Event Type', readonly=True)
+    mrr_change = fields.Float(string='MRR Change', readonly=True)
+    new_mrr = fields.Float(string='New MRR', readonly=True)
+    sale_order_id = fields.Many2one('sale.order', string='Sale Order', readonly=True)
+    user_id = fields.Many2one('res.users', string='Salesperson', readonly=True)
+    team_id = fields.Many2one('crm.team', string='Sales Team', readonly=True)
+    company_id = fields.Many2one('res.company', string='Company', readonly=True)
+    currency_id = fields.Many2one('res.currency', string='Currency', readonly=True)
 
     def init(self):
         """Create live SQL view for MRR Breakdown from real subscription data."""
-        from odoo.tools import drop_view_if_exists
         drop_view_if_exists(self.env.cr, self._table)
-        self.env.cr.execute(f'DROP TABLE IF EXISTS {self._table} CASCADE')
+        self.env.cr.execute(SQL('DROP TABLE IF EXISTS %s CASCADE', SQL.identifier(self._table)))
 
-        self.env.cr.execute(f"""
-            CREATE OR REPLACE VIEW {self._table} AS (
+        self.env.cr.execute(SQL("""
+            CREATE OR REPLACE VIEW %s AS (
                 -- NEW MRR: from subscriptions that became active
                 SELECT
                     l.id AS id,
                     DATE_TRUNC('month', so.date_order)::date AS event_date,
                     'new' AS event_type,
-                    ({MRR_EXPR}) AS mrr_change,
-                    ({MRR_EXPR}) AS new_mrr,
+                    (%s) AS mrr_change,
+                    (%s) AS new_mrr,
                     so.id AS sale_order_id,
                     so.user_id AS user_id,
                     so.team_id AS team_id,
@@ -94,7 +94,7 @@ class SubscriptionMrrBreakdown(models.Model):
                     l.id + 10000000 AS id,
                     DATE_TRUNC('month', COALESCE(so.write_date, so.date_order))::date AS event_date,
                     'churn' AS event_type,
-                    -({MRR_EXPR}) AS mrr_change,
+                    -(%s) AS mrr_change,
                     0.0 AS new_mrr,
                     so.id AS sale_order_id,
                     so.user_id AS user_id,
@@ -109,7 +109,7 @@ class SubscriptionMrrBreakdown(models.Model):
                 WHERE so.subscription_state = '6_churn'
                   AND t.recurring_ok = true
             )
-        """)
+        """, SQL.identifier(self._table), MRR_EXPR, MRR_EXPR, MRR_EXPR))
 
 
 class SubscriptionMrrAnalysis(models.Model):
@@ -119,17 +119,16 @@ class SubscriptionMrrAnalysis(models.Model):
     _auto = False
     _order = 'date asc'
 
-    date = fields.Date(string='Date', readonly=True, help='Date')
-    mrr_change = fields.Float(string='Cumulative MRR', readonly=True, help='Mrr Change')
+    date = fields.Date(string='Date', readonly=True)
+    mrr_change = fields.Float(string='Cumulative MRR', readonly=True)
 
     def init(self):
         """Create live SQL view for cumulative MRR Timeline from real subscription data."""
-        from odoo.tools import drop_view_if_exists
         drop_view_if_exists(self.env.cr, self._table)
-        self.env.cr.execute(f'DROP TABLE IF EXISTS {self._table} CASCADE')
+        self.env.cr.execute(SQL('DROP TABLE IF EXISTS %s CASCADE', SQL.identifier(self._table)))
 
-        self.env.cr.execute(f"""
-            CREATE OR REPLACE VIEW {self._table} AS (
+        self.env.cr.execute(SQL("""
+            CREATE OR REPLACE VIEW %s AS (
                 SELECT
                     ROW_NUMBER() OVER (ORDER BY month_date) AS id,
                     month_date AS date,
@@ -137,7 +136,7 @@ class SubscriptionMrrAnalysis(models.Model):
                 FROM (
                     SELECT
                         DATE_TRUNC('month', so.date_order)::date AS month_date,
-                        SUM({MRR_EXPR}) AS monthly_mrr
+                        SUM(%s) AS monthly_mrr
                     FROM sale_order_line l
                     JOIN sale_order so ON so.id = l.order_id
                     JOIN product_product pp ON pp.id = l.product_id
@@ -149,7 +148,7 @@ class SubscriptionMrrAnalysis(models.Model):
                     GROUP BY DATE_TRUNC('month', so.date_order)
                 ) monthly_totals
             )
-        """)
+        """, SQL.identifier(self._table), MRR_EXPR))
 
 
 class SubscriptionAnalysisReport(models.Model):
@@ -158,15 +157,15 @@ class SubscriptionAnalysisReport(models.Model):
     _description = 'Subscriptions Analysis Report'
     _auto = False
 
-    name = fields.Char(string='Order Reference', readonly=True, help='Name')
-    partner_id = fields.Many2one('res.partner', string='Customer', readonly=True, help='Partner')
-    categ_id = fields.Many2one('product.category', string='Product Category', readonly=True, help='Categ')
-    plan_id = fields.Many2one('subscription.plan', string='Subscription Template', readonly=True, help='Plan')
-    user_id = fields.Many2one('res.users', string='Salesperson', readonly=True, help='User')
-    team_id = fields.Many2one('crm.team', string='Sales Team', readonly=True, help='Team')
-    company_id = fields.Many2one('res.company', string='Company', readonly=True, help='Company')
-    currency_id = fields.Many2one('res.currency', string='Currency', readonly=True, help='Currency')
-    monthly_recurring = fields.Float(string='Monthly Recurring', readonly=True, help='Monthly Recurring')
+    name = fields.Char(string='Order Reference', readonly=True)
+    partner_id = fields.Many2one('res.partner', string='Customer', readonly=True)
+    categ_id = fields.Many2one('product.category', string='Product Category', readonly=True)
+    plan_id = fields.Many2one('subscription.plan', string='Subscription Template', readonly=True)
+    user_id = fields.Many2one('res.users', string='Salesperson', readonly=True)
+    team_id = fields.Many2one('crm.team', string='Sales Team', readonly=True)
+    company_id = fields.Many2one('res.company', string='Company', readonly=True)
+    currency_id = fields.Many2one('res.currency', string='Currency', readonly=True)
+    monthly_recurring = fields.Float(string='Monthly Recurring', readonly=True)
     state = fields.Selection([
         ('1_draft', 'Draft'),
         ('2_renewal', 'Renewal'),
@@ -175,17 +174,16 @@ class SubscriptionAnalysisReport(models.Model):
         ('5_renewed', 'Renewed'),
         ('6_churn', 'Churned'),
         ('7_upsell', 'Upsell'),
-    ], string='Subscription State', readonly=True, help='State')
-    is_recurring = fields.Boolean(string='Recurring', default=True, readonly=True, help='Is Recurring')
+    ], string='Subscription State', readonly=True)
+    is_recurring = fields.Boolean(string='Recurring', default=True, readonly=True)
 
     def init(self):
         """Create live SQL view for Subscriptions Analysis from real subscription data."""
-        from odoo.tools import drop_view_if_exists
         drop_view_if_exists(self.env.cr, self._table)
-        self.env.cr.execute(f'DROP TABLE IF EXISTS {self._table} CASCADE')
+        self.env.cr.execute(SQL('DROP TABLE IF EXISTS %s CASCADE', SQL.identifier(self._table)))
 
-        self.env.cr.execute(f"""
-            CREATE OR REPLACE VIEW {self._table} AS (
+        self.env.cr.execute(SQL("""
+            CREATE OR REPLACE VIEW %s AS (
                 SELECT
                     l.id                AS id,
                     so.name             AS name,
@@ -198,7 +196,7 @@ class SubscriptionAnalysisReport(models.Model):
                     so.currency_id      AS currency_id,
                     so.subscription_state AS state,
                     true                AS is_recurring,
-                    ({MRR_EXPR})        AS monthly_recurring
+                    (%s)                AS monthly_recurring
                 FROM sale_order_line l
                 JOIN sale_order so ON so.id = l.order_id
                 JOIN product_product pp ON pp.id = l.product_id
@@ -207,7 +205,7 @@ class SubscriptionAnalysisReport(models.Model):
                 WHERE t.recurring_ok = true
                   AND so.subscription_state NOT IN ('1_draft', '6_churn')
             )
-        """)
+        """, SQL.identifier(self._table), MRR_EXPR))
 
 
 class SubscriptionRetentionAnalysis(models.Model):
@@ -217,19 +215,18 @@ class SubscriptionRetentionAnalysis(models.Model):
     _auto = False
     _order = 'first_contract_date asc'
 
-    first_contract_date = fields.Date(string='First Contract Date', readonly=True, help='First Contract Date')
-    count = fields.Integer(string='Total Subscribers', readonly=True, help='Count')
-    active_count = fields.Integer(string='Still Active', readonly=True, help='Active Count')
-    retention_rate = fields.Float(string='Retention Rate (%)', readonly=True, aggregator='avg', help='Retention Rate')
+    first_contract_date = fields.Date(string='First Contract Date', readonly=True)
+    count = fields.Integer(string='Total Subscribers', readonly=True)
+    active_count = fields.Integer(string='Still Active', readonly=True)
+    retention_rate = fields.Float(string='Retention Rate (%)', readonly=True, aggregator='avg')
 
     def init(self):
         """Create live SQL view for Retention Analysis from real subscription cohort data."""
-        from odoo.tools import drop_view_if_exists
         drop_view_if_exists(self.env.cr, self._table)
-        self.env.cr.execute(f'DROP TABLE IF EXISTS {self._table} CASCADE')
+        self.env.cr.execute(SQL('DROP TABLE IF EXISTS %s CASCADE', SQL.identifier(self._table)))
 
-        self.env.cr.execute(f"""
-            CREATE OR REPLACE VIEW {self._table} AS (
+        self.env.cr.execute(SQL("""
+            CREATE OR REPLACE VIEW %s AS (
                 SELECT
                     ROW_NUMBER() OVER (ORDER BY cohort_month) AS id,
                     cohort_month        AS first_contract_date,
@@ -253,4 +250,4 @@ class SubscriptionRetentionAnalysis(models.Model):
                     GROUP BY DATE_TRUNC('month', so.date_order)
                 ) cohorts
             )
-        """)
+        """, SQL.identifier(self._table)))

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="action_bikes_kanban_view" model="ir.actions.act_window.view">
+    <field name="sequence" eval="1"/>
+    <field name="view_mode">kanban</field>
+    <field name="view_id" ref="view_fleet_vehicle_bike_kanban"/>
+    <field name="act_window_id" ref="bikes_27d7695f-da5f-4714-8a0d-33597178054d"/>
+  </record>
+</odoo>
+

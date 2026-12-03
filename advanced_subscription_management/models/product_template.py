@@ -35,7 +35,7 @@ class ProductTemplate(models.Model):
     subscription_pricing_ids = fields.One2many(
         'subscription.plan.pricing', 'product_template_id',
         string='Recurring Prices'
-    , help='Subscription Pricing Ids')
+    )
     accept_one_time = fields.Boolean(
         string='Accept One-Time',
         help='Allow customers to bypass subscription and buy this product as a one-time purchase.'

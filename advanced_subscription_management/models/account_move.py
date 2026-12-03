@@ -26,4 +26,4 @@ class AccountMove(models.Model):
     _inherit = 'account.move'
     _description = 'Account Move'
 
-    subscription_order_id = fields.Many2one('sale.order', string='Subscription', readonly=True, copy=False, help='Subscription Order')
+    subscription_order_id = fields.Many2one('sale.order', string='Subscription', readonly=True, copy=False)

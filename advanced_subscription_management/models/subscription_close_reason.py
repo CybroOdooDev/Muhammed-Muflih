@@ -27,9 +27,9 @@ class SubscriptionCloseReason(models.Model):
     _description = 'Subscription Close Reason'
     _order = 'sequence, id'
 
-    name = fields.Char(string='Reason', required=True, translate=True, help='Name')
-    sequence = fields.Integer(string='Sequence', default=10, help='Sequence')
-    visible_in_portal = fields.Boolean(string='Selectable in Portal', default=True, help='Visible In Portal')
+    name = fields.Char(string='Reason', required=True, translate=True)
+    sequence = fields.Integer(string='Sequence', default=10)
+    visible_in_portal = fields.Boolean(string='Selectable in Portal', default=True)
     retention_message = fields.Text(string='Message',
                                     help="This message will be displayed to convince the customer to stay"
                                          " (e.g., We don't want you to leave,"

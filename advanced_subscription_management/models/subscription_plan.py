@@ -32,21 +32,21 @@ class SubscriptionPlan(models.Model):
     _description = 'Subscription Plan'
     _order = 'name'
 
-    name = fields.Char(string='Plan Name', required=True, translate=True, help='Name')
+    name = fields.Char(string='Plan Name', required=True, translate=True)
     code = fields.Char(string='Code', help='Unique code for this plan.')
-    description = fields.Text(string='Description', translate=True, help='Description')
-    active = fields.Boolean(default=True, help='Active')
+    description = fields.Text(string='Description', translate=True)
+    active = fields.Boolean(default=True)
     product_id = fields.Many2one(
         'product.product', string='Website Linked Product', required=True,
         help='The core product representing this subscription plan on the website.'
     )
     company_id = fields.Many2one(
         'res.company', string='Company', default=lambda self: self.env.company
-    , help='Company')
+    )
     currency_id = fields.Many2one(
         'res.currency', string='Currency',
         related='company_id.currency_id', store=True
-    , help='Currency')
+    )
     billing_period = fields.Selection([
         ('daily', 'Daily'),
         ('weekly', 'Weekly'),
@@ -57,7 +57,7 @@ class SubscriptionPlan(models.Model):
         ('custom', 'Custom Days')
     ], string='Billing Period', required=True,
         compute='_compute_billing_period',
-        store=True, readonly=False, precompute=True, help='Billing Period')
+        store=True, readonly=False, precompute=True)
     custom_days = fields.Integer(
         string='Custom Days',
         help='Used only if Billing Period is set to Custom Days.',
@@ -70,37 +70,37 @@ class SubscriptionPlan(models.Model):
     trial_type = fields.Selection([
         ('free', 'Free Trial'),
         ('paid', 'Paid Trial')
-    ], string='Trial Type', default='free', help='Trial Type')
-    billing_period_value = fields.Integer(string='Billing Period Value', default=1, help='Billing Period Value')
+    ], string='Trial Type', default='free')
+    billing_period_value = fields.Integer(string='Billing Period Value', default=1)
     billing_period_unit = fields.Selection([
         ('days', 'Days'),
         ('weeks', 'Weeks'),
         ('months', 'Months'),
         ('years', 'Years')
-    ], string='Billing Period Unit', default='months', help='Billing Period Unit')
-    align_to_period_start = fields.Boolean(string='Align To Period Start', help='Align To Period Start')
-    automatic_closing_days = fields.Integer(string='Automatic Closing Days', default=15, help='Automatic Closing Days')
+    ], string='Billing Period Unit', default='months')
+    align_to_period_start = fields.Boolean(string='Align To Period Start')
+    automatic_closing_days = fields.Integer(string='Automatic Closing Days', default=15)
     invoice_mail_template_id = fields.Many2one(
         'mail.template', string='Invoice Email Template'
-    , help='Invoice Mail Template')
-    is_closable = fields.Boolean(string='Closable', help='Is Closable')
-    is_pausable = fields.Boolean(string='Pausable', help='Is Pausable')
-    is_add_products = fields.Boolean(string='Add Products', help='Is Add Products')
-    is_renew = fields.Boolean(string='Renew', help='Is Renew')
-    is_popular = fields.Boolean(string='Most Popular', help='Is Popular')
+    )
+    is_closable = fields.Boolean(string='Closable')
+    is_pausable = fields.Boolean(string='Pausable')
+    is_add_products = fields.Boolean(string='Add Products')
+    is_renew = fields.Boolean(string='Renew')
+    is_popular = fields.Boolean(string='Most Popular')
     optional_plan_ids = fields.Many2many(
         'subscription.plan',
         'subscription_plan_optional_rel',
         'plan_id',
         'optional_plan_id',
         string='Optional Plans'
-    , help='Optional Plan Ids')
-    remark_ids = fields.One2many('subscription.plan.remark', 'plan_id', string='Remarks', help='Remark Ids')
-    pricing_ids = fields.One2many('subscription.plan.pricing', 'plan_id', string='Pricing', help='Pricing Ids')
-    ramp_ids = fields.One2many('subscription.plan.ramp', 'plan_id', string='Ramp Pricing Rules', help='Ramp Ids')
-    subscription_count = fields.Integer(string='Subscriptions', compute='_compute_counts', help='Subscription Count')
-    item_count = fields.Integer(string='Subscription Items', compute='_compute_counts', help='Item Count')
-    total_price = fields.Float(string='Total Price', compute='_compute_total_price', help='Total Price')
+    )
+    remark_ids = fields.One2many('subscription.plan.remark', 'plan_id', string='Remarks')
+    pricing_ids = fields.One2many('subscription.plan.pricing', 'plan_id', string='Pricing')
+    ramp_ids = fields.One2many('subscription.plan.ramp', 'plan_id', string='Ramp Pricing Rules')
+    subscription_count = fields.Integer(string='Subscriptions', compute='_compute_counts')
+    item_count = fields.Integer(string='Subscription Items', compute='_compute_counts')
+    total_price = fields.Float(string='Total Price', compute='_compute_total_price')
 
     @api.depends('product_id', 'product_id.list_price', 'pricing_ids.price', 'ramp_ids.price_unit', 'ramp_ids.start_cycle')
     def _compute_total_price(self):
@@ -204,27 +204,100 @@ class SubscriptionPlan(models.Model):
             'target': 'current',
         }
 
+    def _get_plan_price(self, pricelist=None, product=None):
+        """Resolve the single effective recurring unit price for this plan, product, and pricelist."""
+        self.ensure_one()
+        target_product = product or self.product_id
+        target_tmpl = target_product.product_tmpl_id if target_product else False
+        pricelist_id = pricelist.id if pricelist else False
+
+        if self.pricing_ids:
+            Pricing = self.env['subscription.plan.pricing'].sudo()
+            domain_base = [('plan_id', '=', self.id)]
+            if target_tmpl:
+                domain_base.append(('product_template_id', '=', target_tmpl.id))
+            if pricelist_id:
+                pricing = Pricing.search(domain_base + [('pricelist_id', '=', pricelist_id)], limit=1)
+                if pricing:
+                    return pricing.price
+            pricing = Pricing.search(domain_base + [('pricelist_id', '=', False)], limit=1)
+            if pricing:
+                return pricing.price
+
+        if self.ramp_ids:
+            first_ramp = min(self.ramp_ids, key=lambda r: r.start_cycle)
+            return first_ramp.price_unit
+
+        if target_product:
+            if pricelist:
+                return pricelist.sudo()._get_product_price(target_product, 1.0)
+            return target_product.with_context(pricelist=False).list_price
+        return 0.0
+
+    def _get_custom_period_parts(self):
+        """Return (value, unit) for custom billing periods whether configured by unit or custom_days."""
+        self.ensure_one()
+        if self.billing_period_value and self.billing_period_value > 1 and self.billing_period_unit:
+            return self.billing_period_value, self.billing_period_unit
+        return self.custom_days or self.billing_period_value or 1, 'days'
+
+    def _get_billing_period_label(self):
+        """Return a human-readable billing frequency label for website and portal display."""
+        self.ensure_one()
+        labels = {
+            'daily': _('Daily'),
+            'weekly': _('Weekly'),
+            'monthly': _('Monthly'),
+            'quarterly': _('Quarterly'),
+            'semi_annually': _('Semi-Annually'),
+            'yearly': _('Yearly'),
+        }
+        if self.billing_period != 'custom':
+            return labels.get(self.billing_period, _('Monthly'))
+        val, unit = self._get_custom_period_parts()
+        singular_units = {'days': _('Day'), 'weeks': _('Week'), 'months': _('Month'), 'years': _('Year')}
+        plural_units = {'days': _('Days'), 'weeks': _('Weeks'), 'months': _('Months'), 'years': _('Years')}
+        unit_label = singular_units.get(unit, _('Day')) if val == 1 else plural_units.get(unit, _('Days'))
+        return _('Every %s %s') % (val, unit_label)
+
+    def _get_period_unit_label(self):
+        """Return a concise interval phrase suitable after '/' or 'every' on website templates."""
+        self.ensure_one()
+        unit_map = {
+            'daily': _('day'),
+            'weekly': _('week'),
+            'monthly': _('month'),
+            'quarterly': _('3 months'),
+            'semi_annually': _('6 months'),
+            'yearly': _('year'),
+        }
+        if self.billing_period != 'custom':
+            return unit_map.get(self.billing_period, _('month'))
+        val, unit = self._get_custom_period_parts()
+        singular_units = {'days': _('day'), 'weeks': _('week'), 'months': _('month'), 'years': _('year')}
+        plural_units = {'days': _('days'), 'weeks': _('weeks'), 'months': _('months'), 'years': _('years')}
+        if val == 1:
+            return singular_units.get(unit, _('day'))
+        return '%s %s' % (val, plural_units.get(unit, _('days')))
+
 
 class SubscriptionPlanPricing(models.Model):
-    """Subscription Plan Pricing model mapping optional pricelists, product
-    variants, and unit price values to subscription plans."""
+    """Subscription Plan Pricing model mapping products, optional pricelists,
+    and unit price values to subscription plans."""
 
     _name = 'subscription.plan.pricing'
     _description = 'Subscription Plan Pricing'
 
     plan_id = fields.Many2one(
         'subscription.plan', string='Subscription Plan',
-        ondelete='cascade', required=True
-    , help='Plan')
+        ondelete='cascade', required=True)
     product_template_id = fields.Many2one(
-        'product.template', string='Product Template', 
-        required=True, domain="[('recurring_ok', '=', True)]"
-    , help='Product Template')
-    variant_id = fields.Many2one('product.attribute.value', string='Variant', help='Variant')
-    pricelist_id = fields.Many2one('product.pricelist', string='Pricelist', help='Pricelist')
+        'product.template', string='Product Template',
+        required=True, domain="[('recurring_ok', '=', True)]")
+    pricelist_id = fields.Many2one('product.pricelist', string='Pricelist')
     currency_id = fields.Many2one('res.currency', string='Currency', related='pricelist_id.currency_id',
-                                  store=True, help='Currency')
-    price = fields.Float(string='Unit Price', required=True, help='Price')
+                                  store=True)
+    price = fields.Float(string='Unit Price', required=True)
 
 class SubscriptionPlanRamp(models.Model):
     """Subscription Plan Ramp model defining graduated pricing cycles for
@@ -237,8 +310,8 @@ class SubscriptionPlanRamp(models.Model):
     plan_id = fields.Many2one(
         'subscription.plan', string='Subscription Plan',
         ondelete='cascade', required=True
-    , help='Plan')
-    name = fields.Char(string='Description', compute='_compute_name', store=True, help='Name')
+    )
+    name = fields.Char(string='Description', compute='_compute_name', store=True)
     start_cycle = fields.Integer(
         string='Start Cycle', default=1, required=True,
         help="Billing cycle sequence number where this price begins (1-indexed)."
@@ -272,6 +345,6 @@ class SubscriptionPlanRemark(models.Model):
     plan_id = fields.Many2one(
         'subscription.plan', string='Subscription Plan',
         ondelete='cascade', required=True
-    , help='Plan')
-    sequence = fields.Integer(string='Sequence', default=10, help='Sequence')
-    name = fields.Char(string='Remark', required=True, translate=True, help='Name')
+    )
+    sequence = fields.Integer(string='Sequence', default=10)
+    name = fields.Char(string='Remark', required=True, translate=True)

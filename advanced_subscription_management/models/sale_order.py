@@ -19,12 +19,12 @@
 #    If not, see <http://www.gnu.org/licenses/>.
 #
 #############################################################################
-from odoo import models, fields, api, _
+from odoo import models, fields, api, Command, _
 from markupsafe import Markup
 from odoo.exceptions import UserError
+from odoo.tools import html2plaintext
 from dateutil.relativedelta import relativedelta
 import requests
-
 
 
 class SaleOrder(models.Model):
@@ -50,10 +50,11 @@ class SaleOrder(models.Model):
         'subscription.plan',
         string='Subscription Plan',
         default=_default_plan_id,
-        tracking=True
-    , help='Plan')
-    plan_is_add_products = fields.Boolean(related='plan_id.is_add_products', string='Plan Allows Add Products', help='Plan Is Add Products')
-    plan_is_renew = fields.Boolean(related='plan_id.is_renew', string='Plan Allows Renew', help='Plan Is Renew')
+        tracking=True,
+        help="Recurring billing plan applied to this subscription order."
+    )
+    plan_is_add_products = fields.Boolean(related='plan_id.is_add_products', string='Plan Allows Add Products')
+    plan_is_renew = fields.Boolean(related='plan_id.is_renew', string='Plan Allows Renew')
     subscription_end_date = fields.Date(
         string='Until', help="End date of the subscription."
     )
@@ -63,24 +64,27 @@ class SaleOrder(models.Model):
     )
     mrr_total = fields.Monetary(
         string='MRR Total', compute='_compute_mrr_totals',
-        currency_field='currency_id'
-    , help='Mrr Total')
+        currency_field='currency_id',
+        help="Normalized Monthly Recurring Revenue across recurring order lines."
+    )
     non_recurring_total = fields.Monetary(
         string='Non Recurring Total', compute='_compute_mrr_totals',
-        currency_field='currency_id'
-    , help='Non Recurring Total')
+        currency_field='currency_id',
+        help="Subtotal of one-time (non-recurring) order lines."
+    )
     referrer_id = fields.Many2one(
         'res.partner', string='Referrer',
         help="Select referring partner for this order."
     )
 
     close_reason_id = fields.Many2one(
-        'subscription.close.reason', string='Close Reason'
-    , help='Close Reason')
-    close_reason_notes = fields.Text(string='Close Notes', help='Close Reason Notes')
-    close_signature = fields.Binary(string='Signature On Close', copy=False, attachment=True, help='Close Signature')
-    close_signed_by = fields.Char(string='Signed By', copy=False, help='Close Signed By')
-    close_signed_on = fields.Datetime(string='Signed On', copy=False, help='Close Signed On')
+        'subscription.close.reason', string='Close Reason',
+        help="Reason selected when closing or churning this subscription."
+    )
+    close_reason_notes = fields.Text(string='Close Notes')
+    close_signature = fields.Binary(string='Signature On Close', copy=False, attachment=True)
+    close_signed_by = fields.Char(string='Signed By', copy=False)
+    close_signed_on = fields.Datetime(string='Signed On', copy=False)
     subscription_cycle = fields.Integer(
         string='Current Cycle', default=1, copy=False,
         help="Tracks the number of billing cycles completed plus the current one."
@@ -95,7 +99,7 @@ class SaleOrder(models.Model):
         ('7_upsell', 'Upsell'),
         ('8_blocked', 'Blocked'),
         ('9_cancel', 'Cancelled'),
-    ], string='Subscription Status', default='1_draft', copy=False, tracking=True, help='Subscription State')
+    ], string='Subscription Status', default='1_draft', copy=False, tracking=True)
     subscription_id = fields.Many2one(
         'sale.order', string="Parent Subscription",
         help="Links this upsell/renewal back to the original subscription.",
@@ -103,10 +107,10 @@ class SaleOrder(models.Model):
     )
     subscription_child_ids = fields.One2many(
         'sale.order', 'subscription_id', string="Upsells/Renewals"
-    , help='Subscription Child Ids')
-    upsell_count = fields.Integer(string='Upsell Count', compute='_compute_upsell_count', help='Upsell Count')
-    renewal_count = fields.Integer(string='Renewal Count', compute='_compute_renewal_count', help='Renewal Count')
-    history_count = fields.Integer(string='History Count', compute='_compute_history_count', help='History Count')
+    )
+    upsell_count = fields.Integer(string='Upsell Count', compute='_compute_upsell_count')
+    renewal_count = fields.Integer(string='Renewal Count', compute='_compute_renewal_count')
+    history_count = fields.Integer(string='History Count', compute='_compute_history_count')
     is_subscription = fields.Boolean(
         string='Is Subscription',
         compute='_compute_is_subscription',
@@ -122,11 +126,12 @@ class SaleOrder(models.Model):
         domain="[('partner_id', '=', partner_id)]",
         help="Saved payment method used for automatic billing."
     )
-    is_in_dunning = fields.Boolean(string='In Dunning', default=False, copy=False, help='Is In Dunning')
-    next_dunning_date = fields.Date(string='Next Dunning Date', copy=False, help='Next Dunning Date')
+    is_in_dunning = fields.Boolean(string='In Dunning', default=False, copy=False)
+    next_dunning_date = fields.Date(string='Next Dunning Date', copy=False)
     dunning_stage_id = fields.Many2one(
-        'subscription.dunning.plan.line', string='Current Dunning Stage', copy=False
-    , help='Dunning Stage')
+        'subscription.dunning.plan.line', string='Current Dunning Stage', copy=False,
+        help="Current dunning retry stage reached for unpaid recurring invoices."
+    )
 
     @api.depends('order_line.product_id.recurring_ok', 'order_line.product_template_id.recurring_ok')
     def _compute_is_subscription(self):
@@ -207,19 +212,6 @@ class SaleOrder(models.Model):
             order.mrr_total = mrr_total
             order.non_recurring_total = non_recurring_total
 
-    def action_view_upsells(self):
-        """Returns action to open upsell quotes for this subscription."""
-        self.ensure_one()
-        action = self.env["ir.actions.actions"]._for_xml_id("sale.action_quotations_with_onboarding")
-        action['name'] = _("Upsell Quotes")
-        action['domain'] = [
-            ('subscription_id', '=', self.id),
-            ('subscription_state', '=', '7_upsell'),
-            ('state', 'in', ['draft', 'sent'])
-        ]
-        action['context'] = {'default_subscription_id': self.id, 'default_subscription_state': '7_upsell'}
-        return action
-
     def action_view_renewals(self):
         """Returns action to open renewal quotes for this subscription."""
         self.ensure_one()
@@ -249,7 +241,7 @@ class SaleOrder(models.Model):
             'res_model': 'sale.order',
             'res_id': self.subscription_id.id,
             'view_mode': 'form',
-            'views': [(self.env.ref('advanced_subscription_management.view_order_form_inherit_sale_timesheet_inherit_advanced_subscription_management').id, 'form')],
+            'views': [(self.env.ref('advanced_subscription_management.view_subscription_order_form').id, 'form')],
         }
 
     def action_open_subscription_history(self):
@@ -262,7 +254,7 @@ class SaleOrder(models.Model):
             "name": _("Sales History"),
             "views": [
                 [self.env.ref('advanced_subscription_management.view_subscription_order_tree').id, "list"],
-                [self.env.ref('advanced_subscription_management.view_order_form_inherit_sale_timesheet_inherit_advanced_subscription_management').id, "form"]
+                [self.env.ref('advanced_subscription_management.view_subscription_order_form').id, "form"]
             ],
             "domain": [
                 '|', ('id', '=', parent_id), ('subscription_id', '=', parent_id),
@@ -448,7 +440,7 @@ class SaleOrder(models.Model):
             'res_model': 'sale.order',
             'view_mode': 'form',
             'res_id': upsell_order.id,
-            'views': [(self.env.ref('advanced_subscription_management.view_order_form_inherit_sale_timesheet_inherit_advanced_subscription_management').id, 'form')],
+            'views': [(self.env.ref('advanced_subscription_management.view_subscription_order_form').id, 'form')],
             'target': 'current',
         }
 
@@ -480,7 +472,7 @@ class SaleOrder(models.Model):
         upsells = self.subscription_child_ids.filtered(lambda o: o.subscription_state == '7_upsell')
         action = self.env["ir.actions.actions"]._for_xml_id("advanced_subscription_management.action_subscription_upsells")
         if len(upsells) == 1:
-            action['views'] = [(self.env.ref('advanced_subscription_management.view_order_form_inherit_sale_timesheet_inherit_advanced_subscription_management').id, 'form')]
+            action['views'] = [(self.env.ref('advanced_subscription_management.view_subscription_order_form').id, 'form')]
             action['res_id'] = upsells.id
         else:
             action['domain'] = [('id', 'in', upsells.ids)]
@@ -509,8 +501,6 @@ class SaleOrder(models.Model):
         })
 
         # Strip out non-recurring lines (keeping sections and notes)
-        from odoo import Command
-        
         non_recurring_lines = renew_order.order_line.filtered(
             lambda l: l.product_id and not getattr(l.product_id, 'recurring_ok', False)
                       and not getattr(l.product_id.product_tmpl_id, 'recurring_ok', False)
@@ -532,7 +522,7 @@ class SaleOrder(models.Model):
             'res_model': 'sale.order',
             'view_mode': 'form',
             'res_id': renew_order.id,
-            'views': [(self.env.ref('advanced_subscription_management.view_order_form_inherit_sale_timesheet_inherit_advanced_subscription_management').id, 'form')],
+            'views': [(self.env.ref('advanced_subscription_management.view_subscription_order_form').id, 'form')],
             'target': 'current',
         }
 
@@ -1003,8 +993,10 @@ class SaleOrder(models.Model):
             vals['is_in_dunning'] = True
             vals['next_dunning_date'] = fields.Date.today()
             if not self.payment_token_id:
-                self.message_post(body=Markup(_("Invoice %s generated, but no payment token is on file."
-                                                " Subscription placed in Dunning." % invoice.name)))
+                self.message_post(body=Markup(_(
+                    "Invoice %s generated, but no payment token is on file. "
+                    "Subscription placed in Dunning."
+                )) % invoice.name)
             
         self.write(vals)
         
@@ -1118,7 +1110,6 @@ class SaleOrder(models.Model):
                         elif current_stage.action_type == 'block':
                             status_lbl = _("Blocked")
                             
-                        from odoo.tools import html2plaintext
                         template_text = current_stage.whatsapp_template_id.body if current_stage.whatsapp_template_id else False
                         if template_text:
                             template_text = html2plaintext(template_text)
@@ -1249,15 +1240,24 @@ class SaleOrderLine(models.Model):
             pricelist_id = line.order_id.pricelist_id._origin.id if hasattr(line.order_id.pricelist_id, '_origin') else line.order_id.pricelist_id.id
             
             if not line.display_type and plan_id and tmpl.recurring_ok:
-                pricing = self.env['subscription.plan.pricing'].search([
-                    ('product_template_id', '=', tmpl_id),
-                    ('plan_id', '=', plan_id),
-                    '|', ('pricelist_id', '=', pricelist_id),
-                         ('pricelist_id', '=', False)
-                ], order='pricelist_id desc', limit=1)
-                
+                Pricing = self.env['subscription.plan.pricing']
+                pricing = Pricing
+                if pricelist_id:
+                    pricing = Pricing.search([
+                        ('product_template_id', '=', tmpl_id),
+                        ('plan_id', '=', plan_id),
+                        ('pricelist_id', '=', pricelist_id),
+                    ], limit=1)
+                if not pricing:
+                    pricing = Pricing.search([
+                        ('product_template_id', '=', tmpl_id),
+                        ('plan_id', '=', plan_id),
+                        ('pricelist_id', '=', False),
+                    ], limit=1)
+
                 if pricing:
                     line.price_unit = pricing.price
+                    line.technical_price_unit = pricing.price
 
     @api.onchange('product_id', 'product_uom_qty')
     def _onchange_product_id_subscription(self):

@@ -28,9 +28,9 @@ class SubscriptionUsage(models.Model):
     _order = 'date desc, id desc'
 
     subscription_order_id = fields.Many2one('sale.order', string='Subscription', required=True,
-                                            ondelete='cascade', help='Subscription Order')
-    product_id = fields.Many2one('product.product', string='Metered Product', required=True, help='Product')
-    quantity = fields.Float(string='Usage Quantity', default=0.0, required=True, help='Quantity')
-    date = fields.Date(string='Consumption Date', default=fields.Date.context_today, required=True, help='Date')
-    billed = fields.Boolean(string='Billed', default=False, readonly=True, help='Billed')
-    description = fields.Char(string='Remarks', help='Description')
+                                            ondelete='cascade')
+    product_id = fields.Many2one('product.product', string='Metered Product', required=True)
+    quantity = fields.Float(string='Usage Quantity', default=0.0, required=True)
+    date = fields.Date(string='Consumption Date', default=fields.Date.context_today, required=True)
+    billed = fields.Boolean(string='Billed', default=False, readonly=True)
+    description = fields.Char(string='Remarks')

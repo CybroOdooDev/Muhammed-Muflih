@@ -29,4 +29,4 @@ class ProductPricelist(models.Model):
     subscription_pricing_ids = fields.One2many(
         'subscription.plan.pricing', 'pricelist_id',
         string='Recurring Prices'
-    , help='Subscription Pricing Ids')
+    )

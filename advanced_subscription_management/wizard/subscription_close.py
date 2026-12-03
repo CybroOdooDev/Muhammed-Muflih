@@ -21,11 +21,11 @@ class SubscriptionClose(models.TransientModel):
 
     sale_order_id = fields.Many2one(
         'sale.order', string='Subscription (Sale Order)', required=True
-    , help='Sale Order')
+    )
     close_reason_id = fields.Many2one(
         'subscription.close.reason', string='Close Reason', required=True
-    , help='Close Reason')
-    notes = fields.Text(string='Notes', help='Notes')
+    )
+    notes = fields.Text(string='Notes')
 
     def action_close(self):
         """Apply the selected close reason and permanently close the subscription."""

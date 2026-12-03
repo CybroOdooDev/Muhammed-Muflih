@@ -19,26 +19,54 @@
 #    If not, see <http://www.gnu.org/licenses/>.
 #
 #############################################################################
+import binascii
+from datetime import date
 import json
 import logging
+from dateutil.relativedelta import relativedelta
+from markupsafe import Markup
 from odoo import http, fields, _
 from odoo.http import request
 from odoo.tools import consteq
+from odoo.addons.account.controllers.portal import PortalAccount
 from odoo.addons.portal.controllers.portal import CustomerPortal, pager as portal_pager
 from odoo.addons.payment.controllers.portal import PaymentPortal
 from odoo.addons.payment.controllers.payment_status import PaymentStatus
+
 
 class SubscriptionController(http.Controller):
     """Subscription Controller managing the public frontend website plans,
     subscribe routes, checkouts, coupon validation, and payment endpoints."""
 
+    def _get_active_pricelist(self, partner=None):
+        """Resolve the active pricelist from website session, partner, or company default."""
+        website = getattr(request, 'website', None)
+        if website and 'pricelist_id' in website._fields:
+            if hasattr(website, '_get_current_pricelist'):
+                pricelist = website._get_current_pricelist()
+            else:
+                pricelist = website.pricelist_id
+            if pricelist:
+                return pricelist
+        if partner and partner.property_product_pricelist:
+            return partner.property_product_pricelist
+        return request.env['product.pricelist'].sudo().search(
+            [('company_id', 'in', [False, request.env.company.id])],
+            order='sequence, id',
+            limit=1,
+        )
 
     @http.route(['/subscriptions'], type='http', auth="public", website=True)
     def subscription_plans(self, **kw):
         """Render the public subscription plans landing page listing all active plans."""
         plans = request.env['subscription.plan'].sudo().search([('active', '=', True)])
+        partner = request.env.user.partner_id if not request.env.user._is_public() else None
+        pricelist = self._get_active_pricelist(partner=partner)
+        plan_prices = {p.id: p._get_plan_price(pricelist=pricelist) for p in plans}
         return request.render('advanced_subscription_management.subscription_plans_page', {
-            'plans': plans
+            'plans': plans,
+            'plan_prices': plan_prices,
+            'active_pricelist': pricelist,
         })
 
     @http.route(['/subscriptions/subscribe/<model("subscription.plan"):plan>'], type='http', auth="user", website=True)
@@ -58,14 +86,18 @@ class SubscriptionController(http.Controller):
             return request.render('advanced_subscription_management.subscription_success_page', {
                 'plan': plan,
                 'subscription': existing,
-                'message': 'You already have an active or pending subscription for this plan.'
+                'message': _('You already have an active or pending subscription for this plan.')
             })
 
-        order = request.env['sale.order'].sudo().create({
+        pricelist = self._get_active_pricelist(partner=partner)
+        order_vals = {
             'partner_id': partner.id,
             'plan_id': plan.id,
             'state': 'draft',
-        })
+        }
+        if pricelist:
+            order_vals['pricelist_id'] = pricelist.id
+        order = request.env['sale.order'].sudo().create(order_vals)
 
         product = plan.product_id or request.env['product.product'].sudo().search(
             [('recurring_ok', '=', True), ('subscription_plan_id', '=', plan.id)], limit=1
@@ -84,7 +116,7 @@ class SubscriptionController(http.Controller):
 
         if product:
             sudo_plan = request.env['subscription.plan'].sudo().browse(plan.id)
-            price = sudo_plan.total_price
+            price = sudo_plan._get_plan_price(pricelist=order.pricelist_id, product=product)
             line = request.env['sale.order.line'].sudo().create({
                 'order_id': order.id,
                 'product_id': product.id,
@@ -105,7 +137,7 @@ class SubscriptionController(http.Controller):
         return request.render('advanced_subscription_management.subscription_success_page', {
             'plan': plan,
             'subscription': order,
-            'message': 'Your subscription has been successfully created and is waiting for activation.'
+            'message': _('Your subscription has been successfully created and is waiting for activation.')
         })
 
     def _get_authorized_subscription_order(self, order_id, access_token=None):
@@ -227,6 +259,9 @@ class SubscriptionController(http.Controller):
             order = request.env['sale.order']
             request.session.pop(session_key, None)
 
+        pricelist = self._get_active_pricelist(
+            partner=partner if not request.env.user._is_public() else None
+        )
         if not order.exists():
             # Try to find an existing unused draft in the database before creating a new one
             existing_draft = request.env['sale.order'].sudo().search([
@@ -238,14 +273,19 @@ class SubscriptionController(http.Controller):
 
             if existing_draft:
                 order = existing_draft
+                if pricelist and order.pricelist_id != pricelist:
+                    order.pricelist_id = pricelist.id
                 request.session[session_key] = order.id
             else:
                 # Create a fresh draft order
-                order = request.env['sale.order'].sudo().create({
+                order_vals = {
                     'partner_id': partner.id,
                     'plan_id': plan.id,
                     'state': 'draft',
-                })
+                }
+                if pricelist:
+                    order_vals['pricelist_id'] = pricelist.id
+                order = request.env['sale.order'].sudo().create(order_vals)
                 product = plan.product_id or request.env['product.product'].sudo().search(
                     [('recurring_ok', '=', True), ('subscription_plan_id', '=', plan.id)], limit=1
                 )
@@ -261,7 +301,7 @@ class SubscriptionController(http.Controller):
                     'product_id': product.id,
                     'name': f"Subscription: {plan.name}",
                     'product_uom_qty': 1.0,
-                    'price_unit': product.list_price if plan.product_id else plan.total_price,
+                    'price_unit': plan._get_plan_price(pricelist=order.pricelist_id, product=product),
                     'discount': 100.0 if plan.trial_period_days > 0 else 0.0,
                 })
                 request.session[session_key] = order.id
@@ -269,11 +309,14 @@ class SubscriptionController(http.Controller):
         if kw.get('clear') and order.exists() and order.state == 'draft':
             # Ultimate bulletproof clear: entirely delete the existing draft and recreate it
             order.sudo().unlink()
-            order = request.env['sale.order'].sudo().create({
+            order_vals = {
                 'partner_id': partner.id,
                 'plan_id': plan.id,
                 'state': 'draft',
-            })
+            }
+            if pricelist:
+                order_vals['pricelist_id'] = pricelist.id
+            order = request.env['sale.order'].sudo().create(order_vals)
             product = plan.product_id or request.env['product.product'].sudo().search(
                 [('recurring_ok', '=', True), ('subscription_plan_id', '=', plan.id)], limit=1
             )
@@ -283,7 +326,7 @@ class SubscriptionController(http.Controller):
                     'product_id': product.id,
                     'name': f"Subscription: {plan.name}",
                     'product_uom_qty': 1.0,
-                    'price_unit': product.list_price if plan.product_id else plan.total_price,
+                    'price_unit': plan._get_plan_price(pricelist=order.pricelist_id, product=product),
                     'discount': 100.0 if plan.trial_period_days > 0 else 0.0,
                 })
             request.session[session_key] = order.id
@@ -301,14 +344,14 @@ class SubscriptionController(http.Controller):
             reward_lines = order.order_line.filtered(lambda l: getattr(l, 'is_reward_line', False) or getattr(l, 'reward_id', False))
             if reward_lines:
                 reward_lines.unlink()
-            
+
             for f in ['applied_coupon_ids', 'code_enabled_rule_ids', 'coupon_point_ids', 'no_code_promo_program_ids']:
                 if f in order._fields:
                     try:
                         order.write({f: [(5, 0, 0)]})
                     except Exception:
                         pass
-            
+
             # Need to recompute totals after forceful stripping
             if hasattr(order, '_compute_tax_totals'):
                 order._compute_tax_totals()
@@ -322,8 +365,8 @@ class SubscriptionController(http.Controller):
                 seat_qty += line.product_uom_qty
         if seat_qty <= 0:
             seat_qty = 1.0
-            
-        base_unit_price = plan.product_id.list_price if plan.product_id else plan.total_price
+
+        base_unit_price = plan._get_plan_price(pricelist=order.pricelist_id, product=plan.product_id)
         base_amount = base_unit_price * seat_qty
         discount_amount = base_amount - order.amount_untaxed
         if discount_amount < 0:
@@ -340,7 +383,7 @@ class SubscriptionController(http.Controller):
 
         countries = request.env['res.country'].sudo().search([])
         states = request.env['res.country.state'].sudo().search([])
-        
+
         amount = 0.0 if plan.trial_period_days > 0 else order.amount_total
         payment_context = self._prepare_subscription_payment_context(order, partner, amount)
 
@@ -369,7 +412,7 @@ class SubscriptionController(http.Controller):
             partner_id = request.session.get('subscription_guest_partner_id')
             if partner_id:
                 partner = request.env['res.partner'].sudo().browse(partner_id)
-                
+
         if partner:
             partner_vals = {
                 'name': name or partner.name,
@@ -383,10 +426,10 @@ class SubscriptionController(http.Controller):
             if kw.get('vat'):
                 partner_vals['vat'] = kw.get('vat')
             partner.sudo().write(partner_vals)
-            
+
         session_key = f'subscription_order_{plan_id}' if plan_id else None
         order_id = request.session.get(session_key) if session_key else None
-        
+
         # Fallback to search all keys starting with subscription_order_ if no plan_id is provided
         if not order_id:
             for key in list(request.session.keys()):
@@ -394,7 +437,7 @@ class SubscriptionController(http.Controller):
                     order_id = request.session.get(key)
                     if order_id:
                         break
-                        
+
         if order_id:
             order = request.env['sale.order'].sudo().browse(order_id)
             if order.exists() and order.state == 'draft':
@@ -403,34 +446,34 @@ class SubscriptionController(http.Controller):
                 order.order_line._compute_tax_ids()
                 order._recompute_prices()
                 order._update_programs_and_rewards()
-                
+
                 # Fetch plan
                 plan = order.plan_id
-                
+
                 # Calculate discount amount
-                base_unit_price = plan.product_id.list_price if plan.product_id else plan.total_price
+                base_unit_price = plan._get_plan_price(pricelist=order.pricelist_id, product=plan.product_id)
                 seat_qty = 0.0
                 for line in order.order_line:
                     if not getattr(line, 'reward_id', False):
                         seat_qty += line.product_uom_qty
                 if seat_qty <= 0:
                     seat_qty = 1.0
-                    
+
                 original_total = base_unit_price * seat_qty
                 discount_amount = original_total - order.amount_untaxed
                 if discount_amount < 0:
                     discount_amount = 0.0
-                
-                currency = plan.currency_id
+
+                currency = order.currency_id or plan.currency_id
                 formatted_discount = f"{currency.symbol or ''}{discount_amount:.2f}" if currency else f"${discount_amount:.2f}"
-                
+
                 final_total = 0.0 if plan.trial_period_days > 0 else order.amount_total
                 free_trial_val = order.amount_total
-                
+
                 formatted_total = f"{currency.symbol or ''}{final_total:.2f}" if currency else f"${final_total:.2f}"
                 formatted_free_trial = f"{currency.symbol or ''}{free_trial_val:.2f}" if currency else f"${free_trial_val:.2f}"
                 formatted_tax = f"{currency.symbol or ''}{order.amount_tax:.2f}" if currency else f"${order.amount_tax:.2f}"
-                
+
                 applied_coupon_code = ""
                 for line in order.order_line:
                     if line.coupon_id:
@@ -440,7 +483,7 @@ class SubscriptionController(http.Controller):
                     rules = order.code_enabled_rule_ids
                     if rules:
                         applied_coupon_code = rules[0].code
-                
+
                 return {
                     'success': True,
                     'new_total': formatted_total,
@@ -460,13 +503,13 @@ class SubscriptionController(http.Controller):
         on the active draft sales order before finalizing checkout."""
         session_key = f'subscription_order_{plan_id}'
         order_id = request.session.get(session_key)
-        
+
         if not order_id:
-            return {'success': False, 'error': 'Session expired. Please refresh the page.'}
-            
+            return {'success': False, 'error': _('Session expired. Please refresh the page.')}
+
         order = request.env['sale.order'].sudo().browse(order_id)
         if not order.exists() or order.state != 'draft':
-            return {'success': False, 'error': 'Invalid order state.'}
+            return {'success': False, 'error': _('Invalid order state.')}
 
         try:
             plan = order.plan_id
@@ -478,7 +521,7 @@ class SubscriptionController(http.Controller):
                     # Update the main subscription line, ignoring promotional reward lines
                     if not getattr(line, 'reward_id', False):
                         line.write({'product_uom_qty': new_qty})
-                
+
                 # Force recomputing fiscal position, taxes, and prices
                 order.env.flush_all()
                 if hasattr(order, '_compute_fiscal_position_id'):
@@ -490,7 +533,7 @@ class SubscriptionController(http.Controller):
                 if hasattr(order, '_update_programs_and_rewards'):
                     order._update_programs_and_rewards()
                 order.env.flush_all()
-                    
+
             # Handle billing cycle switch
             if cycle:
                 current_plan = request.env['subscription.plan'].sudo().browse(int(plan_id))
@@ -501,39 +544,39 @@ class SubscriptionController(http.Controller):
                         ('billing_period', '=', cycle),
                         ('active', '=', True)
                     ], limit=1)
-                    
+
                     if new_plan:
                         return {'success': True, 'redirect': f'/subscriptions/checkout/{new_plan.id}'}
                     else:
-                        return {'success': False, 'error': f'The {cycle} variant for this plan is not currently available.'}
-                    
+                        return {'success': False, 'error': _('The %s variant for this plan is not currently available.') % cycle}
+
             target_product_id = plan.product_id.id if plan.product_id else False
-            base_unit_price = plan.product_id.list_price if plan.product_id else plan.total_price
-            
+            base_unit_price = plan._get_plan_price(pricelist=order.pricelist_id, product=plan.product_id)
+
             seat_qty = 0.0
             for line in order.order_line:
                 if not getattr(line, 'reward_id', False):
                     seat_qty += line.product_uom_qty
             if seat_qty <= 0:
                 seat_qty = 1.0
-                
+
             original_total = base_unit_price * seat_qty
             discount_amount = original_total - order.amount_untaxed
             if discount_amount < 0:
                 discount_amount = 0.0
-            
-            currency = plan.currency_id
+
+            currency = order.currency_id or plan.currency_id
             formatted_discount = f"{currency.symbol or ''}{discount_amount:.2f}" if currency else f"${discount_amount:.2f}"
-            
+
             final_total = 0.0 if plan.trial_period_days > 0 else order.amount_total
             free_trial_val = order.amount_total
-            
+
             formatted_total = f"{currency.symbol or ''}{final_total:.2f}" if currency else f"${final_total:.2f}"
             formatted_free_trial = f"{currency.symbol or ''}{free_trial_val:.2f}" if currency else f"${free_trial_val:.2f}"
             formatted_tax = f"{currency.symbol or ''}{order.amount_tax:.2f}" if currency else f"${order.amount_tax:.2f}"
-            
+
             formatted_subtotal = f"{currency.symbol or ''}{original_total:.2f}" if currency else f"${original_total:.2f}"
-            
+
             return {
                 'success': True,
                 'new_total': formatted_total,
@@ -546,7 +589,8 @@ class SubscriptionController(http.Controller):
                 'seats': seat_qty,
             }
         except Exception as e:
-            return {'success': False, 'error': f"Server Error: {str(e)}"}
+            return {'success': False, 'error': _('Server Error: %s') % str(e)}
+
     @http.route(['/subscriptions/checkout/validate_coupon'],
                 type='jsonrpc', auth="public", methods=['POST'], website=True, csrf=False)
     def validate_coupon(self, coupon_code, plan_id, **kw):
@@ -554,18 +598,18 @@ class SubscriptionController(http.Controller):
         try:
             plan = request.env['subscription.plan'].sudo().browse(int(plan_id))
             if not plan.exists():
-                return {'valid': False, 'message': 'Plan not found'}
+                return {'valid': False, 'message': _('Plan not found')}
 
             clean_code = coupon_code.strip() if coupon_code else ""
             if not clean_code:
-                return {'valid': False, 'message': 'Please enter a coupon code.'}
+                return {'valid': False, 'message': _('Please enter a coupon code.')}
 
 
             # 1. Search in loyalty.rule (for promo codes)
             rule = request.env['loyalty.rule'].sudo().search([('code', '=ilike', clean_code)], limit=1)
             program = False
             card = False
-            
+
             if rule:
                 program = rule.program_id
             else:
@@ -579,40 +623,40 @@ class SubscriptionController(http.Controller):
                 inactive_card = request.env['loyalty.card'].sudo().with_context(active_test=False).search([
                     ('code', '=ilike', clean_code)], limit=1)
                 if inactive_card:
-                    return {'valid': False, 'message': 'This coupon code is inactive or archived.'}
-                return {'valid': False, 'message': 'Invalid coupon code.'}
+                    return {'valid': False, 'message': _('This coupon code is inactive or archived.')}
+                return {'valid': False, 'message': _('Invalid coupon code.')}
 
             if not program.active:
-                return {'valid': False, 'message': 'This coupon program is inactive.'}
+                return {'valid': False, 'message': _('This coupon program is inactive.')}
 
             # 4. Expiration check
             if card and card.expiration_date and card.expiration_date < fields.Date.today():
-                return {'valid': False, 'message': 'This coupon has expired.'}
+                return {'valid': False, 'message': _('This coupon has expired.')}
 
             # 5. Points / usage check for loyalty cards
             if card:
                 min_points = min(program.reward_ids.mapped('required_points')) if program.reward_ids else 1
                 if card.points < min_points:
-                    return {'valid': False, 'message': 'This coupon has already been used.'}
+                    return {'valid': False, 'message': _('This coupon has already been used.')}
 
             # 6. Enforce Subscription Plan Constraints
             if program.plan_ids and plan.id not in program.plan_ids.ids:
-                return {'valid': False, 'message': 'This promo code is not valid for the selected plan.'}
+                return {'valid': False, 'message': _('This promo code is not valid for the selected plan.')}
 
             # 7. Customer constraints (if logged in)
             if not request.env.user._is_public():
                 partner = request.env.user.partner_id
-                
+
                 if program.is_first_time_only:
                     past_subs = request.env['sale.order'].sudo().search_count([
                         ('partner_id', '=', partner.id),
                         ('subscription_state', 'not in', [False, '1_draft'])
                     ])
                     if past_subs > 0:
-                        return {'valid': False, 'message': 'This promotion is only valid for first-time customers.'}
+                        return {'valid': False, 'message': _('This promotion is only valid for first-time customers.')}
 
             sudo_plan = request.env['subscription.plan'].sudo().browse(plan.id)
-            
+
             # Fetch the active draft order from session
             session_key = f'subscription_order_{plan.id}'
             order_id = request.session.get(session_key)
@@ -622,39 +666,39 @@ class SubscriptionController(http.Controller):
                     status = order._try_apply_code(clean_code)
                     if 'error' in status:
                         return {'valid': False, 'message': status['error']}
-                    
+
                     # Natively apply the reward to the order
                     if len(status) == 1:
                         coupon, rewards = next(iter(status.items()))
                         if len(rewards) == 1:
                             order._apply_program_reward(rewards, coupon)
-                    
+
                     # Force Odoo to generate the reward lines for the enabled code
                     order._update_programs_and_rewards()
-                    
+
                     # Totals are now exactly correct based on order lines
                     new_total = order.amount_total
-                    
+
                     # Foolproof discount calculation: (Base price of positive lines) - (Final untaxed amount)
                     base_amount = sum((line.price_unit * line.product_uom_qty) for line in order.order_line
                                       if line.price_subtotal >= 0)
                     discount_amount = base_amount - order.amount_untaxed
-                    
+
                     # Fallback just in case of weird tax inclusions making discount negative
                     if discount_amount < 0:
                         discount_amount = abs(sum(line.price_subtotal
                                                   for line in order.order_line if line.price_subtotal < 0))
                 else:
-                    return {'valid': False, 'message': 'Session expired. Please refresh the page.'}
+                    return {'valid': False, 'message': _('Session expired. Please refresh the page.')}
             else:
-                return {'valid': False, 'message': 'Session expired. Please refresh the page.'}
+                return {'valid': False, 'message': _('Session expired. Please refresh the page.')}
 
-            currency = plan.currency_id
+            currency = order.currency_id or plan.currency_id
             formatted_discount = f"{currency.symbol or ''}{discount_amount:.2f}" if currency else f"${discount_amount:.2f}"
-            
+
             final_total = 0.0 if plan.trial_period_days > 0 else new_total
             free_trial_val = new_total
-            
+
             formatted_total = f"{currency.symbol or ''}{final_total:.2f}" if currency else f"${final_total:.2f}"
             formatted_free_trial = f"{currency.symbol or ''}{free_trial_val:.2f}" if currency else f"${free_trial_val:.2f}"
             formatted_tax = f"{currency.symbol or ''}{order.amount_tax:.2f}" if currency else f"${order.amount_tax:.2f}"
@@ -671,10 +715,10 @@ class SubscriptionController(http.Controller):
                 'new_tax': formatted_tax,
                 'has_tax': order.amount_tax > 0,
                 'free_trial_amount': formatted_free_trial if plan.trial_period_days > 0 else False,
-                'message': 'Coupon applied successfully!'
+                'message': _('Coupon applied successfully!')
             }
         except Exception as e:
-            return {'valid': False, 'message': f'Python Error: {str(e)}'}
+            return {'valid': False, 'message': _('Python Error: %s') % str(e)}
 
     @http.route(['/subscriptions/checkout/<model("subscription.plan"):plan>/confirm'], type='http', auth="public",
                 methods=['POST'], website=True, csrf=True)
@@ -728,13 +772,16 @@ class SubscriptionController(http.Controller):
             return request.render('advanced_subscription_management.subscription_success_page', {
                 'plan': plan,
                 'subscription': existing,
-                'message': 'You already have an active or pending subscription for this plan.'
+                'message': _('You already have an active or pending subscription for this plan.')
             })
 
         session_key = f'subscription_order_{plan.id}'
         order_id = request.session.get(session_key)
         order = request.env['sale.order'].sudo().browse(order_id) if order_id else request.env['sale.order']
 
+        pricelist = self._get_active_pricelist(
+            partner=partner if not request.env.user._is_public() else None
+        )
         if not order.exists() or order.state != 'draft':
             existing_draft = request.env['sale.order'].sudo().search([
                 ('partner_id', '=', partner.id),
@@ -742,17 +789,22 @@ class SubscriptionController(http.Controller):
                 ('state', '=', 'draft'),
                 ('subscription_state', '=', '1_draft'),
             ], order='id desc', limit=1)
-            
+
             if existing_draft:
                 order = existing_draft
+                if pricelist and order.pricelist_id != pricelist:
+                    order.pricelist_id = pricelist.id
             else:
-                order = request.env['sale.order'].sudo().create({
+                order_vals = {
                     'partner_id': partner.id,
                     'partner_invoice_id': partner.id,
                     'partner_shipping_id': partner.id,
                     'plan_id': plan.id,
                     'state': 'draft',
-                })
+                }
+                if pricelist:
+                    order_vals['pricelist_id'] = pricelist.id
+                order = request.env['sale.order'].sudo().create(order_vals)
                 product = plan.product_id or request.env['product.product'].sudo().search(
                     [('recurring_ok', '=', True), ('subscription_plan_id', '=', plan.id)], limit=1
                 )
@@ -768,7 +820,7 @@ class SubscriptionController(http.Controller):
 
                 if product:
                     sudo_plan = request.env['subscription.plan'].sudo().browse(plan.id)
-                    price = sudo_plan.product_id.list_price if sudo_plan.product_id else sudo_plan.total_price
+                    price = sudo_plan._get_plan_price(pricelist=order.pricelist_id, product=product)
                     request.env['sale.order.line'].sudo().create({
                         'order_id': order.id,
                         'product_id': product.id,
@@ -784,7 +836,7 @@ class SubscriptionController(http.Controller):
             'partner_shipping_id': partner.id,
         })
         request.session[session_key] = order.id
-            
+
         coupon_code = kw.get('coupon_code')
         if coupon_code:
             # Enforce custom subscription constraints before native application
@@ -793,18 +845,18 @@ class SubscriptionController(http.Controller):
             if not program:
                 card = request.env['loyalty.card'].sudo().search([('code', '=ilike', coupon_code.strip())], limit=1)
                 program = card.program_id if card else False
-                
+
             coupon_error = False
             if program:
                 if program.plan_ids and plan.id not in program.plan_ids.ids:
-                    coupon_error = 'This promo code is not valid for the selected plan.'
+                    coupon_error = _('This promo code is not valid for the selected plan.')
                 elif program.is_first_time_only:
                     past_subs = request.env['sale.order'].sudo().search_count([
                         ('partner_id', '=', partner.id),
                         ('subscription_state', 'not in', [False, '1_draft'])
                     ])
                     if past_subs > 0:
-                        coupon_error = 'This promotion is only valid for first-time customers.'
+                        coupon_error = _('This promotion is only valid for first-time customers.')
 
 
             if not coupon_error:
@@ -882,21 +934,11 @@ class SubscriptionController(http.Controller):
         invoice = invoices.sorted(key=lambda i: i.id, reverse=True)[0] if invoices else request.env['account.move']
 
         # Calculate next billing date
-        from datetime import date
-        from dateutil.relativedelta import relativedelta
         today = date.today()
         next_billing = order_sudo.next_invoice_date
 
         if not next_billing:
-            period = order_sudo.plan_id.billing_period if order_sudo.plan_id else 'month'
-            if period == 'month':
-                next_billing = today + relativedelta(months=1)
-            elif period == 'year':
-                next_billing = today + relativedelta(years=1)
-            elif period == 'week':
-                next_billing = today + relativedelta(weeks=1)
-            else:
-                next_billing = today + relativedelta(months=1)
+            next_billing = today + order_sudo._get_billing_delta()
 
         order_sudo._portal_ensure_token()
         return request.render('advanced_subscription_management.subscription_success_page', {
@@ -906,7 +948,7 @@ class SubscriptionController(http.Controller):
             'next_billing': next_billing,
             'confirm_error': confirm_error,
             'partner': order_sudo.partner_id,
-            'message': 'Your transaction was successful, and your subscription is now active!',
+            'message': _('Your transaction was successful, and your subscription is now active!'),
         })
 
     @http.route(['/subscriptions/api/trigger_emails/<int:order_id>'], type='http', auth="public", website=True, csrf=False)
@@ -915,18 +957,18 @@ class SubscriptionController(http.Controller):
         order_sudo = self._get_authorized_subscription_order(order_id, access_token=kw.get('access_token'))
         if not order_sudo:
             existing = request.env['sale.order'].sudo().browse(order_id).exists()
-            msg = 'Access denied' if existing else 'Order not found'
+            msg = _('Access denied') if existing else _('Order not found')
             status_code = 403 if existing else 404
             return request.make_response(json.dumps({'status': 'error', 'message': msg}),
                                          status=status_code,
                                          headers=[('Content-Type', 'application/json')])
 
         if order_sudo.state not in ['sale', 'done']:
-            return request.make_response(json.dumps({'status': 'error', 'message': 'Invalid order state'}),
+            return request.make_response(json.dumps({'status': 'error', 'message': _('Invalid order state')}),
                                          headers=[('Content-Type', 'application/json')])
 
         if not order_sudo.partner_id.email:
-            return request.make_response(json.dumps({'status': 'error', 'message': 'Missing customer email'}),
+            return request.make_response(json.dumps({'status': 'error', 'message': _('Missing customer email')}),
                                          headers=[('Content-Type', 'application/json')])
 
         # Trigger Welcome Email synchronously
@@ -936,7 +978,7 @@ class SubscriptionController(http.Controller):
                 # Force send_mail to bypass follower preferences and guarantee a mail.mail record
                 sale_template.sudo().send_mail(order_sudo.id, force_send=True)
         except Exception as e:
-            order_sudo.message_post(body="Failed to trigger Welcome Email: %s" % str(e))
+            order_sudo.message_post(body=_("Failed to trigger Welcome Email: %s") % str(e))
 
         # Trigger Receipt/Invoice Email synchronously
         try:
@@ -950,15 +992,13 @@ class SubscriptionController(http.Controller):
                 if inv_template:
                     inv_template.sudo().send_mail(invoice.id, force_send=True)
         except Exception as e:
-            order_sudo.message_post(body="Failed to trigger Receipt Email: %s" % str(e))
+            order_sudo.message_post(body=_("Failed to trigger Receipt Email: %s") % str(e))
 
         return request.make_response(json.dumps({
             'status': 'success',
             'email': order_sudo.partner_id.email,
         }), headers=[('Content-Type', 'application/json')])
 
-
-from odoo.addons.account.controllers.portal import PortalAccount
 
 class CustomerPortalSubscription(CustomerPortal):
     """Customer Portal Subscription controller."""
@@ -989,9 +1029,6 @@ class CustomerPortalSubscription(CustomerPortal):
     ], type='jsonrpc', auth="public", website=True)
     def portal_subscription_close_signature_accept(self, order_id, access_token=None, name=None, signature=None):
         """Handle the acceptance and saving of the electronic signature for subscription closure."""
-        import binascii
-        from odoo import fields
-        
         access_token = access_token or request.httprequest.args.get('access_token')
         try:
             order_sudo = self._document_check_access('sale.order', order_id, access_token=access_token)
@@ -1028,6 +1065,7 @@ class CustomerPortalSubscription(CustomerPortal):
             'redirect_url': order_sudo.get_portal_url(),
         }
 
+
 class CustomPortalAccount(PortalAccount):
     """Extend default account portal to support custom invoice tabs."""
 
@@ -1036,15 +1074,15 @@ class CustomPortalAccount(PortalAccount):
         filters = super()._get_account_searchbar_filters()
 
         filters.update({
-            'paid': {'label': 'Paid', 'domain': [
+            'paid': {'label': _('Paid'), 'domain': [
                 ('payment_state', 'in', ('paid', 'in_payment', 'reversed'))
             ]},
-            'awaiting': {'label': 'Awaiting Payment', 'domain': [
+            'awaiting': {'label': _('Awaiting Payment'), 'domain': [
                 ('state', 'not in', ('cancel', 'draft')),
                 ('payment_state', 'in', ('not_paid', 'partial')),
                 '|', ('invoice_date_due', '>=', fields.Date.today()), ('invoice_date_due', '=', False)
             ]},
-            'overdue_invoices': {'label': 'Overdue', 'domain': [
+            'overdue_invoices': {'label': _('Overdue'), 'domain': [
                 ('state', 'not in', ('cancel', 'draft')),
                 ('payment_state', 'in', ('not_paid', 'partial')),
                 ('invoice_date_due', '<', fields.Date.today())
@@ -1108,7 +1146,7 @@ class CustomPortalAccount(PortalAccount):
         }
 
         base_domain = [('partner_id', '=', partner.id)]
-        
+
         SaleOrder = request.env['sale.order'].sudo()
         subscription_counts = {
             'all': SaleOrder.search_count(base_domain + searchbar_filters['all']['domain']),
@@ -1130,10 +1168,9 @@ class CustomPortalAccount(PortalAccount):
         subscriptions = SaleOrder.search(domain, limit=10, offset=pager['offset'])
 
         # --- Metrics Calculation ---
-        from odoo import fields
         AccountMove = request.env['account.move']
         today = fields.Date.today()
-        
+
         # Outstanding & Overdue Invoices
         invoice_domain = [
             ('state', 'not in', ('cancel', 'draft')),
@@ -1273,12 +1310,12 @@ class CustomPortalAccount(PortalAccount):
         ):
             close_reason_id = kw.get('close_reason_id')
             customer_signature = kw.get('customer_signature')
-            
+
             if customer_signature:
                 subscription.message_post(
-                    body=f"Subscription cancelled by customer. Electronic Signature: <b>{customer_signature}</b>"
+                    body=Markup(_("Subscription cancelled by customer. Electronic Signature: <b>%s</b>")) % customer_signature
                 )
-                
+
             subscription._action_close_confirm(
                 close_reason_id=int(close_reason_id) if close_reason_id else None,
             )
@@ -1301,7 +1338,7 @@ class CustomPortalAccount(PortalAccount):
                 ('subscription_state', '=', '7_upsell'),
                 ('state', 'in', ['draft', 'sent', 'sale'])
             ], limit=1, order='id desc')
-            
+
             if existing_upsell:
                 return request.redirect(existing_upsell.get_portal_url())
 
@@ -1315,14 +1352,14 @@ class CustomPortalAccount(PortalAccount):
             })
             for line in upsell.order_line.filtered(lambda l: l.product_id.recurring_ok):
                 line.write({'product_uom_qty': 0})
-                
+
             # Attempt to send quotation email, fallback to just marking it sent
             try:
                 upsell.action_quotation_send()
                 upsell.write({'state': 'sent'})
             except Exception:
                 upsell.write({'state': 'sent'})
-                
+
             return request.redirect(upsell.get_portal_url())
         return request.redirect('/my/subscription/%s' % subscription_id)
 
@@ -1343,7 +1380,7 @@ class CustomPortalAccount(PortalAccount):
                 ('subscription_state', '=', '2_renewal'),
                 ('state', 'in', ['draft', 'sent', 'sale'])
             ], limit=1, order='id desc')
-            
+
             if existing_renewal:
                 return request.redirect(existing_renewal.get_portal_url())
 
@@ -1357,14 +1394,16 @@ class CustomPortalAccount(PortalAccount):
                         renew_order.write({'state': 'sent'})
                     except Exception:
                         renew_order.write({'state': 'sent'})
-                        
+
                     return request.redirect(renew_order.get_portal_url())
             except Exception:
                 pass # E.g., UserError if not invoiced yet
 
         return request.redirect('/my/subscription/%s' % subscription_id)
 
+
 class SubscriptionPaymentPostProcessing(PaymentStatus):
+
     @http.route()
     def display_status(self, **kwargs):
         """Override payment status display to handle subscription post-processing redirects."""

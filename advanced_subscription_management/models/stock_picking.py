@@ -26,4 +26,4 @@ class StockPicking(models.Model):
     _inherit = 'stock.picking'
     _description = 'Stock Picking'
 
-    subscription_order_id = fields.Many2one('sale.order', string='Subscription', readonly=True, copy=False, help='Subscription Order')
+    subscription_order_id = fields.Many2one('sale.order', string='Subscription', readonly=True, copy=False)

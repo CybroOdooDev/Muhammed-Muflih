@@ -11,42 +11,34 @@
                 <div class="text-muted text-uppercase fw-bold mb-1 o_sub_template_label">Template</div>
             </xpath>
 
-            <!-- 2. Re-arrange and layout fields on the left column to exactly match the screenshot -->
-            <xpath expr="//group" position="replace">
-                <group class="my-3">
-                    <group name="subscription_template_left" class="w-50">
-                        <field name="plan_id" options="{'no_create': True}"/>
-                        <field name="is_forever"/>
-                        <label for="duration_value" string="End After" invisible="is_forever"/>
-                        <div class="o_row" invisible="is_forever">
-                            <field name="duration_value" class="oe_inline me-2 o_sub_duration_input"/>
-                            <field name="duration_unit" class="oe_inline"/>
-                        </div>
-                        <field name="template_type"/>
-                        <field name="quote_calculator"/>
-                        <field name="is_shared"/>
-                        <field name="sales_team_id" options="{'no_create': True}"/>
-                        <field name="company_id" options="{'no_create': True}"/>
-                    </group>
-                    <group name="subscription_template_right" class="w-50">
-                        <!-- Left blank to match the layout in the screenshot -->
-                    </group>
-                </group>
+            <!-- 2. Insert subscription fields into sale_info without replacing standard fields -->
+            <xpath expr="//group[@name='sale_info']/field[@name='template_type']" position="before">
+                <field name="plan_id" options="{'no_create': True}"/>
+                <field name="is_forever"/>
+                <label for="duration_value" string="End After" invisible="is_forever"/>
+                <div class="o_row" invisible="is_forever">
+                    <field name="duration_value" class="oe_inline me-2 o_sub_duration_input"/>
+                    <field name="duration_unit" class="oe_inline"/>
+                </div>
+            </xpath>
+            <xpath expr="//group[@name='sale_info']/field[@name='template_type']" position="after">
+                <field name="quote_calculator"/>
+                <field name="is_shared"/>
+                <field name="sales_team_id" options="{'no_create': True}"/>
+            </xpath>
+            <xpath expr="//group[@name='sale_info']/field[@name='share_template']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//group[@name='sale_info']/field[@name='team_ids']" position="attributes">
+                <attribute name="invisible">1</attribute>
             </xpath>
 
-            <!-- 3. Add 'Quote Builder' tab, and rename 'Lines' and 'Terms' (Odoo 20 already provides 'Settings') -->
+            <!-- 3. Rename 'Lines' and 'Terms' tabs (Odoo 20 already provides 'Settings') -->
             <xpath expr="//notebook/page[@name='order_lines']" position="attributes">
                 <attribute name="string">Lines</attribute>
             </xpath>
             <xpath expr="//notebook/page[@name='terms_and_conditions']" position="attributes">
                 <attribute name="string">Terms &amp; Conditions</attribute>
-            </xpath>
-            <xpath expr="//notebook/page[@name='terms_and_conditions']" position="after">
-                <page string="Quote Builder" name="quote_builder">
-                    <div class="alert alert-info m-3 rounded" role="alert">
-                        Interactive Quote Builder content goes here.
-                    </div>
-                </page>
             </xpath>
         </field>
     </record>

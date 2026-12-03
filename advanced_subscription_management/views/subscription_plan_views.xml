@@ -85,7 +85,6 @@
                             <field name="pricing_ids">
                                 <list editable="bottom">
                                     <field name="product_template_id" string="Product Template"/>
-                                    <field name="variant_id" string="Variant"/>
                                     <field name="pricelist_id" string="Pricelist"/>
                                     <field name="price" string="Unit Price" widget="monetary"/>
                                 </list>

@@ -29,14 +29,14 @@ class SubscriptionDunningPlan(models.Model):
     _description = 'Subscription Dunning Plan'
     _order = 'name'
 
-    name = fields.Char(string='Plan Name', required=True, translate=True, help='Name')
-    active = fields.Boolean(default=True, help='Active')
+    name = fields.Char(string='Plan Name', required=True, translate=True)
+    active = fields.Boolean(default=True)
     line_ids = fields.One2many(
         'subscription.dunning.plan.line', 'plan_id', string='Dunning Stages',
         copy=True
-    , help='Line Ids')
+    )
     company_id = fields.Many2one('res.company', string='Company',
-                                 default=lambda self: self.env.company, help='Company')
+                                 default=lambda self: self.env.company)
 
 class SubscriptionDunningPlanLine(models.Model):
     """Model representing a single stage or trigger level within a Dunning Plan.
@@ -48,7 +48,7 @@ class SubscriptionDunningPlanLine(models.Model):
     plan_id = fields.Many2one(
         'subscription.dunning.plan', string='Dunning Plan',
         required=True, ondelete='cascade'
-    , help='Plan')
+    )
     delay_days = fields.Integer(
         string='Delay (Days)', required=True,
         help="Number of days after the invoice due date to trigger this stage."
@@ -62,7 +62,7 @@ class SubscriptionDunningPlanLine(models.Model):
         ('pause', 'Pause Subscription'),
         ('close', 'Cancel Subscription'),
         ('block', 'Block Subscription')
-    ], string='Subscription Action', default='none', required=True, help='Action Type')
+    ], string='Subscription Action', default='none', required=True)
     send_whatsapp = fields.Boolean(
         string='Send WhatsApp', default=False,
         help="Enable/Disable automated WhatsApp message sending at this stage."

@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!-- Root Menu -->
-    <menuitem id="subscription_menu_root" 
-              name="Subscriptions" 
+    <menuitem id="subscription_menu_root"
+              name="Subscriptions"
               web_icon="advanced_subscription_management,static/description/icon.png"
+              groups="advanced_subscription_management.group_subscription_user"
               sequence="45"/>
 
     <!-- Top Level Menus (Folders without actions) -->
