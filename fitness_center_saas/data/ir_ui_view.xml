@@ -6,7 +6,7 @@
 -->
 
 <odoo>
-  <record id="default_kanban_view_fo_x_membership_plans" model="ir.ui.view" context="{'studio': True}">
+  <record id="default_kanban_view_fo_x_membership_plans" model="ir.ui.view">
     <field name="name">Default kanban view for x_membership_plans</field>
     <field name="model">x_membership_plans</field>
     <field name="type">kanban</field>
@@ -87,7 +87,7 @@
     </field>
     <field name="key">fitness_center_saas.default_kanban_view_fo_x_membership_plans</field>
   </record>
-  <record id="default_list_view_fo_18f9c86d-dbd6-4ba9-8ba6-262b3663bb24" model="ir.ui.view" context="{'studio': True}">
+  <record id="default_list_view_fo_18f9c86d-dbd6-4ba9-8ba6-262b3663bb24" model="ir.ui.view">
     <field name="arch" type="xml">
       <list default_order="id desc">
         <field name="x_name"/>
@@ -100,7 +100,7 @@
     <field name="name">Default list view for x_membership_plans</field>
     <field name="type">list</field>
   </record>
-  <record id="default_form_view_fo_8ee2d365-df7c-4a51-b35a-17a98d9a30f8" model="ir.ui.view" context="{'studio': True}">
+  <record id="default_form_view_fo_8ee2d365-df7c-4a51-b35a-17a98d9a30f8" model="ir.ui.view">
     <field name="arch" type="xml">
       <form>
         <header/>
@@ -128,7 +128,7 @@
     <field name="name">Default form view for x_membership_plans</field>
     <field name="type">form</field>
   </record>
-  <record id="default_search_view__3a76252e-8abb-402c-b144-9fd47c6162ab" model="ir.ui.view" context="{'studio': True}">
+  <record id="default_search_view__3a76252e-8abb-402c-b144-9fd47c6162ab" model="ir.ui.view">
     <field name="arch" type="xml">
       <search>
         <field name="x_name"/>
@@ -148,7 +148,7 @@
     <field name="name">Default search view for x_membership_plans</field>
     <field name="type">search</field>
   </record>
-  <record id="default_pivot_view_f_4e136761-effc-4a31-82fb-b09273c2eb71" model="ir.ui.view" context="{'studio': True}">
+  <record id="default_pivot_view_f_4e136761-effc-4a31-82fb-b09273c2eb71" model="ir.ui.view">
     <field name="arch" type="xml">
       <pivot sample="1">
         <field name="x_studio_value" type="measure"/>
@@ -159,7 +159,7 @@
     <field name="name">Default pivot view for x_membership_plans</field>
     <field name="type">pivot</field>
   </record>
-  <record id="default_graph_view_f_fb1f33d3-6fe7-45f3-8da7-f4e02a244579" model="ir.ui.view" context="{'studio': True}">
+  <record id="default_graph_view_f_fb1f33d3-6fe7-45f3-8da7-f4e02a244579" model="ir.ui.view">
     <field name="arch" type="xml">
       <graph sample="1">
         <field name="x_studio_value" type="measure"/>
@@ -171,7 +171,7 @@
     <field name="name">Default graph view for x_membership_plans</field>
     <field name="type">graph</field>
   </record>
-  <record id="odoo_studio_default__03cae1e8-42c7-4d80-870a-7cc291f1c325" model="ir.ui.view" context="{'studio': True}">
+  <record id="odoo_studio_default__03cae1e8-42c7-4d80-870a-7cc291f1c325" model="ir.ui.view">
     <field name="arch" type="xml">
       <data>
         <xpath expr="/form/header" position="inside">
@@ -219,7 +219,7 @@
     <field name="priority">99</field>
     <field name="type">form</field>
   </record>
-  <record id="default_kanban_view_fo_x_fitness_classes" model="ir.ui.view" context="{'studio': True}">
+  <record id="default_kanban_view_fo_x_fitness_classes" model="ir.ui.view">
     <field name="arch" type="xml">
       <kanban sample="1">
         <field name="id"/>
@@ -293,7 +293,7 @@
     <field name="name">Default kanban view for x_fitness_classes</field>
     <field name="type">kanban</field>
   </record>
-  <record id="default_list_view_fo_5ecedfa4-86f6-4111-bca9-7a34be7691eb" model="ir.ui.view" context="{'studio': True}">
+  <record id="default_list_view_fo_5ecedfa4-86f6-4111-bca9-7a34be7691eb" model="ir.ui.view">
     <field name="arch" type="xml">
       <list default_order="id desc">
         <field name="x_name"/>
@@ -306,7 +306,7 @@
     <field name="name">Default list view for x_fitness_classes</field>
     <field name="type">list</field>
   </record>
-  <record id="default_form_view_fo_fd8d708b-7cbe-470d-9a4f-338bfb5135aa" model="ir.ui.view" context="{'studio': True}">
+  <record id="default_form_view_fo_fd8d708b-7cbe-470d-9a4f-338bfb5135aa" model="ir.ui.view">
     <field name="arch" type="xml">
       <form>
         <header/>
@@ -334,7 +334,7 @@
     <field name="name">Default form view for x_fitness_classes</field>
     <field name="type">form</field>
   </record>
-  <record id="default_search_view__28696289-4d60-458c-95ca-a9c6dea279e4" model="ir.ui.view" context="{'studio': True}">
+  <record id="default_search_view__28696289-4d60-458c-95ca-a9c6dea279e4" model="ir.ui.view">
     <field name="arch" type="xml">
       <search>
         <field name="x_name"/>
@@ -354,7 +354,7 @@
     <field name="name">Default search view for x_fitness_classes</field>
     <field name="type">search</field>
   </record>
-  <record id="default_pivot_view_f_38e975de-669a-419b-9a40-9ff3df24c572" model="ir.ui.view" context="{'studio': True}">
+  <record id="default_pivot_view_f_38e975de-669a-419b-9a40-9ff3df24c572" model="ir.ui.view">
     <field name="arch" type="xml">
       <pivot sample="1">
         <field name="x_studio_value" type="measure"/>
@@ -365,7 +365,7 @@
     <field name="name">Default pivot view for x_fitness_classes</field>
     <field name="type">pivot</field>
   </record>
-  <record id="default_graph_view_f_4c5d3161-a8d2-4cbb-a69a-b98ee0cc4ece" model="ir.ui.view" context="{'studio': True}">
+  <record id="default_graph_view_f_4c5d3161-a8d2-4cbb-a69a-b98ee0cc4ece" model="ir.ui.view">
     <field name="arch" type="xml">
       <graph sample="1">
         <field name="x_studio_value" type="measure"/>
@@ -377,7 +377,7 @@
     <field name="name">Default graph view for x_fitness_classes</field>
     <field name="type">graph</field>
   </record>
-  <record id="odoo_studio_default__dac220bf-e823-4fe6-b3e5-2c78cc5b07dc" model="ir.ui.view" context="{'studio': True}">
+  <record id="odoo_studio_default__dac220bf-e823-4fe6-b3e5-2c78cc5b07dc" model="ir.ui.view">
     <field name="arch" type="xml">
       <data>
         <xpath expr="/form/header" position="inside">
@@ -447,7 +447,7 @@
     <field name="priority">99</field>
     <field name="type">form</field>
   </record>
-  <record id="default_kanban_view_fo_x_personal_training" model="ir.ui.view" context="{'studio': True}">
+  <record id="default_kanban_view_fo_x_personal_training" model="ir.ui.view">
     <field name="arch" type="xml">
       <kanban sample="1">
         <field name="id"/>
@@ -507,7 +507,7 @@
     <field name="name">Default kanban view for x_personal_training</field>
     <field name="type">kanban</field>
   </record>
-  <record id="default_list_view_fo_7bbccd67-2929-42a4-adca-947cd3b419a4" model="ir.ui.view" context="{'studio': True}">
+  <record id="default_list_view_fo_7bbccd67-2929-42a4-adca-947cd3b419a4" model="ir.ui.view">
     <field name="arch" type="xml">
       <list default_order="id desc">
         <field name="x_name"/>
@@ -520,7 +520,7 @@
     <field name="name">Default list view for x_personal_training</field>
     <field name="type">list</field>
   </record>
-  <record id="default_form_view_fo_7a826d72-2c6e-40b5-9c88-8c98df8e91c2" model="ir.ui.view" context="{'studio': True}">
+  <record id="default_form_view_fo_7a826d72-2c6e-40b5-9c88-8c98df8e91c2" model="ir.ui.view">
     <field name="arch" type="xml">
       <form>
         <header/>
@@ -548,7 +548,7 @@
     <field name="name">Default form view for x_personal_training</field>
     <field name="type">form</field>
   </record>
-  <record id="default_search_view__c4c26a52-deb2-466c-b98d-b7703ffb04a3" model="ir.ui.view" context="{'studio': True}">
+  <record id="default_search_view__c4c26a52-deb2-466c-b98d-b7703ffb04a3" model="ir.ui.view">
     <field name="arch" type="xml">
       <search>
         <field name="x_name"/>
@@ -568,7 +568,7 @@
     <field name="name">Default search view for x_personal_training</field>
     <field name="type">search</field>
   </record>
-  <record id="default_pivot_view_f_2597c7c3-bb5f-48e3-a4ef-f98585ac947f" model="ir.ui.view" context="{'studio': True}">
+  <record id="default_pivot_view_f_2597c7c3-bb5f-48e3-a4ef-f98585ac947f" model="ir.ui.view">
     <field name="arch" type="xml">
       <pivot sample="1">
         <field name="x_studio_value" type="measure"/>
@@ -579,7 +579,7 @@
     <field name="name">Default pivot view for x_personal_training</field>
     <field name="type">pivot</field>
   </record>
-  <record id="default_graph_view_f_18feccdd-4041-448a-8112-a40596dd118c" model="ir.ui.view" context="{'studio': True}">
+  <record id="default_graph_view_f_18feccdd-4041-448a-8112-a40596dd118c" model="ir.ui.view">
     <field name="arch" type="xml">
       <graph sample="1">
         <field name="x_studio_value" type="measure"/>
@@ -591,7 +591,7 @@
     <field name="name">Default graph view for x_personal_training</field>
     <field name="type">graph</field>
   </record>
-  <record id="odoo_studio_default__1b1257d6-1e21-433c-b7d4-b876f55e5c63" model="ir.ui.view" context="{'studio': True}">
+  <record id="odoo_studio_default__1b1257d6-1e21-433c-b7d4-b876f55e5c63" model="ir.ui.view">
     <field name="arch" type="xml">
       <data>
         <xpath expr="/form/header" position="inside">
@@ -632,7 +632,7 @@
     <field name="priority">99</field>
     <field name="type">form</field>
   </record>
-  <record id="default_list_view_fo_c0f6df03-cbdb-4e85-b045-afe943885271" model="ir.ui.view" context="{'studio': True}">
+  <record id="default_list_view_fo_c0f6df03-cbdb-4e85-b045-afe943885271" model="ir.ui.view">
     <field name="arch" type="xml">
       <list default_order="id desc">
         <field name="x_name" string="Enrollment Number"/>
@@ -651,7 +651,7 @@
     <field name="name">Default list view for x_enrollment</field>
     <field name="type">list</field>
   </record>
-  <record id="default_form_view_fo_8d149eb6-ec95-4a48-a1bf-cc70b906d607" model="ir.ui.view" context="{'studio': True}">
+  <record id="default_form_view_fo_8d149eb6-ec95-4a48-a1bf-cc70b906d607" model="ir.ui.view">
     <field name="arch" type="xml">
       <form>
         <header/>
@@ -678,7 +678,7 @@
     <field name="name">Default form view for x_enrollment</field>
     <field name="type">form</field>
   </record>
-  <record id="default_search_view__0bbba4a0-91c7-47b8-beee-f63ac68b36d3" model="ir.ui.view" context="{'studio': True}">
+  <record id="default_search_view__0bbba4a0-91c7-47b8-beee-f63ac68b36d3" model="ir.ui.view">
     <field name="arch" type="xml">
       <search>
         <field name="x_name"/>
@@ -701,7 +701,7 @@
     <field name="name">Default search view for x_enrollment</field>
     <field name="type">search</field>
   </record>
-  <record id="odoo_studio_default__bedbd627-8a09-43c8-aa34-4efe7eff1a1a" model="ir.ui.view" context="{'studio': True}">
+  <record id="odoo_studio_default__bedbd627-8a09-43c8-aa34-4efe7eff1a1a" model="ir.ui.view">
     <field name="arch" type="xml">
       <data>
         <xpath expr="/form/header" position="inside">
@@ -765,7 +765,7 @@
     <field name="priority">99</field>
     <field name="type">form</field>
   </record>
-  <record id="default_list_view_fo_6cd8c19c-90ed-4cbe-a309-5df3dea56b25" model="ir.ui.view" context="{'studio': True}">
+  <record id="default_list_view_fo_6cd8c19c-90ed-4cbe-a309-5df3dea56b25" model="ir.ui.view">
     <field name="arch" type="xml">
       <list default_order="id desc">
         <field name="x_name"/>
@@ -777,7 +777,7 @@
     <field name="name">Default list view for x_training_sessions</field>
     <field name="type">list</field>
   </record>
-  <record id="default_form_view_fo_e9e4a224-fac4-4f68-bcd3-5b90ec997f5e" model="ir.ui.view" context="{'studio': True}">
+  <record id="default_form_view_fo_e9e4a224-fac4-4f68-bcd3-5b90ec997f5e" model="ir.ui.view">
     <field name="arch" type="xml">
       <form>
         <header/>
@@ -806,7 +806,7 @@
     <field name="name">Default form view for x_training_sessions</field>
     <field name="type">form</field>
   </record>
-  <record id="default_search_view__21595841-d92d-4707-9cca-af14446ce2c5" model="ir.ui.view" context="{'studio': True}">
+  <record id="default_search_view__21595841-d92d-4707-9cca-af14446ce2c5" model="ir.ui.view">
     <field name="arch" type="xml">
       <search>
         <field name="x_name"/>
@@ -833,7 +833,7 @@
     <field name="name">Default search view for x_training_sessions</field>
     <field name="type">search</field>
   </record>
-  <record id="default_calendar_vie_3ecf6615-af21-4149-96e3-41c7ce7ca5f3" model="ir.ui.view" context="{'studio': True}">
+  <record id="default_calendar_vie_3ecf6615-af21-4149-96e3-41c7ce7ca5f3" model="ir.ui.view">
     <field name="arch" type="xml">
       <calendar date_start="x_studio_date" create_name_field="x_name"/>
     </field>
@@ -842,7 +842,7 @@
     <field name="name">Default calendar view for x_training_sessions</field>
     <field name="type">calendar</field>
   </record>
-  <record id="odoo_studio_default__993f1b23-214c-4d0e-bd6e-4f0eee0acba8" model="ir.ui.view" context="{'studio': True}">
+  <record id="odoo_studio_default__993f1b23-214c-4d0e-bd6e-4f0eee0acba8" model="ir.ui.view">
     <field name="arch" type="xml">
       <data>
         <xpath expr="/form/header" position="inside">
@@ -890,7 +890,7 @@
     <field name="priority">99</field>
     <field name="type">form</field>
   </record>
-  <record id="odoo_studio_account__a8e7544f-24f7-4a5b-8390-bacd6e4d89f8" model="ir.ui.view" context="{'studio': True}">
+  <record id="odoo_studio_account__a8e7544f-24f7-4a5b-8390-bacd6e4d89f8" model="ir.ui.view">
     <field name="arch" type="xml">
       <data>
         <xpath expr="/form/sheet/group/group[@id='header_left_group']/div" position="after">
@@ -903,7 +903,7 @@
     <field name="mode">extension</field>
     <field name="model">account.move</field>
   </record>
-  <record id="view_partner_form_fitness_member" model="ir.ui.view" context="{'studio': True}">
+  <record id="view_partner_form_fitness_member" model="ir.ui.view">
     <field name="name">res.partner.form.fitness.member</field>
     <field name="model">res.partner</field>
     <field name="inherit_id" ref="base.view_partner_form"/>

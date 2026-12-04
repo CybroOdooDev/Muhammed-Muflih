@@ -62,8 +62,8 @@ Company
 
 License
 -------
-Odoo Proprietary License v1.0.
-(http://www.gnu.org/licenses/opl-3.0-standalone.html)
+Odoo Proprietary License v1.0 (OPL-1).
+(https://www.odoo.com/documentation/20.0/legal/licenses.html#odoo-apps)
 
 Contacts
 --------

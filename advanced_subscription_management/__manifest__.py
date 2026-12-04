@@ -27,7 +27,7 @@
     'description': """
 Advanced Subscription Management System
 =======================================
-A commercial-grade Advanced Subscription Management application that provides feature parity with Odoo Enterprise Subscriptions.
+A commercial-grade Advanced Subscription Management application for managing recurring plans, invoicing, dunning and subscription analytics.
 Features include:
 - Subscription plans and pricing tiers
 - Recurring invoicing

@@ -96,7 +96,7 @@
                     <field name="plan_is_add_products" invisible="1"/>
                     <field name="plan_is_renew" invisible="1"/>
                     <span class="oe_grey fw-bold">Until</span>
-                    <field name="subscription_end_date" placeholder="May 16, 2032"/>
+                    <field name="subscription_end_date"/>
                 </div>
                 <field name="next_invoice_date" string="Next Invoice" invisible="subscription_state in ('1_draft', '7_upsell', '2_renewal', '9_cancel')"/>
                 <field name="payment_token_id" options="{'no_create': True}" invisible="not plan_id or subscription_state in ('1_draft', '7_upsell', '2_renewal', '9_cancel')"/>

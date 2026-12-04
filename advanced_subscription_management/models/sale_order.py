@@ -270,7 +270,7 @@ class SaleOrder(models.Model):
             if order.plan_id and order.invoice_ids.filtered(lambda inv: inv.state != 'cancel'):
                 raise UserError(_(
                     "Cancelling an invoiced subscription wouldn't be fair to the customer. "
-                    "Once the invoice been created and possibly even paid, it's a done deal. "
+                    "Once the invoice has been created and possibly even paid, it's a done deal. "
                     "Cancelling the subscription would definitely cause some chaos!"
                 ))
         

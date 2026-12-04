@@ -379,14 +379,14 @@
                                                 </td>
                                                 <td><t t-out="row.customer"/></td>
                                                 <td>
-                                                    <span t-att-class="row.returned == 'Yes' ? 'badge bg-success-light text-success' : 'badge bg-secondary-light text-secondary'">
+                                                    <span t-att-class="row.is_returned ? 'badge bg-success-light text-success' : 'badge bg-secondary-light text-secondary'">
                                                         <t t-out="row.returned"/>
                                                     </span>
                                                 </td>
                                                 <td><t t-out="row.repair_charge"/></td>
                                                 <td class="fw-bold"><t t-out="row.settlement"/></td>
                                                 <td>
-                                                    <span t-att-class="row.status.includes('Settled') ? 'badge bg-success text-white' : 'badge bg-info text-white'">
+                                                    <span t-att-class="row.is_settled ? 'badge bg-success text-white' : 'badge bg-info text-white'">
                                                         <t t-out="row.status"/>
                                                     </span>
                                                 </td>

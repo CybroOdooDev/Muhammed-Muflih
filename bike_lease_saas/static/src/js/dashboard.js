@@ -164,8 +164,17 @@ export class BikeLeaseDashboard extends Component {
         const applications = await this.orm.searchRead("x_lease_application", [], ["x_name", "x_studio_selection_1"]);
         const leasePlans = await this.orm.searchRead("x_lease_plans", [], ["x_name", "x_studio_security_deposit"]);
 
+        // Map each bike state id to its source (English) name so the status
+        // checks below do not depend on the user's interface language.
+        const stateNameById = {};
+        try {
+            const bikeStates = await this.orm.searchRead("fleet.vehicle.state", [], ["name"], { context: { lang: "en_US" } });
+            bikeStates.forEach(st => { stateNameById[st.id] = st.name; });
+        } catch (e) {
+            // Fall back to the displayed state name when the states cannot be read.
+        }
         const totalBikes = bikes.length;
-        const getBikeState = (b) => (b.state_id ? b.state_id[1] : "");
+        const getBikeState = (b) => (b.state_id ? (stateNameById[b.state_id[0]] || b.state_id[1]) : "");
         const availCount = bikes.filter(b => !getBikeState(b) || getBikeState(b) === "Available").length;
         const leasedCount = bikes.filter(b => getBikeState(b) === "Leased").length;
         const reservedCount = bikes.filter(b => getBikeState(b) === "Reserved").length;
@@ -231,7 +240,7 @@ export class BikeLeaseDashboard extends Component {
         const overdueRows = [];
 
         // Build Period-Aware Revenue Trend Timeline
-        const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const monthNames = [_t('Jan'), _t('Feb'), _t('Mar'), _t('Apr'), _t('May'), _t('Jun'), _t('Jul'), _t('Aug'), _t('Sep'), _t('Oct'), _t('Nov'), _t('Dec')];
         let trendLabels = [];
         let getBucketIndex = null;
 
@@ -366,10 +375,10 @@ export class BikeLeaseDashboard extends Component {
                 const daysOverdue = dueDt && now > dueDt ? Math.floor((now - dueDt) / (1000 * 60 * 60 * 24)) : 0;
                 overdueRows.push({
                     id: inst.id,
-                    customer: cnt && cnt.x_studio_partner_id ? cnt.x_studio_partner_id[1] : "Customer",
-                    contract: cnt ? cnt.x_name : "CNT",
+                    customer: cnt && cnt.x_studio_partner_id ? cnt.x_studio_partner_id[1] : _t("Customer"),
+                    contract: cnt ? cnt.x_name : _t("CNT"),
                     contract_id: cnt ? cnt.id : false,
-                    bike: cnt && cnt.x_studio_bike ? cnt.x_studio_bike[1] : "Bike",
+                    bike: cnt && cnt.x_studio_bike ? cnt.x_studio_bike[1] : _t("Bike"),
                     days_overdue: daysOverdue,
                     amount: this.formatMonetary(inst.x_studio_total_amount || 0),
                 });
@@ -386,15 +395,17 @@ export class BikeLeaseDashboard extends Component {
             const net = dep - rep;
             return {
                 id: wiz.id,
-                contract: cnt ? cnt.x_name : "CNT",
+                contract: cnt ? cnt.x_name : _t("CNT"),
                 contract_id: cnt ? cnt.id : false,
-                customer: cnt && cnt.x_studio_partner_id ? cnt.x_studio_partner_id[1] : "Customer",
-                returned: wiz.x_studio_bike_returned ? "Yes" : "No",
+                customer: cnt && cnt.x_studio_partner_id ? cnt.x_studio_partner_id[1] : _t("Customer"),
+                returned: wiz.x_studio_bike_returned ? _t("Yes") : _t("No"),
+                is_returned: !!wiz.x_studio_bike_returned,
                 repair_charge: this.formatMonetary(rep),
                 settlement: net >= 0
                     ? _t("%s Refund", this.formatMonetary(net))
                     : _t("%s Extra Charge", this.formatMonetary(Math.abs(net))),
-                status: net >= 0 ? "Settled & Refunded" : "Pending Collection",
+                status: net >= 0 ? _t("Settled & Refunded") : _t("Pending Collection"),
+                is_settled: net >= 0,
             };
         });
 
@@ -428,7 +439,7 @@ export class BikeLeaseDashboard extends Component {
                 return modelRef && (modelRef[0] === m.id || modelRef[1] === mName);
             });
             const totalMBikes = mBikes.length;
-            const getBikeState = (b) => (b.state_id ? b.state_id[1] : "");
+            const getBikeState = (b) => (b.state_id ? (stateNameById[b.state_id[0]] || b.state_id[1]) : "");
             const leasedMBikes = mBikes.filter(b => getBikeState(b) === 'Leased').length;
             const maintMBikes = mBikes.filter(b => getBikeState(b) === 'Maintenance').length;
 
@@ -502,7 +513,7 @@ export class BikeLeaseDashboard extends Component {
                     data: modelYieldData,
                 },
                 reliability: {
-                    labels: ['Utilization %', 'Revenue Yield', 'Maint-Free %', 'Cost Efficiency', 'Renewal Rate %'],
+                    labels: [_t('Utilization %'), _t('Revenue Yield'), _t('Maint-Free %'), _t('Cost Efficiency'), _t('Renewal Rate %')],
                     series: reliabilitySeries,
                 },
                 lease_plan_dist: {
@@ -536,7 +547,7 @@ export class BikeLeaseDashboard extends Component {
             this.charts.fleetStatus = new window.Chart(ctx1, {
                 type: "doughnut",
                 data: {
-                    labels: ["Available", "Leased", "Reserved", "Maintenance", "Retired"],
+                    labels: [_t("Available"), _t("Leased"), _t("Reserved"), _t("Maintenance"), _t("Retired")],
                     datasets: [{
                         data: this.state.chartsData.fleet_status || [0, 0, 0, 0, 0],
                         backgroundColor: ["#10b981", "#0284c7", "#f59e0b", "#ef4444", "#64748b"],
@@ -561,7 +572,7 @@ export class BikeLeaseDashboard extends Component {
         const ctx2 = document.getElementById("chart_revenue_trend");
         if (ctx2) {
             const revTrend = this.state.chartsData.revenue_trend || {};
-            const labels = revTrend.labels && revTrend.labels.length > 0 ? revTrend.labels : ['No Data'];
+            const labels = revTrend.labels && revTrend.labels.length > 0 ? revTrend.labels : [_t('No Data')];
             const dataValues = revTrend.collected || revTrend.paid || revTrend.invoiced || new Array(labels.length).fill(0);
             const currencySymbol = this.getCurrencySymbol();
 
@@ -571,7 +582,7 @@ export class BikeLeaseDashboard extends Component {
                     labels: labels,
                     datasets: [
                         {
-                            label: currencySymbol ? `Paid Revenue (${currencySymbol})` : "Paid Revenue",
+                            label: currencySymbol ? _t("Paid Revenue (%s)", currencySymbol) : _t("Paid Revenue"),
                             data: dataValues,
                             borderColor: "#0284c7",
                             backgroundColor: "rgba(2, 132, 199, 0.12)",
@@ -605,7 +616,7 @@ export class BikeLeaseDashboard extends Component {
                             boxPadding: 4,
                             usePointStyle: true,
                             callbacks: {
-                                label: (context) => ` Paid Revenue: ${this.formatMonetary(context.parsed.y || 0)}`
+                                label: (context) => ` ${_t("Paid Revenue: %s", this.formatMonetary(context.parsed.y || 0))}`
                             }
                         }
                     },
@@ -692,7 +703,7 @@ export class BikeLeaseDashboard extends Component {
             this.charts.reliability = new window.Chart(ctx4, {
                 type: "bar",
                 data: {
-                    labels: relData.labels || ['Utilization %', 'Revenue Yield', 'Maint-Free %', 'Cost Efficiency', 'Renewal Rate %'],
+                    labels: relData.labels || [_t('Utilization %'), _t('Revenue Yield'), _t('Maint-Free %'), _t('Cost Efficiency'), _t('Renewal Rate %')],
                     datasets: datasets,
                 },
                 options: {
@@ -723,9 +734,9 @@ export class BikeLeaseDashboard extends Component {
             this.charts.leasePlanDist = new window.Chart(ctx5, {
                 type: "bar",
                 data: {
-                    labels: planDist.labels || ['Daily Plan', 'Weekly Plan', 'Monthly Plan', 'Quarterly Plan', 'Yearly Plan'],
+                    labels: planDist.labels || [_t('Daily Plan'), _t('Weekly Plan'), _t('Monthly Plan'), _t('Quarterly Plan'), _t('Yearly Plan')],
                     datasets: [{
-                        label: "Active Contracts",
+                        label: _t("Active Contracts"),
                         data: planDist.data || [],
                         backgroundColor: "#9333ea",
                         borderRadius: 6,

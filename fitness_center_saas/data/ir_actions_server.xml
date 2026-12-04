@@ -6,14 +6,7 @@
 -->
 
 <odoo>
-  <record id="base_automation.ir_cron_data_base_automation_check_ir_actions_server" model="ir.actions.server" context="{'studio': True}" forcecreate="1">
-    <field name="code"><![CDATA[model._cron_process_time_based_actions()]]></field>
-    <field name="model_id" ref="base_automation.model_base_automation"/>
-    <field name="state">code</field>
-    <field name="name">Automation Rules: check and execute</field>
-    <field name="usage">ir_cron</field>
-  </record>
-  <record id="execute_code_2f43a9a4-019b-4659-bbcb-5dac8140de7c" model="ir.actions.server" context="{'studio': True}">
+  <record id="execute_code_2f43a9a4-019b-4659-bbcb-5dac8140de7c" model="ir.actions.server">
     <field name="code"><![CDATA[for record in records:
     if (
         record.x_studio_start_date
@@ -36,7 +29,7 @@
     <field name="name">Auto Calculate End Date</field>
     <field name="usage">base_automation</field>
   </record>
-  <record id="execute_code_12727332-a9d9-429a-9794-f9ad20944d8b" model="ir.actions.server" context="{'studio': True}">
+  <record id="execute_code_12727332-a9d9-429a-9794-f9ad20944d8b" model="ir.actions.server">
     <field name="code"><![CDATA[today = datetime.date.today()
 for record in records:
     if record.x_studio_start_date:
@@ -71,7 +64,7 @@ for record in records:
     <field name="name">Auto Create Training Session</field>
     <field name="usage">base_automation</field>
   </record>
-  <record id="execute_code_3a116205-9cd5-4233-ba15-a7a11ee42933" model="ir.actions.server" context="{'studio': True}">
+  <record id="execute_code_3a116205-9cd5-4233-ba15-a7a11ee42933" model="ir.actions.server">
     <field name="code"><![CDATA[for record in records:
     if record.x_studio_status == "In Progress":
         record.write({
@@ -82,7 +75,7 @@ for record in records:
     <field name="name">Set Start Time on Check In</field>
     <field name="usage">base_automation</field>
   </record>
-  <record id="execute_code_copy_6807b425-43da-45f0-8f0f-3f476cdde1eb" model="ir.actions.server" context="{'studio': True}">
+  <record id="execute_code_copy_6807b425-43da-45f0-8f0f-3f476cdde1eb" model="ir.actions.server">
     <field name="code"><![CDATA[for record in records:
     if record.x_studio_status == "Completed":
         if not record.x_studio_start_time:
@@ -96,7 +89,7 @@ for record in records:
     <field name="name">Set End Time on Check Out</field>
     <field name="usage">base_automation</field>
   </record>
-  <record id="execute_code_55e73ed5-e6c4-440c-88ff-efaa2f5aa077" model="ir.actions.server" context="{'studio': True}">
+  <record id="execute_code_55e73ed5-e6c4-440c-88ff-efaa2f5aa077" model="ir.actions.server">
     <field name="code"><![CDATA[for record in records:
     if record.x_studio_status == "Cancelled":
         record.write({
@@ -107,7 +100,7 @@ for record in records:
     <field name="name">Archive Cancelled Session</field>
     <field name="usage">base_automation</field>
   </record>
-  <record id="create_invoice_2d3c108c-2fcb-48ed-95e7-ae8f23c62069" model="ir.actions.server" context="{'studio': True}">
+  <record id="create_invoice_2d3c108c-2fcb-48ed-95e7-ae8f23c62069" model="ir.actions.server">
     <field name="binding_model_id" ref="enrollment_cb27ce50-8ceb-4ad5-b5fe-a9c9536f0399"/>
     <field name="code"><![CDATA[for record in records:
     if not record.x_studio_member or not record.x_studio_membership_plan:
@@ -177,7 +170,7 @@ for record in records:
     <field name="state">code</field>
     <field name="name">Create Invoice</field>
   </record>
-  <record id="execute_code_4639a881-6d92-41ec-8df2-5c36752b9f78" model="ir.actions.server" context="{'studio': True}">
+  <record id="execute_code_4639a881-6d92-41ec-8df2-5c36752b9f78" model="ir.actions.server">
     <field name="code"><![CDATA[for record in records:
     if record.x_studio_personal_training:
         record.write({
@@ -193,7 +186,7 @@ for record in records:
     <field name="name">Update Trainer from Personal Training</field>
     <field name="usage">base_automation</field>
   </record>
-  <record id="execute_code_e2558b72-d2d5-4b2f-9172-94c733bbf890" model="ir.actions.server" context="{'studio': True}">
+  <record id="execute_code_e2558b72-d2d5-4b2f-9172-94c733bbf890" model="ir.actions.server">
     <field name="code"><![CDATA[for record in records:
     if record.x_studio_status == 'Active':
         record.write({
@@ -208,7 +201,7 @@ for record in records:
     <field name="name">Update Membership Plan Active Flag from Status</field>
     <field name="usage">base_automation</field>
   </record>
-  <record id="execute_code_df5b6cf0-d5c7-4017-a557-f504c671944c" model="ir.actions.server" context="{'studio': True}">
+  <record id="execute_code_df5b6cf0-d5c7-4017-a557-f504c671944c" model="ir.actions.server">
     <field name="code"><![CDATA[for record in records:
     if record.x_studio_member:
         member = record.x_studio_member
@@ -236,7 +229,7 @@ for record in records:
     <field name="name">Auto Add Member to Fitness Class</field>
     <field name="usage">base_automation</field>
   </record>
-  <record id="execute_code_8433386f-4089-47eb-8bef-3d7d0e150b18" model="ir.actions.server" context="{'studio': True}">
+  <record id="execute_code_8433386f-4089-47eb-8bef-3d7d0e150b18" model="ir.actions.server">
     <field name="code"><![CDATA[for record in records:
     if record.x_studio_status in ['Cancelled', 'Expired', 'Renewed']:
         continue
@@ -262,7 +255,7 @@ for record in records:
     <field name="name">Check Fitness Class Capacity</field>
     <field name="usage">base_automation</field>
   </record>
-  <record id="execute_code_33f8586f-4004-44e6-95d1-7ebca5a09281" model="ir.actions.server" context="{'studio': True}">
+  <record id="execute_code_33f8586f-4004-44e6-95d1-7ebca5a09281" model="ir.actions.server">
     <field name="code"><![CDATA[for record in records:
     if record.x_studio_selection_1 == 'Active':
         record.write({
@@ -277,7 +270,7 @@ for record in records:
     <field name="name">Update Fitness Class Active Flag from Status</field>
     <field name="usage">base_automation</field>
   </record>
-  <record id="execute_code_31b15ece-f064-42ba-9421-f6eeb086537b" model="ir.actions.server" context="{'studio': True}">
+  <record id="execute_code_31b15ece-f064-42ba-9421-f6eeb086537b" model="ir.actions.server">
     <field name="code"><![CDATA[for record in records:
     if record.x_studio_status == 'Active':
         record.write({
@@ -292,7 +285,7 @@ for record in records:
     <field name="name">Update Personal Training Active Flag from Status</field>
     <field name="usage">base_automation</field>
   </record>
-  <record id="execute_code_7fe99113-093c-4f44-a2d8-77585830884f" model="ir.actions.server" context="{'studio': True}">
+  <record id="execute_code_7fe99113-093c-4f44-a2d8-77585830884f" model="ir.actions.server">
     <field name="code"><![CDATA[for record in records:
     if record.payment_state == 'paid' and record.x_studio_enrollment_id:
         record.x_studio_enrollment_id.write({
@@ -303,7 +296,7 @@ for record in records:
     <field name="name">Activate Enrollment on Invoice Payment</field>
     <field name="usage">base_automation</field>
   </record>
-  <record id="cancel_enrollment_04b639bf-17e1-4150-bd6c-dc9723ab5144" model="ir.actions.server" context="{'studio': True}">
+  <record id="cancel_enrollment_04b639bf-17e1-4150-bd6c-dc9723ab5144" model="ir.actions.server">
     <field name="binding_model_id" ref="enrollment_cb27ce50-8ceb-4ad5-b5fe-a9c9536f0399"/>
     <field name="code"><![CDATA[for record in records:
     record.write({
@@ -314,7 +307,7 @@ for record in records:
     <field name="state">code</field>
     <field name="name">Cancel Enrollment</field>
   </record>
-  <record id="renew_enrollment_4d267cab-0fd5-4058-ac66-34e650fbf28f" model="ir.actions.server" context="{'studio': True}">
+  <record id="renew_enrollment_4d267cab-0fd5-4058-ac66-34e650fbf28f" model="ir.actions.server">
     <field name="binding_model_id" ref="enrollment_cb27ce50-8ceb-4ad5-b5fe-a9c9536f0399"/>
     <field name="code"><![CDATA[for record in records:
 
@@ -346,7 +339,7 @@ for record in records:
     <field name="state">code</field>
     <field name="name">Renew Enrollment</field>
   </record>
-  <record id="action_generate_enrollment_sequence" model="ir.actions.server" context="{'studio': True}">
+  <record id="action_generate_enrollment_sequence" model="ir.actions.server">
     <field name="code"><![CDATA[for record in records:
     if record.x_name == 'New' or not record.x_name:
         seq = env['ir.sequence'].next_by_code('x_enrollment') or 'New'
@@ -360,7 +353,7 @@ for record in records:
     <field name="name">Generate Enrollment Sequence</field>
     <field name="usage">base_automation</field>
   </record>
-  <record id="action_check_enrollment_uniqueness" model="ir.actions.server" context="{'studio': True}">
+  <record id="action_check_enrollment_uniqueness" model="ir.actions.server">
     <field name="code"><![CDATA[for record in records:
     if record.x_name and record.x_name != 'New':
         if env['x_enrollment'].search_count([('x_name', '=', record.x_name), ('id', '!=', record.id)]) > 0:
@@ -370,7 +363,7 @@ for record in records:
     <field name="name">Check Enrollment Uniqueness</field>
     <field name="usage">base_automation</field>
   </record>
-  <record id="action_send_activation_emails" model="ir.actions.server" context="{'studio': True}">
+  <record id="action_send_activation_emails" model="ir.actions.server">
     <field name="code"><![CDATA[for record in records:
     # 1. Send email to Member using template
     if record.x_studio_member and record.x_studio_member.email:
@@ -388,7 +381,7 @@ for record in records:
     <field name="name">Send Activation Emails</field>
     <field name="usage">base_automation</field>
   </record>
-  <record id="action_membership_personal_training_trainer" model="ir.actions.server" context="{'studio': True}">
+  <record id="action_membership_personal_training_trainer" model="ir.actions.server">
     <field name="code"><![CDATA[for record in records:
     if record.x_studio_personal_training:
         record.write({
@@ -399,7 +392,7 @@ for record in records:
     <field name="name">Set Trainer True on Personal Training</field>
     <field name="usage">base_automation</field>
   </record>
-  <record id="action_check_membership_plan_duration" model="ir.actions.server" context="{'studio': True}">
+  <record id="action_check_membership_plan_duration" model="ir.actions.server">
     <field name="code"><![CDATA[for record in records:
     if record.x_studio_duration_months is False or record.x_studio_duration_months <= 0:
         raise UserError("Duration must be greater than 0.")]]></field>
@@ -408,7 +401,7 @@ for record in records:
     <field name="name">Check Membership Plan Duration</field>
     <field name="usage">base_automation</field>
   </record>
-  <record id="action_check_enrollment_readonly_after_invoice" model="ir.actions.server" context="{'studio': True}">
+  <record id="action_check_enrollment_readonly_after_invoice" model="ir.actions.server">
     <field name="code"><![CDATA[for record in records:
     if record.x_studio_invoice_1:
         raise UserError("This enrollment cannot be modified because an invoice has already been created.")]]></field>

@@ -31,6 +31,7 @@
     'website': 'https://www.cybrosys.com',
     'depends': [
         'account',
+        'base_setup',
         'fleet',
         'mail',
         'base_automation',

@@ -330,7 +330,7 @@ class SubscriptionPlanRamp(models.Model):
         """Compute the display name for the ramp rule."""
         for rec in self:
             if rec.start_cycle and rec.end_cycle:
-                rec.name = "Cycle {} to {}".format(rec.start_cycle, rec.end_cycle)
+                rec.name = _("Cycle %(start)s to %(end)s", start=rec.start_cycle, end=rec.end_cycle)
             else:
                 rec.name = "New Ramp Rule"
 

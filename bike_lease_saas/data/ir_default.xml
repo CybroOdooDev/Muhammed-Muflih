@@ -16,7 +16,7 @@
 
   <record id="new_integer_bike_mod_c6ca9a8d-ee2d-45e7-8913-97ae0c789e46" model="ir.default">
     <field name="field_id" ref="new_integer_bike_mod_63315aca-4fee-4528-b16c-1a3fed5d1198"/>
-    <field name="json_value">"0"</field>
+    <field name="json_value">0</field>
   </record>
   <record id="active_lease_plans_2e98476c-7397-4495-95f6-0071ec63bafd" model="ir.default">
     <field name="field_id" ref="active_lease_plans_f5ddd644-00cd-4e6d-8e69-0bcce59d84fc"/>
@@ -32,11 +32,11 @@
   </record>
   <record id="new_integer_lease_pl_c989ff33-99cc-45df-b6ed-068aa18e35e3" model="ir.default">
     <field name="field_id" ref="new_integer_lease_pl_dcb0cded-7eb4-4f19-8131-1bb089d84c3b"/>
-    <field name="json_value">"0"</field>
+    <field name="json_value">0</field>
   </record>
   <record id="new_integer_lease_pl_ca2716fd-1ec4-4bea-8375-7ae48578a177" model="ir.default">
     <field name="field_id" ref="new_integer_lease_pl_93e08466-9ddf-4635-b8e3-c0ec449253d8"/>
-    <field name="json_value">"0"</field>
+    <field name="json_value">0</field>
   </record>
   <record id="active_lease_applica_ccea04b2-a087-47fa-b155-6a6e78481097" model="ir.default">
     <field name="field_id" ref="active_lease_applica_748d1ee8-86a7-4cd4-bf81-6f2536023526"/>
