@@ -268,11 +268,9 @@ class TestSalesReport(TransactionCase):
                     'date_from': dates['date_from'],
                     'date_to': dates['date_to'],
                 }
-                sublines = wizard._get_report_sub_lines(
-                    data, [rtype], dates['date_from'], dates['date_to'],
-                )
-                self.assertIsInstance(sublines, list)
-                self.assertEqual(len(sublines), 1)
+                sub_lines = wizard._get_report_sub_lines(data)
+                self.assertIsInstance(sub_lines, list)
+                self.assertEqual(len(sub_lines), 1)
 
     def test_12_get_report_values_edge_cases(self):
         """Verify _get_report_values without report_type and total value fallback."""
@@ -286,7 +284,7 @@ class TestSalesReport(TransactionCase):
         self.assertIn('sale_main', res)
 
         # Fallback on _get_report_total_value
-        fallback_total = wizard._get_report_total_value({'report_type': 'unsupported'}, [])
+        fallback_total = wizard._get_report_total_value({'report_type': 'unsupported'})
         self.assertFalse(fallback_total)
 
     def test_13_xlsx_export_all_report_types(self):

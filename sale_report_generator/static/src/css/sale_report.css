@@ -70,9 +70,6 @@ ul.dropdown-menu.show a{
     background-color: #7c7bad;
     border-color: #7c7bad;
 }
-a.dropdown-toggle.report-type {
-    margin: 10px;
-}
 .search-Result-Selection:hover{
     border:2px solid #eaeaea;
 }

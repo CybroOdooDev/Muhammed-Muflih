@@ -377,7 +377,13 @@
                                         <span>Quotation Sent</span>
                                     </t>
                                     <t t-if="main['state'] == 'sale'">
-                                        <span>Sale Order</span>
+                                        <span>Sales Order</span>
+                                    </t>
+                                    <t t-if="main['state'] == 'done'">
+                                        <span>Locked</span>
+                                    </t>
+                                    <t t-if="main['state'] == 'cancel'">
+                                        <span>Cancelled</span>
                                     </t>
                                 </td>
                                 <td colspan="6" class="text-left">

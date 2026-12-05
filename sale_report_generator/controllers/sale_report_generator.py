@@ -19,7 +19,7 @@
 import json
 
 from odoo import http
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 from odoo.http import request
 from odoo.http.dispatcher import serialize_exception
 from odoo.http.stream import content_disposition
@@ -45,7 +45,6 @@ class TBXLSXReport(http.Controller):
             raise AccessError(msg)
         request.env[model].check_access('read')
         report_obj = request.env[model]
-        token = 'dummy-because-api-expects-one'
         try:
             if output_format == 'xlsx':
                 response = request.make_response(
@@ -58,10 +57,9 @@ class TBXLSXReport(http.Controller):
                 )
                 report_obj.get_sale_xlsx_report(options, response, report_data,
                                                 dfr_data)
-                response.set_cookie('fileToken', token)
                 return response
             return request.not_found()
-        except Exception as e:
+        except (UserError, ValueError, KeyError) as e:
             se = serialize_exception(e)
             error = {
                 'code': 200,

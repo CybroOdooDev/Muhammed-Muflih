@@ -22,7 +22,7 @@ class SaleReport extends Component {
         this.state = proxy({
             order_line: [],
             data: null,
-            order: 'Report By Sale Order',
+            order: 'Report By Sales Order',
             order_by: 'report_by_order',
             wizard_id: []
         });
@@ -61,7 +61,7 @@ class SaleReport extends Component {
         this.state.order_line = this.state.data.report_lines;
     }
 
-    async apply_filter(ev) {
+    async apply_filter() {
         if (!this._validateDates()) return;
 
         let filter_data = {};
@@ -74,7 +74,7 @@ class SaleReport extends Component {
         filter_data.date_from    = fromEl ? fromEl.value : false;
         filter_data.date_to      = toEl ? toEl.value : false;
         filter_data.report_type  = orderByEl ? orderByEl.value : 'report_by_order';
-        let data = await this.orm.write("sales.report", this.state.wizard_id, filter_data);
+        await this.orm.write("sales.report", this.state.wizard_id, filter_data);
         this.load_data(this.state.wizard_id);
     }
 
@@ -91,7 +91,7 @@ class SaleReport extends Component {
                 'landscape': 1,
                 'sale_order_report': true
             },
-            'display_name': 'sale Order',
+            'display_name': 'Sales Order',
         });
     }
 

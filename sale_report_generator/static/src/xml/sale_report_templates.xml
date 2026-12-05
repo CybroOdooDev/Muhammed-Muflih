@@ -151,7 +151,7 @@
                                                            href="#"
                                                            t-att-id="sale_report['id']"
                                                            t-on-click="this.viewSaleOrder">
-                                                            View Sale Order
+                                                            View Sales Order
                                                         </a>
                                                     </li>
                                                 </ul>
@@ -237,7 +237,7 @@
                                                            href="#"
                                                            t-att-id="sale_report['id']"
                                                            t-on-click="this.viewSaleOrder">
-                                                            View Sale Order
+                                                            View Sales Order
                                                         </a>
                                                     </li>
                                                 </ul>
@@ -302,7 +302,7 @@
                         <thead>
                             <tr class="table_sale_head">
                                 <th>Product</th>
-                                <th class="mon_fld">Sale Order No</th>
+                                <th class="mon_fld">Sales Order No</th>
                                 <th class="mon_fld">Category</th>
                                 <th class="mon_fld">Product Code</th>
                                 <th class="mon_fld">Quantity</th>
@@ -348,7 +348,7 @@
                                                                href="#"
                                                                t-att-id="sale_report['id']"
                                                                t-on-click="this.viewSaleOrder">
-                                                                View Sale Order
+                                                                View Sales Order
                                                             </a>
                                                         </li>
                                                     </ul>
