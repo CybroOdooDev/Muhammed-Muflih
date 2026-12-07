@@ -25,21 +25,20 @@
     'category': 'Extra Tools',
     'summary': 'Create and manage courier requests and delivery tracking',
     'description': 'This module helps you to create and manage courier '
-                   'requests for the courier management.Courier Management '
+                   'requests for the courier management. Courier Management '
                    'module is designed to efficiently manage and track the '
                    'movement of goods or packages within your organization.'
-                   ' This module streamlines the delivery processes,ensuring'
+                   ' This module streamlines the delivery processes, ensuring'
                    ' that your shipments are handled smoothly and delivered '
                    'to the right recipients in a timely manner.',
     'author': 'Cybrosys Techno Solutions',
     'company': 'Cybrosys Techno Solutions',
     'maintainer': 'Cybrosys Techno Solutions',
     'website': "https://www.cybrosys.com",
-    'depends': ['contacts', 'mail', 'stock', 'account', 'website'],
+    'depends': ['mail', 'account', 'portal'],
     'data': [
         'security/courier_management_groups.xml',
         'security/ir.access.csv',
-        'security/courier_request_security.xml',
         'data/portal_entry_data.xml',
         'data/courier_request_data.xml',
         'views/account_move_views.xml',
@@ -59,7 +58,6 @@
         'report/courier_request_templates.xml',
     ],
     'demo': [
-        'data/product_product_demo.xml',
         'data/courier_categories_demo.xml',
         'data/courier_priority_demo.xml',
         'data/courier_weight_price_demo.xml',
@@ -78,6 +76,5 @@
     'price': 29,
     'currency': 'EUR',
     'installable': True,
-    'auto_install': False,
     'application': True,
 }

@@ -36,6 +36,21 @@ class TestCourierRequest(TransactionCase):
         self.env['courier.dimension.price'].search([]).unlink()
         self.env['courier.distance.price'].search([]).unlink()
         
+        xml_ids = [
+            ('courier_management.volumetric_weight_charges_product', 'Volumetric Charges'),
+            ('courier_management.additional_charges_priority_product', 'Priority Charges'),
+            ('courier_management.distance_charges_product', 'Distance Charges'),
+        ]
+        for xml_id, name in xml_ids:
+            if not self.env.ref(xml_id, raise_if_not_found=False):
+                prod = self.env['product.product'].create({'name': name})
+                self.env['ir.model.data'].create({
+                    'name': xml_id.split('.')[1],
+                    'module': 'courier_management',
+                    'model': 'product.product',
+                    'res_id': prod.id,
+                })
+
         self.partner_sender = self.env['res.partner'].create({
             'name': 'Test Sender',
             'phone': '1234567890',
@@ -122,18 +137,24 @@ class TestCourierRequest(TransactionCase):
         self.assertEqual(req.state, 'cancelled')
 
     def test_onchange_validations(self):
-        """Test onchange validation for delivery date and total kilometres."""
+        """Test onchange warnings and save constraints for date/distance."""
         req = self.env['courier.request'].create(self.request_vals)
+        past_date = Date.context_today(self.env.user) - timedelta(days=1)
 
-        # Invalid delivery date
-        req.delivery_date = Date.context_today(self.env.user) - timedelta(days=1)
+        # Invalid delivery date: onchange returns warning, write raises error
+        req_new = self.env['courier.request'].new(self.request_vals)
+        req_new.delivery_date = past_date
+        res = req_new._onchange_delivery_date()
+        self.assertIn('warning', res)
         with self.assertRaises(ValidationError):
-            req._onchange_delivery_date()
+            req.write({'delivery_date': past_date})
 
-        # Invalid total_kilometres
-        req.total_kilometres = 0.5
+        # Invalid total_kilometres: onchange returns warning, write raises
+        req_new.total_kilometres = 0.5
+        res_km = req_new._onchange_total_kilometres()
+        self.assertIn('warning', res_km)
         with self.assertRaises(ValidationError):
-            req._onchange_total_kilometres()
+            req.write({'total_kilometres': 0.5})
 
     def test_computations(self):
         """Test total calculations, distance amount, priority amount."""
@@ -179,21 +200,6 @@ class TestCourierRequest(TransactionCase):
 
     def test_action_create_and_view_invoice(self):
         """Test invoice creation."""
-        xml_ids = [
-            ('courier_management.volumetric_weight_charges_product', 'Volumetric Charges'),
-            ('courier_management.additional_charges_priority_product', 'Priority Charges'),
-            ('courier_management.distance_charges_product', 'Distance Charges'),
-        ]
-        for xml_id, name in xml_ids:
-            if not self.env.ref(xml_id, raise_if_not_found=False):
-                prod = self.env['product.product'].create({'name': name})
-                self.env['ir.model.data'].create({
-                    'name': xml_id.split('.')[1],
-                    'module': 'courier_management',
-                    'model': 'product.product',
-                    'res_id': prod.id,
-                })
-
         req = self.env['courier.request'].create(self.request_vals)
 
         self.env['courier.detail'].create({

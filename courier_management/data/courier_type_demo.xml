@@ -6,7 +6,7 @@
             <field name="courier_type">Local</field>
         </record>
         <record id="courier_types_parsel" model="courier.type">
-            <field name="courier_type">Parsel</field>
+            <field name="courier_type">Parcel</field>
         </record>
         <record id="courier_types_expense" model="courier.type">
             <field name="courier_type">Expense</field>

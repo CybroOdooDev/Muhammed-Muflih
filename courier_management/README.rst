@@ -4,11 +4,29 @@
 
 Courier Management
 ==================
-This module helps you to create and manage courier requests for the courier management.
+Courier Management for Odoo 20.0 helps organizations create, manage, price,
+invoice, and track courier requests from pickup to final delivery.
+
+Features
+========
+* **Courier Request Lifecycle:** Track shipments across stages (*New*,
+  *Collected*, *Invoiced*, *Dispatched*, *In Transit*, *Arrived At Destination*,
+  *Out For Delivery*, *Delivered*, and *Cancelled*).
+* **Flexible Pricing Rules:** Configure charges by weight slabs, volumetric
+  box dimensions (*L x W x H*), distance ranges, and delivery priority.
+* **Customer Invoicing:** Generate and post customer invoices directly from
+  courier requests, including line charges, volumetric weight, priority, and
+  distance fees.
+* **Customer Portal:** Allow portal users to view, search, and group their
+  courier requests and track shipment status online.
+* **PDF Reports:** Print courier request summary reports directly from the
+  form view.
 
 Configuration
 =============
-No additional configuration required
+No additional configuration is required. Pricing rules, courier types,
+categories, tags, and priorities can be configured under **Courier >
+Configuration**.
 
 Company
 -------

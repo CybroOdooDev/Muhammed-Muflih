@@ -8,7 +8,6 @@ const actionRegistry = registry.category("actions");
 
 class SaleReport extends Component {
     setup() {
-        super.setup(...arguments);
         this.uiService = useService('ui');
         this.initial_render = true;
         this.orm = useService('orm');

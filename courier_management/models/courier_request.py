@@ -183,10 +183,13 @@ class CourierRequest(models.Model):
                                           'courier_requests_id',
                                           string="Courier Details",
                                           help="Courier details")
-    invoice_count = fields.Integer(string="Invoice Count",
-                                   compute='_compute_invoice_count',
-                                   help="Number of invoices for this courier request")
+    invoice_count = fields.Integer(
+        string="Invoice Count",
+        compute='_compute_invoice_count',
+        help="Number of invoices for this courier request",
+    )
 
+    @api.depends('state')
     def _compute_invoice_count(self):
         """Compute the number of invoices related to this courier request"""
         for record in self:
@@ -233,18 +236,46 @@ class CourierRequest(models.Model):
         for record in self:
             record.state = 'cancelled'
 
+    @api.constrains('delivery_date', 'registration_date')
+    def _check_delivery_date(self):
+        """Ensure delivery date is after registration date."""
+        for rec in self:
+            if (rec.delivery_date and rec.registration_date
+                    and rec.delivery_date <= rec.registration_date):
+                raise ValidationError(
+                    self.env._('Delivery Is Not Possible On This Date'))
+
+    @api.constrains('total_kilometres')
+    def _check_total_kilometres(self):
+        """Ensure total kilometres is at least 1."""
+        for rec in self:
+            if rec.total_kilometres and rec.total_kilometres < 1:
+                raise ValidationError(
+                    self.env._('Delivery Is Not Available'))
+
     @api.onchange('delivery_date')
     def _onchange_delivery_date(self):
-        """If the delivery date is smaller than registration date. It gives
-        a validation error"""
-        if self.delivery_date and self.delivery_date <= self.registration_date:
-            raise ValidationError(self.env._('Delivery Is Not Possible On This Date'))
+        """Warn if delivery date is not after registration date."""
+        if (self.delivery_date and self.registration_date
+                and self.delivery_date <= self.registration_date):
+            return {
+                'warning': {
+                    'title': self.env._('Invalid Delivery Date'),
+                    'message': self.env._(
+                        'Delivery Is Not Possible On This Date'),
+                }
+            }
 
     @api.onchange('total_kilometres')
     def _onchange_total_kilometres(self):
-        """If the total kilometres is smaller than one.It gives a validation"""
+        """Warn if total kilometres is smaller than one."""
         if self.total_kilometres and self.total_kilometres < 1:
-            raise ValidationError(self.env._('Delivery Is Not Available'))
+            return {
+                'warning': {
+                    'title': self.env._('Invalid Distance'),
+                    'message': self.env._('Delivery Is Not Available'),
+                }
+            }
 
     def action_create_invoice(self):
         """Creating invoices for corresponding courier request"""
@@ -271,6 +302,8 @@ class CourierRequest(models.Model):
                         'product_id': self.env.ref(
                             'courier_management.'
                             'volumetric_weight_charges_product').id,
+                        'quantity': 1,
+                        'price_unit': rec.volumetric_weight_price,
                     })]
                 })
             if rec.priority_id:
@@ -279,6 +312,8 @@ class CourierRequest(models.Model):
                         'product_id': self.env.ref(
                             'courier_management.'
                             'additional_charges_priority_product').id,
+                        'quantity': 1,
+                        'price_unit': rec.priority_amount,
                     })]
                 })
             if rec.distance_amount:
@@ -286,6 +321,8 @@ class CourierRequest(models.Model):
                     'invoice_line_ids': [(0, 0, {
                         'product_id': self.env.ref(
                             'courier_management.distance_charges_product').id,
+                        'quantity': 1,
+                        'price_unit': rec.distance_amount,
                     })]
                 })
             invoice_id.action_post()
@@ -340,32 +377,18 @@ class CourierRequest(models.Model):
                         rec.distance_amount = 0
                 else:
                     rec.distance_amount = 0
-            distance = self.env['product.product'].browse(
-                [self.env.ref(
-                    'courier_management.distance_charges_product').id])
-            distance.list_price = rec.distance_amount
 
     @api.depends('priority_id')
     def _compute_priority_amount(self):
         """Returns the priority amount based on priority"""
         for rec in self:
             rec.priority_amount = rec.priority_id.charges
-            priority = self.env['product.product'].browse(
-                [self.env.ref(
-                    'courier_management.'
-                    'additional_charges_priority_product').id])
-            priority.list_price = rec.priority_amount
 
     @api.depends('l_w_h_id')
     def _compute_volumetric_weight_price(self):
         """Returns the volumetric weight price"""
         for rec in self:
             rec.volumetric_weight_price = rec.l_w_h_id.price
-            volume = self.env['product.product'].browse(
-                [self.env.ref(
-                    'courier_management.'
-                    'volumetric_weight_charges_product').id])
-            volume.list_price = rec.volumetric_weight_price
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -374,5 +397,5 @@ class CourierRequest(models.Model):
             if vals.get('name', 'New') == 'New':
                 vals['name'] = self.env['ir.sequence'].next_by_code(
                     'courier.request') or 'New'
-        result = super(CourierRequest, self).create(vals_list)
+        result = super().create(vals_list)
         return result

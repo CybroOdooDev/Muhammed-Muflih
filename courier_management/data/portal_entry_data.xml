@@ -3,7 +3,7 @@
     <!-- Portal entry card for Courier Requests in Odoo 20 -->
     <record id="portal_entry_courier_requests" model="portal.entry">
         <field name="name">Courier Requests</field>
-        <field name="description">Check all your Courier Requests</field>
+        <field name="description">View and track your courier requests</field>
         <field name="url">/my/courier/requests</field>
         <field name="image" type="bytes" file="account/static/src/img/bill.svg"/>
         <field name="placeholder_count">courier_requests_count</field>

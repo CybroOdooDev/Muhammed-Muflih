@@ -28,7 +28,7 @@ class CourierRequests(http.Controller):
     """This controller is for portal"""
 
     def _get_courier_domain(self):
-        """It returns the login person domain or all records for administrator"""
+        """Return the user's domain or all records for an administrator."""
         if request.env.user.has_group(
                 'courier_management.courier_management_group_administrator'):
             return []
@@ -50,13 +50,16 @@ class CourierRequests(http.Controller):
     @http.route(['/my/courier/requests/form/<int:courier_id>'], type='http',
                 auth="user", website=True)
     def get_my_courier_request_form(self, courier_id):
-        """Take values from courier_request and render to portal form
-        template. It also validates that the record belongs to the logged-in user or administrator."""
+        """Take values from courier_request and render to portal form.
+
+        Also validates that the record belongs to the user or administrator.
+        """
         domain = [('id', '=', courier_id)]
         if not request.env.user.has_group(
                 'courier_management.courier_management_group_administrator'):
             domain.append(('sender_id', '=', request.env.user.partner_id.id))
-        courier_request = request.env['courier.request'].search(domain, limit=1)
+        courier_request = request.env['courier.request'].search(
+            domain, limit=1)
         if not courier_request:
             return request.redirect('/my/courier/requests')
         values = {
@@ -66,7 +69,7 @@ class CourierRequests(http.Controller):
         return request.render(
             "courier_management.portal_my_courier_requests_form", values)
 
-    @http.route(['/courier/requests/group/by'], type='json', auth="user",
+    @http.route(['/courier/requests/group/by'], type='jsonrpc', auth="user",
                 website=True)
     def courier_requests_group_by(self, **kwargs):
         """Call from rpc for group by, and it returns the corresponding
@@ -109,7 +112,7 @@ class CourierRequests(http.Controller):
         return request.env['ir.qweb']._render(
             'courier_management.courier_requests_group_by_template', values)
 
-    @http.route(['/courier/requests/search'], type='json', auth="user",
+    @http.route(['/courier/requests/search'], type='jsonrpc', auth="user",
                 website=True)
     def courier_requests_search(self, **kwargs):
         """It gives the values and return the response to corresponding

@@ -49,7 +49,8 @@ class CourierWeightPrice(models.Model):
         """Returns validations based on the weight"""
         for rec in self:
             if rec.minimum_weight <= 0 or rec.maximum_weight <= 0:
-                raise ValidationError(self.env._('Weight must be greater than zero'))
-            if rec.minimum_weight >= rec.maximum_weight:
                 raise ValidationError(
-                    self.env._('Minimum Weight must be less than Maximum Weight'))
+                    self.env._('Weight must be greater than zero'))
+            if rec.minimum_weight >= rec.maximum_weight:
+                raise ValidationError(self.env._(
+                    'Minimum Weight must be less than Maximum Weight'))

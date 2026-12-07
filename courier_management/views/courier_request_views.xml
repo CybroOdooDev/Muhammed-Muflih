@@ -57,35 +57,35 @@
                             string="Invoice"/>
                     <button name="action_collected" class="btn btn-primary"
                             type="object"
-                            invisible="state not in ('new', 'cancel')"
+                            invisible="state != 'new'"
                             groups="courier_management.courier_management_group_administrator"
                             string="Collected"/>
                     <button name="action_dispatched" class="btn btn-primary"
-                            type="object" invisible="state not in ('invoiced', 'cancel')"
+                            type="object" invisible="state != 'invoiced'"
                             groups="courier_management.courier_management_group_administrator"
                             string="Dispatched"/>
                     <button name="action_in_transit" class="btn btn-primary"
-                            type="object" invisible="state not in ('dispatched', 'cancel')"
+                            type="object" invisible="state != 'dispatched'"
                             groups="courier_management.courier_management_group_administrator"
                             string="In Transit"/>
                     <button name="action_arrived_at_destination"
                             class="btn btn-primary" type="object"
-                            invisible="state not in ('in_transit', 'cancel')"
+                            invisible="state != 'in_transit'"
                             groups="courier_management.courier_management_group_administrator"
                             string="Arrived"/>
                     <button name="action_out_for_delivery"
                             class="btn btn-primary" type="object"
-                            invisible="state not in ('arrived_at_destination', 'cancel')"
+                            invisible="state != 'arrived_at_destination'"
                             groups="courier_management.courier_management_group_administrator"
                             string="Out For Delivery"/>
                     <button name="action_delivered" class="btn btn-primary"
                             type="object"
-                            invisible="state not in ('out_for_delivery', 'cancel')"
+                            invisible="state != 'out_for_delivery'"
                             groups="courier_management.courier_management_group_administrator"
                             string="Delivered"/>
                     <button name="action_cancelled" class="btn btn-primary"
                             type="object"
-                            invisible="state not in ('new', 'collected','dispatched','in_transit','arrived_at_destination','out_for_delivery','cancel')"
+                            invisible="state not in ('new', 'collected', 'dispatched', 'in_transit', 'arrived_at_destination', 'out_for_delivery')"
                             groups="courier_management.courier_management_group_administrator"
                             string="Cancel"/>
                 </header>
@@ -258,7 +258,7 @@
                         <div class="oe_kanban_click">
                             <div class="oe_kanban_card oe_kanban_global_click">
                                 <div>
-                                    <strong style="font-weight: 800;">
+                                    <strong class="fw-bolder">
                                         <field name="name"/>
                                     </strong>
                                 </div>
@@ -271,7 +271,7 @@
                                 <div>
                                     <strong>
                                         <field name="delivery_date"
-                                               style="color:green"/>
+                                               class="text-success"/>
                                     </strong>
                                 </div>
                             </div>

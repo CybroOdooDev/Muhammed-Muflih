@@ -33,7 +33,11 @@ class TestCourierManagementController(HttpCase):
             'name': 'Courier Test User',
             'login': 'courier_test_user',
             'password': 'courier_test_pass',
-            'groups_id': [(6, 0, [self.env.ref('base.group_portal').id])],
+            'group_ids': [(6, 0, [
+                self.env.ref('base.group_user').id,
+                self.env.ref('base.group_system').id,
+                self.env.ref('courier_management.courier_management_group_user').id,
+            ])],
         })
         self.partner = self.test_user.partner_id
         
@@ -51,6 +55,21 @@ class TestCourierManagementController(HttpCase):
             'price': 15.0,
         })
         
+        xml_ids = [
+            ('courier_management.volumetric_weight_charges_product', 'Volumetric Charges'),
+            ('courier_management.additional_charges_priority_product', 'Priority Charges'),
+            ('courier_management.distance_charges_product', 'Distance Charges'),
+        ]
+        for xml_id, name in xml_ids:
+            if not self.env.ref(xml_id, raise_if_not_found=False):
+                prod = self.env['product.product'].create({'name': name})
+                self.env['ir.model.data'].create({
+                    'name': xml_id.split('.')[1],
+                    'module': 'courier_management',
+                    'model': 'product.product',
+                    'res_id': prod.id,
+                })
+
         self.request = self.env['courier.request'].create({
             'sender_id': self.partner.id,
             'receiver_id': self.env.user.partner_id.id,

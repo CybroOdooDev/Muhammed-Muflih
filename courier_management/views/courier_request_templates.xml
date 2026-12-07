@@ -34,7 +34,7 @@
         <t t-if="courier_request" t-call="portal.portal_table">
                 <thead>
                     <tr class="active">
-                        <th>Events #</th>
+                        <th>Request #</th>
                         <th class="text-end">Sender Name</th>
                         <th class="text-end">Receiver Name</th>
                         <th class="text-end">Registration Date</th>
@@ -232,7 +232,7 @@
         <t t-if="courier_request" t-call="portal.portal_table">
             <thead>
                 <tr class="active">
-                    <th>Events #</th>
+                    <th>Request #</th>
                     <th class="text-end">Sender Name</th>
                     <th class="text-end">Receiver Name</th>
                     <th class="text-end">Registration Date</th>

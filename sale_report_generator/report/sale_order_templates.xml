@@ -145,7 +145,7 @@
                                     <span t-out="main['salesman']"/>
                                 </td>
                                 <td colspan="6">
-                                    <span t-out="main['product'] if isinstance(main['product'], str) else main['product'].get('en_US')"/>
+                                    <span t-out="main['product']"/>
                                 </td>
                                 <td colspan="6">
                                     <span t-out="main['default_code']"/>
@@ -205,7 +205,7 @@
                         <t t-foreach="report_main_line_data" t-as="main">
                             <tr class="fw-bold">
                                 <td colspan="6">
-                                    <span t-out="main['product'] if isinstance(main['product'], str) else main['product'].get('en_US')"/>
+                                    <span t-out="main['product']"/>
                                 </td>
                                 <td colspan="6">
                                     <span t-out="main['category']"/>

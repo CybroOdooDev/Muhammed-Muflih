@@ -51,5 +51,5 @@ class CourierDistancePrice(models.Model):
             if rec.minimum_distance <= 0 or rec.maximum_distance <= 0:
                 raise ValidationError(self.env._('Delivery is not possible'))
             if rec.minimum_distance > rec.maximum_distance:
-                raise ValidationError(
-                    self.env._('Minimum Distance must be less than Maximum Distance'))
+                raise ValidationError(self.env._(
+                    'Minimum Distance must be less than Maximum Distance'))

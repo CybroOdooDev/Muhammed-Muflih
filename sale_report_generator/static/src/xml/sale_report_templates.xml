@@ -266,7 +266,7 @@
                                     </td>
                                     <td class="text-center">
                                         <span>
-                                            <t t-esc="typeof sale_report.product === 'object' ? (sale_report.product?.en_US || Object.values(sale_report.product)[0]) : sale_report['product']"/>
+                                            <t t-esc="sale_report['product']"/>
                                         </span>
                                     </td>
                                     <td class="text-center">
@@ -311,7 +311,7 @@
                         </thead>
                         <tbody>
                             <t t-foreach="this.state.order_line" t-as="sale_report"
-                               t-key="sate_report_index">
+                               t-key="sale_report_index">
                                 <tr
                                     class="so-line"
                                     data-toggle="collapse"
@@ -322,7 +322,7 @@
                                            aria-label="Unfolded"
                                            title="Unfolded"/>
                                         <span>
-                                            <t t-esc="typeof sale_report.product === 'object' ? (sale_report.product?.en_US || Object.values(sale_report.product)[0]) : sale_report['product']"/>
+                                            <t t-esc="sale_report['product']"/>
                                         </span>
                                     </td>
                                     <td class="text-center">
@@ -358,7 +358,7 @@
                                     </td>
                                     <td class="text-center">
                                         <span>
-                                            <t t-esc="typeof sale_report['category'] === 'object' ? (sale_report['category']?.en_US || Object.values(sale_report['category'])[0]) : sale_report['category']"/>
+                                            <t t-esc="sale_report['category']"/>
                                         </span>
                                     </td>
                                     <td class="text-center">
@@ -403,7 +403,7 @@
                                     t-attf-data-target=".a{{sale_report['id']}}">
                                     <td class="border-0">
                                         <span>
-                                            <t t-esc="typeof sale_report['name'] === 'object' ? (sale_report['name']?.en_US || Object.values(sale_report['name'])[0]) : sale_report['name']"/>
+                                            <t t-esc="sale_report['name']"/>
                                         </span>
                                     </td>
                                     <td class="text-center">
