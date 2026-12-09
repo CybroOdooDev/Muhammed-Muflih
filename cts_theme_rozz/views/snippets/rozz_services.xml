@@ -28,12 +28,12 @@
                     <div class="col-12 col-sm-12 col-md-6 col-lg-4">
                         <div class="service-item">
                             <div class="service-top">
-                                <img src="/cts_theme_rozz/static/src/img/home-one/service1.png" alt="Service"/>
-                                <img src="/cts_theme_rozz/static/src/img/home-one/service2.png" alt="Service"/>
+                                <img src="/cts_theme_rozz/static/src/images/home-one/service1.png" alt="Service"/>
+                                <img src="/cts_theme_rozz/static/src/images/home-one/service2.png" alt="Service"/>
                             </div>
-                            <h3><a href="service-details.html">Car Washing</a></h3>
-                            <p>Lorem Ipsum is simply dummy text of the printing and typesetting industry. It has survived not only five centuries.</p>
-                            <a class="service-link" href="service-details.html">
+                            <h3><a href="/services_theme_rozz">Car Washing</a></h3>
+                            <p>A thorough exterior and interior wash that leaves your car clean, shiny and protected.</p>
+                            <a class="service-link" href="/services_theme_rozz">
                                 Learn More <i class="bx bx-right-arrow-alt"/>
                             </a>
                         </div>
@@ -43,12 +43,12 @@
                     <div class="col-12 col-sm-12 col-md-6 col-lg-4">
                         <div class="service-item two">
                             <div class="service-top">
-                                <img src="/cts_theme_rozz/static/src/img/home-one/service3.png" alt="Service"/>
-                                <img src="/cts_theme_rozz/static/src/img/home-one/service4.png" alt="Service"/>
+                                <img src="/cts_theme_rozz/static/src/images/home-one/service3.png" alt="Service"/>
+                                <img src="/cts_theme_rozz/static/src/images/home-one/service4.png" alt="Service"/>
                             </div>
-                            <h3><a href="service-details.html">Mechanical Works</a></h3>
-                            <p>Lorem Ipsum is simply dummy text of the printing and typesetting industry. It has survived not only five centuries.</p>
-                            <a class="service-link" href="service-details.html">
+                            <h3><a href="/services_theme_rozz">Mechanical Works</a></h3>
+                            <p>Complete mechanical checks and repairs to keep your engine and brakes running reliably.</p>
+                            <a class="service-link" href="/services_theme_rozz">
                                 Learn More <i class="bx bx-right-arrow-alt"/>
                             </a>
                         </div>
@@ -58,12 +58,12 @@
                     <div class="col-12 col-sm-12 offset-md-3 offset-lg-0 col-md-6 col-lg-4">
                         <div class="service-item three">
                             <div class="service-top">
-                                <img src="/cts_theme_rozz/static/src/img/home-one/service5.png" alt="Service"/>
-                                <img src="/cts_theme_rozz/static/src/img/home-one/service6.png" alt="Service"/>
+                                <img src="/cts_theme_rozz/static/src/images/home-one/service5.png" alt="Service"/>
+                                <img src="/cts_theme_rozz/static/src/images/home-one/service6.png" alt="Service"/>
                             </div>
-                            <h3><a href="service-details.html">Car Painting</a></h3>
-                            <p>Lorem Ipsum is simply dummy text of the printing and typesetting industry. It has survived not only five centuries.</p>
-                            <a class="service-link" href="service-details.html">
+                            <h3><a href="/services_theme_rozz">Car Painting</a></h3>
+                            <p>Quality paint work and finishing that restores the look of your car.</p>
+                            <a class="service-link" href="/services_theme_rozz">
                                 Learn More <i class="bx bx-right-arrow-alt"/>
                             </a>
                         </div>
@@ -89,12 +89,12 @@
                     <div class="col-12 col-sm-12 col-md-6 col-lg-4">
                         <div class="service-item">
                             <div class="service-top">
-                                <img src="/cts_theme_rozz/static/src/img/home-one/service1.png" alt="Service"/>
-                                <img src="/cts_theme_rozz/static/src/img/home-one/service2.png" alt="Service"/>
+                                <img src="/cts_theme_rozz/static/src/images/home-one/service1.png" alt="Service"/>
+                                <img src="/cts_theme_rozz/static/src/images/home-one/service2.png" alt="Service"/>
                             </div>
-                            <h3><a href="service-details.html">Car Washing</a></h3>
-                            <p>Lorem Ipsum is simply dummy text of the printing and typesetting industry. It has survived not only five centuries.</p>
-                            <a class="service-link" href="service-details.html">
+                            <h3><a href="/services_theme_rozz">Car Washing</a></h3>
+                            <p>A thorough exterior and interior wash that leaves your car clean, shiny and protected.</p>
+                            <a class="service-link" href="/services_theme_rozz">
                                 Learn More <i class="bx bx-right-arrow-alt"/>
                             </a>
                         </div>
@@ -104,12 +104,12 @@
                     <div class="col-12 col-sm-12 col-md-6 col-lg-4">
                         <div class="service-item two">
                             <div class="service-top">
-                                <img src="/cts_theme_rozz/static/src/img/home-one/service3.png" alt="Service"/>
-                                <img src="/cts_theme_rozz/static/src/img/home-one/service4.png" alt="Service"/>
+                                <img src="/cts_theme_rozz/static/src/images/home-one/service3.png" alt="Service"/>
+                                <img src="/cts_theme_rozz/static/src/images/home-one/service4.png" alt="Service"/>
                             </div>
-                            <h3><a href="service-details.html">Mechanical Works</a></h3>
-                            <p>Lorem Ipsum is simply dummy text of the printing and typesetting industry. It has survived not only five centuries.</p>
-                            <a class="service-link" href="service-details.html">
+                            <h3><a href="/services_theme_rozz">Mechanical Works</a></h3>
+                            <p>Complete mechanical checks and repairs to keep your engine and brakes running reliably.</p>
+                            <a class="service-link" href="/services_theme_rozz">
                                 Learn More <i class="bx bx-right-arrow-alt"/>
                             </a>
                         </div>
@@ -119,12 +119,12 @@
                     <div class="col-12 col-sm-12 offset-md-3 offset-lg-0 col-md-6 col-lg-4">
                         <div class="service-item three">
                             <div class="service-top">
-                                <img src="/cts_theme_rozz/static/src/img/home-one/service5.png" alt="Service"/>
-                                <img src="/cts_theme_rozz/static/src/img/home-one/service6.png" alt="Service"/>
+                                <img src="/cts_theme_rozz/static/src/images/home-one/service5.png" alt="Service"/>
+                                <img src="/cts_theme_rozz/static/src/images/home-one/service6.png" alt="Service"/>
                             </div>
-                            <h3><a href="service-details.html">Car Painting</a></h3>
-                            <p>Lorem Ipsum is simply dummy text of the printing and typesetting industry. It has survived not only five centuries.</p>
-                            <a class="service-link" href="service-details.html">
+                            <h3><a href="/services_theme_rozz">Car Painting</a></h3>
+                            <p>Quality paint work and finishing that restores the look of your car.</p>
+                            <a class="service-link" href="/services_theme_rozz">
                                 Learn More <i class="bx bx-right-arrow-alt"/>
                             </a>
                         </div>

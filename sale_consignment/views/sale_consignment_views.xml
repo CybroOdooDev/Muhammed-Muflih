@@ -29,7 +29,7 @@
                                 string="Sale order"
                                 type="object"
                                 class="oe_stat_button"
-                                icon="fa-dollar">
+                                icon="edit_square">
                             <field name="sale_count" widget="statinfo"
                                    invisible="sale_count == 0"
                                    string=" Sale order"> </field>
@@ -39,7 +39,7 @@
                                 string="Pickings"
                                 type="object"
                                 class="oe_stat_button"
-                                icon="fa-truck">
+                                icon="local_shipping">
                             <field name="picking_count" widget="statinfo"
                                    invisible="picking_count == 0"
                                    string=" Pickings"> </field>

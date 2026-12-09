@@ -1,24 +1,20 @@
 # -*- coding: utf-8 -*-
-################################################################################
+#############################################################################
 #
 #    Cybrosys Technologies Pvt. Ltd.
 #
 #    Copyright (C) 2026-TODAY Cybrosys Technologies(<https://www.cybrosys.com>)
-#    Author: K Sai Saran Varma (odoo@cybrosys.com)
+#    Author: Cybrosys Techno Solutions(<https://www.cybrosys.com>)
 #
-#    You can modify it under the terms of the GNU AFFERO
-#    GENERAL PUBLIC LICENSE (AGPL v3), Version 3.
+#    You can modify it under the terms of the GNU LESSER
+#    GENERAL PUBLIC LICENSE (LGPL v3), Version 3.
 #
 #    This program is distributed in the hope that it will be useful,
 #    but WITHOUT ANY WARRANTY; without even the implied warranty of
 #    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-#    GNU AFFERO GENERAL PUBLIC LICENSE (AGPL v3) for more details.
+#    GNU LESSER GENERAL PUBLIC LICENSE (LGPL v3) for more details.
 #
-#    You should have received a copy of the GNU AFFERO GENERAL PUBLIC LICENSE
-#    (AGPL v3) along with this program.
-#    If not, see <http://www.gnu.org/licenses/>.
-
-################################################################################
+#############################################################################
 from datetime import date
 from odoo import _, Command, api, fields, models
 from odoo.exceptions import UserError
@@ -34,7 +30,7 @@ class SaleConsignment(models.Model):
     def _settings_domain(self):
         """ This function return the customer domain fields value from the
         settings page. """
-        customer_domain = self.env['ir.config_parameter'].get_param(
+        customer_domain = self.env['ir.config_parameter'].get_bool(
             'sale_consignment.consignment_customer_only')
         return customer_domain
 
@@ -42,7 +38,7 @@ class SaleConsignment(models.Model):
     def _default_destination(self):
         """ This function return the destination location fields
         value from the settings page. """
-        location_dest_id = self.env['ir.config_parameter'].get_param(
+        location_dest_id = self.env['ir.config_parameter'].get_int(
             'sale_consignment.location_dest_id')
         return int(location_dest_id)
 
@@ -116,15 +112,14 @@ class SaleConsignment(models.Model):
             record.condition_check = [
                 ('is_consignment', '=', True)] if record.customer_domain else []
 
-    @api.model
-    def create(self, vals):
+    @api.model_create_multi
+    def create(self, vals_list):
         """Used to add the sequence"""
-        for val in vals:
+        for val in vals_list:
             if val.get('name', _('New')) == _('New'):
                 val['name'] = self.env['ir.sequence'].next_by_code(
                     'sale.consignment') or _('New')
-        res = super(SaleConsignment, self).create(vals)
-        return res
+        return super().create(vals_list)
 
     @api.depends('consignment_line_ids')
     def _compute_sale_count(self):
@@ -148,35 +143,34 @@ class SaleConsignment(models.Model):
 
     def action_order_confirm(self):
         """Used to confirm the consignment order"""
-        picking_type = self.env['stock.picking.type'].search(
-            [('code', '=', 'internal'),
-             ('warehouse_id', '=', self.ware_house_id.id),
-             ('company_id', '=', self.env.company.id),
-             ('default_location_src_id.usage', '=', 'internal'),
-             ('default_location_dest_id.usage', '=', 'transit'),
-             ], limit=1)
-        if not picking_type:
-            raise UserError(_(
-                "There is no available Operation type like destination "
-                "to transit location Please create and try again"))
-        else:
+        for record in self:
+            picking_type = self.env['stock.picking.type'].search(
+                [('code', '=', 'internal'),
+                 ('warehouse_id', '=', record.ware_house_id.id),
+                 ('company_id', '=', self.env.company.id),
+                 ('default_location_src_id.usage', '=', 'internal'),
+                 ('default_location_dest_id.usage', '=', 'transit'),
+                 ], limit=1)
+            if not picking_type:
+                raise UserError(_(
+                    "There is no available Operation type like destination "
+                    "to transit location Please create and try again"))
             self.env['stock.picking'].create({
-                'location_id': self.location_id.id,
-                'location_dest_id': self.location_dest_id.id,
-                'partner_id': self.partner_id.id,
+                'location_id': record.location_id.id,
+                'location_dest_id': record.location_dest_id.id,
+                'partner_id': record.partner_id.id,
                 'picking_type_id': picking_type.id,
-                'consignment_id': self.id,
+                'consignment_id': record.id,
                 'move_ids': [
                     Command.create({
                         'product_id': line.product_id.id,
                         'quantity': line.demand_quantity,
                         'picked': True,
-                        'location_id': self.location_id.id,
-                        'location_dest_id': self.location_dest_id.id,
-                    }) for line in self.consignment_line_ids]
+                        'location_id': record.location_id.id,
+                        'location_dest_id': record.location_dest_id.id,
+                    }) for line in record.consignment_line_ids]
             }).action_confirm()
-
-            self.write({'state': 'confirm'})
+            record.write({'state': 'confirm'})
 
     def create_sale_order(self):
         """Used to create the related sale order for the consignment"""

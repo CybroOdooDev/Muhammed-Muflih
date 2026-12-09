@@ -24,7 +24,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-lg-7 col-xl-12 mr-lg-auto">
+                <div class="col-lg-7 col-xl-12 me-lg-auto">
                     <div class="oe_structure">
                         <section class="s_text_block"
                                  data-snippet="s_text_block">
@@ -66,7 +66,7 @@
                                     </i>
                                     <h3>Our Location</h3>
                                     <span>Find Our Office:</span>
-                                    <span>6th Floor, Barbosa Sidney</span>
+                                    <span>11 Stanley Road, London W21 0IV</span>
                                 </div>
                             </div>
                             <div class="col-sm-6 offset-sm-3 offset-lg-0 col-lg-4">
@@ -76,8 +76,8 @@
                                     </i>
                                     <h3>Our Email</h3>
                                     <span>Mail Us Anytime:</span>
-                                    <a href="mailto:info@lixi.com">
-                                        info@lixi.com
+                                    <a href="mailto:hello@rozz.com">
+                                        hello@rozz.com
                                     </a>
                                 </div>
                             </div>

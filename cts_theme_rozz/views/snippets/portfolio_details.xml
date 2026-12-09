@@ -86,7 +86,7 @@
                                         <li><span>Duration:</span> 7 Days</li>
                                         <li><span>Amount:</span> $2,000</li>
                                         <li><span>Client:</span> Tom Henry</li>
-                                        <li><span>Location:</span> 6th Floor, Barbosa, Sidney</li>
+                                        <li><span>Location:</span> 11 Stanley Road, London W21 0IV</li>
                                     </ul>
                                 </div>
 
@@ -114,8 +114,8 @@
 
                                 <div class="newsletter widget-item">
                                     <h3>Newsletter</h3>
-                                    <form>
-                                        <input type="email" class="form-control" placeholder="Enter your email"/>
+                                    <form action="/contactus" method="get">
+                                        <input type="email" name="email_from" class="form-control" placeholder="Enter your email"/>
                                         <button type="submit" class="cmn-btn">Subscribe</button>
                                     </form>
                                 </div>
@@ -219,7 +219,7 @@
                                         <li><span>Duration:</span> 7 Days</li>
                                         <li><span>Amount:</span> $2,000</li>
                                         <li><span>Client:</span> Tom Henry</li>
-                                        <li><span>Location:</span> 6th Floor, Barbosa, Sidney</li>
+                                        <li><span>Location:</span> 11 Stanley Road, London W21 0IV</li>
                                     </ul>
                                 </div>
 
@@ -247,8 +247,8 @@
 
                                 <div class="newsletter widget-item">
                                     <h3>Newsletter</h3>
-                                    <form>
-                                        <input type="email" class="form-control" placeholder="Enter your email"/>
+                                    <form action="/contactus" method="get">
+                                        <input type="email" name="email_from" class="form-control" placeholder="Enter your email"/>
                                         <button type="submit" class="cmn-btn">Subscribe</button>
                                     </form>
                                 </div>

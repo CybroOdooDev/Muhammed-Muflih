@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <odoo>
     <!-- Sale order inherited to add the custom field -->
-    <record id="view_order_form" model="ir.ui.view">
+    <record id="view_order_form_inherit_sale_consignment" model="ir.ui.view">
         <field name="name">sale.order.view.form.inherit.sale.consignment</field>
         <field name="model">sale.order</field>
         <field name="inherit_id" ref="sale.view_order_form"/>

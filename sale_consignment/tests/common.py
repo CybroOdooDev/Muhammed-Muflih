@@ -1,4 +1,20 @@
 # -*- coding: utf-8 -*-
+#############################################################################
+#
+#    Cybrosys Technologies Pvt. Ltd.
+#
+#    Copyright (C) 2026-TODAY Cybrosys Technologies(<https://www.cybrosys.com>)
+#    Author: Cybrosys Techno Solutions(<https://www.cybrosys.com>)
+#
+#    You can modify it under the terms of the GNU LESSER
+#    GENERAL PUBLIC LICENSE (LGPL v3), Version 3.
+#
+#    This program is distributed in the hope that it will be useful,
+#    but WITHOUT ANY WARRANTY; without even the implied warranty of
+#    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#    GNU LESSER GENERAL PUBLIC LICENSE (LGPL v3) for more details.
+#
+#############################################################################
 from odoo.tests.common import TransactionCase
 from datetime import date, timedelta
 
@@ -13,8 +29,8 @@ class TestConsignmentCommon(TransactionCase):
         cls.company = cls.env.company
 
         # Config parameters settings
-        cls.env['ir.config_parameter'].set_param('sale_consignment.consignment_customer_only', 'True')
-        cls.env['ir.config_parameter'].set_param('sale_consignment.consignment_product_only', 'True')
+        cls.env['ir.config_parameter'].set_bool('sale_consignment.consignment_customer_only', True)
+        cls.env['ir.config_parameter'].set_bool('sale_consignment.consignment_product_only', True)
 
         # Partner
         cls.partner_consignment = cls.env['res.partner'].create({
@@ -54,7 +70,7 @@ class TestConsignmentCommon(TransactionCase):
         })
 
         # Set location_dest_id configuration parameter
-        cls.env['ir.config_parameter'].set_param('sale_consignment.location_dest_id', str(cls.location_dest.id))
+        cls.env['ir.config_parameter'].set_int('sale_consignment.location_dest_id', cls.location_dest.id)
 
         # Create picking type to match internal transit operation
         cls.picking_type = cls.env['stock.picking.type'].create({

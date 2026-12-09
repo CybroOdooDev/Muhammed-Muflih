@@ -13,17 +13,11 @@
                                     <!-- Logo and Introduction -->
                                     <div class="footer-item">
                                         <div class="footer-logo logo">
-                                            <a href="index.html">
+                                            <a href="/">
                                                 <img src="/cts_theme_rozz/static/src/images/logo-white.svg"
                                                      alt="Logo"/>
                                             </a>
-                                            <p>Lorem Ipsum is simply dummy text
-                                                of the printing and typesetting
-                                                industry. It has survived not
-                                                only five centuries, but also
-                                                the leap
-                                                into electronic.
-                                            </p>
+                                            <p>Rozz is your trusted partner for complete car care, from quick washes to full mechanical service, delivered by experienced technicians.</p>
                                         </div>
                                     </div>
                                 </div>
@@ -114,7 +108,7 @@
                                                 </li>
                                                 <li>
                                                     <span>Email:</span>
-                                                    <a href="mailto:info@lixi.com"
+                                                    <a href="mailto:hello@rozz.com"
                                                        target="_blank">
                                                         hello@rozz.com
                                                     </a>

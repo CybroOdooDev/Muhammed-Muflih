@@ -243,11 +243,6 @@ nav.nav {
     .container {
     }
 }
-element.style {
-    background: black;
-    width: 100%;
-    Margin: 0 auto;
-}
 @media screen and (max-width:768px) {
     .navTrigger {
         display: block;
@@ -833,7 +828,7 @@ a.btn-quote {
   /*-- End About CSS --*/
   /*-- Estimate CSS --*/
 .estimate-area {
-    background-image: url("../img/home-one/estimation-bg.jpg");
+    background-image: url("../images/home-one/estimation-bg.jpg");
     background-size: cover;
     background-position: center center;
     background-repeat: no-repeat;
@@ -1473,6 +1468,9 @@ width: 100%;
 /*----- Contact CSS -----*/
 .contact-us{
   background-image: url(../images/contact-bg.jpg);
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
 }
 .location-area .location-item {
   margin-bottom: 30px;
@@ -2192,7 +2190,7 @@ width: 100%;
     display: block;
     color: #242424;
 }
-.col-lg-7.col-xl-12.mr-lg-auto {
+.col-lg-7.col-xl-12.me-lg-auto {
     margin-top: 15px;
 }
 .col-sm-6.col-lg-6 {

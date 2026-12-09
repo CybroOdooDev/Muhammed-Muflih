@@ -56,27 +56,8 @@
                                         15 years
                                     </h2>
                                 </div>
-                                <p>There are many variations of passages of
-                                    Lorem Ipsum available, but the majority have
-                                    suffered alteration in some form, by
-                                    injected humour, or randomised words which
-                                    don't look even slightly believable. If you
-                                    are going to use a passage of Lorem Ipsum,
-                                    you need to be sure there isn't anything
-                                    embarrassing hidden in the middle of text.
-                                </p>
-                                <p>It is a long established fact that a reader
-                                    will be distracted by the readable content
-                                    of a page when looking at its layout. The
-                                    point of using Lorem Ipsum is that it has a
-                                    more-or-less normal distribution of letters,
-                                    as opposed to using 'Content here, content
-                                    here', making it look like readable English.
-                                    Many desktop publishing packages and web
-                                    page editors now use Lorem Ipsum as their
-                                    default model text, and a search for 'lorem
-                                    ipsum' will uncover.
-                                </p>
+                                <p>We have been caring for cars for over fifteen years. Our technicians combine modern equipment with hands-on experience, so every vehicle that leaves our workshop is safe, clean and ready for the road.</p>
+                                <p>From routine servicing to detailed repairs, we explain what your car needs, quote clearly and deliver on time. Our goal is simple: honest work, fair prices and customers who come back.</p>
                             </div>
                         </div>
                     </div>
@@ -102,9 +83,7 @@
                                 </div>
                                 <div class="watch-content">
                                     <h3>We Love The Work</h3>
-                                    <p>Lorem Ipsum is simply dummy text of the
-                                        printing and typesetting industry.
-                                    </p>
+                                    <p>See how our team takes care of every car, from the first inspection to the final polish.</p>
                                 </div>
                             </div>
                         </div>
@@ -162,36 +141,17 @@
                                         15 years
                                     </h2>
                                 </div>
-                                <p>There are many variations of passages of
-                                    Lorem Ipsum available, but the majority have
-                                    suffered alteration in some form, by
-                                    injected humour, or randomised words which
-                                    don't look even slightly believable. If you
-                                    are going to use a passage of Lorem Ipsum,
-                                    you need to be sure there isn't anything
-                                    embarrassing hidden in the middle of text.
-                                </p>
-                                <p>It is a long established fact that a reader
-                                    will be distracted by the readable content
-                                    of a page when looking at its layout. The
-                                    point of using Lorem Ipsum is that it has a
-                                    more-or-less normal distribution of letters,
-                                    as opposed to using 'Content here, content
-                                    here', making it look like readable English.
-                                    Many desktop publishing packages and web
-                                    page editors now use Lorem Ipsum as their
-                                    default model text, and a search for 'lorem
-                                    ipsum' will uncover.
-                                </p>
+                                <p>We have been caring for cars for over fifteen years. Our technicians combine modern equipment with hands-on experience, so every vehicle that leaves our workshop is safe, clean and ready for the road.</p>
+                                <p>From routine servicing to detailed repairs, we explain what your car needs, quote clearly and deliver on time. Our goal is simple: honest work, fair prices and customers who come back.</p>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-                 <div id="wrap" class="oe_structure oe_empty"/>
+                 <div class="oe_structure oe_empty"/>
             <!-- End Choose -->
             <!-- Watch -->
-                    <div id="wrap" class="oe_structure oe_empty">
+                    <div class="oe_structure oe_empty">
             <section class="watch-area ptb-100">
                 <div class="container">
                     <div class="section-title">
@@ -210,9 +170,7 @@
                                 </div>
                                 <div class="watch-content">
                                     <h3>We Love The Work</h3>
-                                    <p>Lorem Ipsum is simply dummy text of the
-                                        printing and typesetting industry.
-                                    </p>
+                                    <p>See how our team takes care of every car, from the first inspection to the final polish.</p>
                                 </div>
                             </div>
                         </div>

@@ -22,11 +22,8 @@ Company
 
 Credits
 -------
-* Developers: 	(V16) Vivek, Muhsina V,
-                (v17) Akhil Ashok,
-                (v18) Athira K,
-                (v19) Nisarudheen M, Hemanth N
-                Contact: odoo@cybrosys.com
+* Developers: Cybrosys Techno Solutions
+* Contact: odoo@cybrosys.com
 
 Contacts
 --------

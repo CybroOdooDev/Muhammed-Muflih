@@ -28,7 +28,7 @@
     'company': 'Cybrosys Techno Solutions',
     'maintainer': 'Cybrosys Techno Solutions',
     'website': "https://www.cybrosys.com",
-    'depends': ['website_blog', 'website_sale'],
+    'depends': ['website', 'website_blog', 'website_sale'],
     'data': [
         'views/header_templates.xml',
         'views/footer_templates.xml',
@@ -55,13 +55,9 @@
             "cts_theme_rozz/static/src/css/odometer.css",
             "cts_theme_rozz/static/src/js/odometer_config.js",
             "cts_theme_rozz/static/src/js/odometer.min.js",
-            'cts_theme_rozz/static/src/js/odometer.js',
-        ],
-
-        'web_editor.assets_editor': [
-            'cts_theme_rozz/static/src/js/s_rozz_banner.js',
+            'cts_theme_rozz/static/src/js/rozz_odometer.js',
         ],
     },
-    'images': ['static/description/banner.png', 'static/description/theme_screenshot.jpg'],
+    'images': ['static/description/banner.jpg', 'static/description/theme_screenshot.jpg'],
     'license': 'LGPL-3',
 }

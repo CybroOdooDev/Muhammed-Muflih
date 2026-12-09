@@ -39,11 +39,11 @@
                         <div class="service-item">
                             <div class="service-top">
                                 <img src="/cts_theme_rozz/static/src/images/wash.png" alt="Service"/>
-                                <img src="/cts_theme_rozz/static/src/img/home-one/service2.png" alt=""/>
+                                <img src="/cts_theme_rozz/static/src/images/home-one/service2.png" alt=""/>
                             </div>
-                            <h3><a href="service-details.html">Car Washing Service</a></h3>
-                            <p>Lorem Ipsum is simply dummy text of the printing and typesetting industry. It has survived not only five centuries.</p>
-                            <a class="service-link" href="service-details.html">Learn More <i class="bx bx-right-arrow-alt"/></a>
+                            <h3><a href="/services_theme_rozz">Car Washing Service</a></h3>
+                            <p>A thorough exterior and interior wash that leaves your car clean, shiny and protected.</p>
+                            <a class="service-link" href="/services_theme_rozz">Learn More <i class="bx bx-right-arrow-alt"/></a>
                         </div>
                     </div>
 
@@ -52,11 +52,11 @@
                         <div class="service-item two">
                             <div class="service-top">
                                 <img src="/cts_theme_rozz/static/src/images/repaire.png" alt="Service"/>
-                                <img src="/cts_theme_rozz/static/src/img/home-one/service4.png" alt=""/>
+                                <img src="/cts_theme_rozz/static/src/images/home-one/service4.png" alt=""/>
                             </div>
-                            <h3><a href="service-details.html">Extensive Brake Inspection</a></h3>
-                            <p>Lorem Ipsum is simply dummy text of the printing and typesetting industry. It has survived not only five centuries.</p>
-                            <a class="service-link" href="service-details.html">Learn More <i class="bx bx-right-arrow-alt"/></a>
+                            <h3><a href="/services_theme_rozz">Extensive Brake Inspection</a></h3>
+                            <p>Professional service by experienced technicians, using quality parts and the right tools for your vehicle.</p>
+                            <a class="service-link" href="/services_theme_rozz">Learn More <i class="bx bx-right-arrow-alt"/></a>
                         </div>
                     </div>
 
@@ -65,11 +65,11 @@
                         <div class="service-item three">
                             <div class="service-top">
                                 <img src="/cts_theme_rozz/static/src/images/interior.png" alt="Service"/>
-                                <img src="/cts_theme_rozz/static/src/img/home-one/service6.png" alt=""/>
+                                <img src="/cts_theme_rozz/static/src/images/home-one/service6.png" alt=""/>
                             </div>
-                            <h3><a href="service-details.html">Air Conditioning Service</a></h3>
-                            <p>Lorem Ipsum is simply dummy text of the printing and typesetting industry. It has survived not only five centuries.</p>
-                            <a class="service-link" href="service-details.html">Learn More <i class="bx bx-right-arrow-alt"/></a>
+                            <h3><a href="/services_theme_rozz">Air Conditioning Service</a></h3>
+                            <p>Professional service by experienced technicians, using quality parts and the right tools for your vehicle.</p>
+                            <a class="service-link" href="/services_theme_rozz">Learn More <i class="bx bx-right-arrow-alt"/></a>
                         </div>
                     </div>
 
@@ -78,11 +78,11 @@
                         <div class="service-item">
                             <div class="service-top">
                                 <img src="/cts_theme_rozz/static/src/images/interior.png" alt="Service"/>
-                                <img src="/cts_theme_rozz/static/src/img/home-one/service7.png" alt=""/>
+                                <img src="/cts_theme_rozz/static/src/images/home-one/service7.png" alt=""/>
                             </div>
-                            <h3><a href="service-details.html">Interior Cleaning Service</a></h3>
-                            <p>Lorem Ipsum is simply dummy text of the printing and typesetting industry. It has survived not only five centuries.</p>
-                            <a class="service-link" href="service-details.html">Learn More <i class="bx bx-right-arrow-alt"/></a>
+                            <h3><a href="/services_theme_rozz">Interior Cleaning Service</a></h3>
+                            <p>Deep interior cleaning and care that keeps your cabin fresh and comfortable.</p>
+                            <a class="service-link" href="/services_theme_rozz">Learn More <i class="bx bx-right-arrow-alt"/></a>
                         </div>
                     </div>
 
@@ -91,11 +91,11 @@
                         <div class="service-item two">
                             <div class="service-top">
                                 <img src="/cts_theme_rozz/static/src/images/repaire.png" alt="Service"/>
-                                <img src="/cts_theme_rozz/static/src/img/home-one/service8.png" alt=""/>
+                                <img src="/cts_theme_rozz/static/src/images/home-one/service8.png" alt=""/>
                             </div>
-                            <h3><a href="service-details.html">Electrical Check Up</a></h3>
-                            <p>Lorem Ipsum is simply dummy text of the printing and typesetting industry. It has survived not only five centuries.</p>
-                            <a class="service-link" href="service-details.html">Learn More <i class="bx bx-right-arrow-alt"/></a>
+                            <h3><a href="/services_theme_rozz">Electrical Check Up</a></h3>
+                            <p>Professional service by experienced technicians, using quality parts and the right tools for your vehicle.</p>
+                            <a class="service-link" href="/services_theme_rozz">Learn More <i class="bx bx-right-arrow-alt"/></a>
                         </div>
                     </div>
 
@@ -104,11 +104,11 @@
                         <div class="service-item three">
                             <div class="service-top">
                                 <img src="/cts_theme_rozz/static/src/images/wheel.png" alt="Service"/>
-                                <img src="/cts_theme_rozz/static/src/img/home-one/service9.png" alt=""/>
+                                <img src="/cts_theme_rozz/static/src/images/home-one/service9.png" alt=""/>
                             </div>
-                            <h3><a href="service-details.html">Wheel Alignment Services</a></h3>
-                            <p>Lorem Ipsum is simply dummy text of the printing and typesetting industry. It has survived not only five centuries.</p>
-                            <a class="service-link" href="service-details.html">Learn More <i class="bx bx-right-arrow-alt"/></a>
+                            <h3><a href="/services_theme_rozz">Wheel Alignment Services</a></h3>
+                            <p>Precise wheel alignment and balancing for safer, smoother and more economical driving.</p>
+                            <a class="service-link" href="/services_theme_rozz">Learn More <i class="bx bx-right-arrow-alt"/></a>
                         </div>
                     </div>
                 </div>
