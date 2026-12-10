@@ -20,12 +20,11 @@
     'version': "20.0.1.0.0",
     'category': 'Sales',
     'summary': """Consignment of Sale Orders.""",
-    'description': """This module provides Sale Orders with a consignment option.""",
     'author': "Cybrosys Techno Solutions",
     'company': "Cybrosys Techno Solutions",
     'maintainer': "Cybrosys Techno Solutions",
     'website': "https://www.cybrosys.com",
-    'depends': ['sale_management', 'stock', 'mail'],
+    'depends': ['sale_management', 'sale_stock', 'stock', 'mail'],
     'data': [
         'security/sale_consignment_groups.xml',
         'security/ir.access.csv',
@@ -41,5 +40,4 @@
     ],
     'images': ['static/description/banner.jpg'],
     'license': "LGPL-3",
-    'installable': True,
 }

@@ -42,68 +42,68 @@
                     <div class="col-sm-6 col-lg-6">
                         <div class="project-item">
                             <div class="project-top">
-                                <a href="#">
+                                <a href="/project_details_theme_rozz">
                                     <img src="/cts_theme_rozz/static/src/images/home-one/interm.jpg" alt="Project"/>
                                 </a>
                             </div>
                             <h3>
-                                <a href="#">Interim Car Service</a>
+                                <a href="/project_details_theme_rozz">Interim Car Service</a>
                             </h3>
-                            <a href="#">Service Details</a>
+                            <a href="/services_theme_rozz">Service Details</a>
                         </div>
                     </div>
 
                     <div class="col-sm-6 col-lg-6">
                         <div class="project-item">
                             <div class="project-top two">
-                                <a href="#">
+                                <a href="/project_details_theme_rozz">
                                     <img src="/cts_theme_rozz/static/src/images/home-one/full-service.jpg" alt="Project"/>
                                 </a>
                             </div>
                             <h3>
-                                <a href="#">Full Car Service</a>
+                                <a href="/project_details_theme_rozz">Full Car Service</a>
                             </h3>
-                            <a href="#">Service Details</a>
+                            <a href="/services_theme_rozz">Service Details</a>
                         </div>
 
                         <div class="project-item">
                             <div class="project-top two">
-                                <a href="/project_theme_rozz">
+                                <a href="/project_details_theme_rozz">
                                     <img src="/cts_theme_rozz/static/src/images/home-one/oil.jpg" alt="Project"/>
                                 </a>
                             </div>
                             <h3>
-                                <a href="#">Major Car Service</a>
+                                <a href="/project_details_theme_rozz">Major Car Service</a>
                             </h3>
-                            <a href="#">Service Details</a>
+                            <a href="/services_theme_rozz">Service Details</a>
                         </div>
                     </div>
 
                     <div class="col-sm-6 col-lg-6">
                         <div class="project-item">
                             <div class="project-top">
-                                <a href="/project_theme_rozz">
+                                <a href="/project_details_theme_rozz">
                                     <img src="/cts_theme_rozz/static/src/images/home-one/headlamp.jpg" alt="Project"/>
                                 </a>
                             </div>
                             <h3>
-                                <a href="#">Head Lamp Restoration</a>
+                                <a href="/project_details_theme_rozz">Head Lamp Restoration</a>
                             </h3>
-                            <a href="#">Service Details</a>
+                            <a href="/services_theme_rozz">Service Details</a>
                         </div>
                     </div>
 
                     <div class="col-sm-6 col-lg-6">
                         <div class="project-item">
                             <div class="project-top">
-                                <a href="/project_theme_rozz">
+                                <a href="/project_details_theme_rozz">
                                     <img src="/cts_theme_rozz/static/src/images/home-one/wheel-service.jpg" alt="Project"/>
                                 </a>
                             </div>
                             <h3>
-                                <a href="#">Wheel Care Service</a>
+                                <a href="/project_details_theme_rozz">Wheel Care Service</a>
                             </h3>
-                            <a href="#">Service Details</a>
+                            <a href="/services_theme_rozz">Service Details</a>
                         </div>
                     </div>
                 </div>
@@ -111,125 +111,24 @@
                 <!-- Pagination (static example) -->
                 <div class="pagination-area">
                     <ul>
-                        <li><a href="#">Prev</a></li>
-                        <li><a href="#">1</a></li>
-                        <li><a href="#">2</a></li>
-                        <li><a href="#">3</a></li>
-                        <li><a href="#">Next</a></li>
+                        <li><a href="/project_theme_rozz">Prev</a></li>
+                        <li><a href="/project_theme_rozz">1</a></li>
+                        <li><a href="/project_theme_rozz?page=2">2</a></li>
+                        <li><a href="/project_theme_rozz?page=3">3</a></li>
+                        <li><a href="/project_theme_rozz">Next</a></li>
                     </ul>
                 </div>
             </div>
         </section>
         </template>
 
-    <!-- Optional standalone page template (same pattern as your About page) -->
+    <!-- Optional standalone page template -->
     <template id="rozz_project_page" name="Project Page">
         <t t-call="website.layout">
             <div id="wrap" class="oe_structure oe_empty">
-                <section data-snippet="s_rozz_portfolio_page" data-name="Rozz Portfolio Page">
-            <div class="page-title-area Portfolio">
-                <img src="/cts_theme_rozz/static/src/images/portfolio-bg.jpg" class="portfolio-hero"/>
-                <div class="d-table">
-                    <div class="d-table-cell">
-                        <div class="container">
-                            <div class="title-item">
-                                <h2>Portfolio</h2>
-                                <ul>
-                                    <li>
-                                        <a href="/">Home</a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <t t-call="cts_theme_rozz.s_rozz_portfolio_page"/>
+                <div class="oe_structure oe_empty"/>
             </div>
-        </section>
-        <section class="project-area ptb-100" data-snippet="s_rozz_portfolio_page" data-name="Rozz Portfolio Page">
-            <div class="container">
-                <div class="row">
-                    <div class="col-sm-6 col-lg-6">
-                        <div class="project-item">
-                            <div class="project-top">
-                                <a href="#">
-                                    <img src="/cts_theme_rozz/static/src/images/home-one/interm.jpg" alt="Project"/>
-                                </a>
-                            </div>
-                            <h3>
-                                <a href="#">Interim Car Service</a>
-                            </h3>
-                            <a href="#">Service Details</a>
-                        </div>
-                    </div>
-
-                    <div class="col-sm-6 col-lg-6">
-                        <div class="project-item">
-                            <div class="project-top two">
-                                <a href="#">
-                                    <img src="/cts_theme_rozz/static/src/images/home-one/full-service.jpg" alt="Project"/>
-                                </a>
-                            </div>
-                            <h3>
-                                <a href="#">Full Car Service</a>
-                            </h3>
-                            <a href="#">Service Details</a>
-                        </div>
-
-                        <div class="project-item">
-                            <div class="project-top two">
-                                <a href="/project_theme_rozz">
-                                    <img src="/cts_theme_rozz/static/src/images/home-one/oil.jpg" alt="Project"/>
-                                </a>
-                            </div>
-                            <h3>
-                                <a href="#">Major Car Service</a>
-                            </h3>
-                            <a href="#">Service Details</a>
-                        </div>
-                    </div>
-
-                    <div class="col-sm-6 col-lg-6">
-                        <div class="project-item">
-                            <div class="project-top">
-                                <a href="/project_theme_rozz">
-                                    <img src="/cts_theme_rozz/static/src/images/home-one/headlamp.jpg" alt="Project"/>
-                                </a>
-                            </div>
-                            <h3>
-                                <a href="#">Head Lamp Restoration</a>
-                            </h3>
-                            <a href="#">Service Details</a>
-                        </div>
-                    </div>
-
-                    <div class="col-sm-6 col-lg-6">
-                        <div class="project-item">
-                            <div class="project-top">
-                                <a href="/project_theme_rozz">
-                                    <img src="/cts_theme_rozz/static/src/images/home-one/wheel-service.jpg" alt="Project"/>
-                                </a>
-                            </div>
-                            <h3>
-                                <a href="#">Wheel Care Service</a>
-                            </h3>
-                            <a href="#">Service Details</a>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Pagination (static example) -->
-                <div class="pagination-area">
-                    <ul>
-                        <li><a href="#">Prev</a></li>
-                        <li><a href="#">1</a></li>
-                        <li><a href="#">2</a></li>
-                        <li><a href="#">3</a></li>
-                        <li><a href="#">Next</a></li>
-                    </ul>
-                </div>
-            </div>
-        </section>
-        </div>
         </t>
     </template>
 </odoo>

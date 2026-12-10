@@ -39,4 +39,3 @@ class TestProduct(TestConsignmentCommon):
             'consignment_id': consignment.id,
         })
         self.assertTrue(line.product_domain)
-        self.assertIn('is_consignment', line.condition_check_line)

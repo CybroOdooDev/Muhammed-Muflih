@@ -22,6 +22,6 @@ class ProductTemplate(models.Model):
     """ Class inherited to add the custom fields to the model """
     _inherit = 'product.template'
 
-    is_consignment = fields.Boolean(string='Is Consignment',
-                                    help="If enabled, it will be considered as "
+    is_consignment = fields.Boolean(
+        help="If enabled, it will be considered as "
                                     "a Consignment product")

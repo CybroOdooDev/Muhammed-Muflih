@@ -72,60 +72,9 @@
 
     <!-- Default Homepage Banner -->
     <template id="rozz_homepage_banner" inherit_id="website.homepage" name="Rozz Homepage Banner">
-        <xpath expr="//div[@id='wrap']" position="replace">
-            <div id="wrap" class="oe_structure oe_empty">
-                <section data-snippet="s_rozz_banner" data-name="Rozz Banner">
-                    <div class="container-fluid banner">
-                        <div class="container">
-                            <img src="/cts_theme_rozz/static/src/images/banner.jpg" class="hero-banner"/>
-                            <div class="row o_colored_level">
-                                <div class="col-7 col-sm-9 col-md-9">
-                                    <h1>
-                                        Best <span>Car Service</span> Agency In the Town
-                                    </h1>
-                                    <div class="btn-hero">
-                                        <a href="/blog">Get a Quote</a>
-                                    </div>
-                                </div>
-                                <div class="col-5"/>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Counter Section -->
-                    <div class="counter-area" data-exp-count="15" data-happy-count="105" data-project-count="5127" data-active-count="523">
-                        <div class="counter-wrap">
-                            <div class="container">
-                                <div class="row">
-                                    <div class="col-6 col-sm-6 col-md-3 col-lg-3">
-                                        <div class="counter-item">
-                                            <h3 class="odometer" data-count="15">15</h3>
-                                            <p>Years Experienced</p>
-                                        </div>
-                                    </div>
-                                    <div class="col-6 col-sm-6 col-md-3 col-lg-3">
-                                        <div class="counter-item">
-                                            <h3 class="odometer" data-count="105">105</h3>
-                                            <p>Happy Clients</p>
-                                        </div>
-                                    </div>
-                                    <div class="col-6 col-sm-6 col-md-3 col-lg-3">
-                                        <div class="counter-item">
-                                            <h3 class="odometer" data-count="5127">5127</h3>
-                                            <p>Project Completed</p>
-                                        </div>
-                                    </div>
-                                    <div class="col-6 col-sm-6 col-md-3 col-lg-3">
-                                        <div class="counter-item">
-                                            <h3 class="odometer" data-count="523">523</h3>
-                                            <p>Active Project</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-            </div>
+        <xpath expr="//div[@id='wrap']" position="inside">
+            <t t-call="cts_theme_rozz.s_rozz_banner"/>
+            <div class="oe_structure oe_empty"/>
         </xpath>
     </template>
 </odoo>

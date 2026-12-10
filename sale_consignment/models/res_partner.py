@@ -23,5 +23,5 @@ class ResPartner(models.Model):
     _inherit = 'res.partner'
 
     is_consignment = fields.Boolean(string="Consignment Customer",
-                                    help='If Enabled, customer as consignment type'
-                                         'category')
+                                    help='If enabled, the customer is of the consignment '
+                                         'type')

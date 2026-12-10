@@ -6,6 +6,9 @@ import { useService } from "@web/core/utils/hooks";
 import { loadBundle } from "@web/core/assets";
 import { Component, onMounted, onWillUnmount, proxy, onWillStart } from "@odoo/owl";
 
+// A trainer with this many sessions (or more) today is shown as "Overloaded".
+const TRAINER_OVERLOAD_THRESHOLD = 5;
+
 /**
  * Fitness Center Dashboard — Compact OWL v3 Component (Odoo 20.0)
  * Offers a management-focused real-time analytics interface with 5 key charts,
@@ -22,9 +25,11 @@ export class FitnessDashboard extends Component {
         this.orm = useService("orm");
         this.actionService = useService("action");
         this.charts = {};
+        this.currencyCode = "USD";
 
         onWillStart(async () => {
             await loadBundle("web.chartjs_lib");
+            await this._loadCurrency();
         });
 
         // OWL v3 reactive state configuration
@@ -311,36 +316,37 @@ export class FitnessDashboard extends Component {
         this.state.availableEquipmentIds = availableIds;
         this.state.underMaintenanceIds = busyIdsList;
 
-        // Monthly Revenue — sum of posted customer invoices in the selected period (or current month if no filters)
-        const monthlyRevenue = await this._safeLoad("monthly revenue", async () => {
-            const mrrDomainBase = [
-                ["move_type", "=", "out_invoice"],
-                ["state", "=", "posted"],
-                ["payment_state", "=", "paid"],
-                ["invoice_date", "!=", false],
-            ];
-
-            if (this.state.filters.dateStart || this.state.filters.dateEnd) {
-                if (this.state.filters.dateStart) {
-                    mrrDomainBase.push(["invoice_date", ">=", this.state.filters.dateStart]);
-                }
-                if (this.state.filters.dateEnd) {
-                    mrrDomainBase.push(["invoice_date", "<=", this.state.filters.dateEnd]);
-                }
-            } else {
-                const now = new Date();
-                const monthStart = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
-                const monthEnd = this._todayString();
-                mrrDomainBase.push(["invoice_date", ">=", monthStart]);
-                mrrDomainBase.push(["invoice_date", "<=", monthEnd]);
-            }
-
-            const mrrInvoices = await this.orm.searchRead(
-                "account.move",
-                mrrDomainBase,
-                ["amount_total"]
+        // MRR — monthly recurring revenue of the Active enrollments in scope:
+        // monthly fee of the plan + fitness class + personal training of each one.
+        const monthlyRevenue = await this._safeLoad("monthly recurring revenue", async () => {
+            const activeEnrollments = await this.orm.searchRead(
+                "x_enrollment",
+                enrollmentDomainActive,
+                ["x_studio_membership_plan", "x_studio_fitness_class", "x_studio_personal_training"]
             );
-            return mrrInvoices.reduce((sum, inv) => sum + inv.amount_total, 0);
+            const sources = [
+                ["x_membership_plans", "x_studio_membership_plan"],
+                ["x_fitness_classes", "x_studio_fitness_class"],
+                ["x_personal_training", "x_studio_personal_training"],
+            ];
+            let total = 0;
+            for (const [model, field] of sources) {
+                const counts = {};
+                for (const enr of activeEnrollments) {
+                    if (enr[field]) {
+                        counts[enr[field][0]] = (counts[enr[field][0]] || 0) + 1;
+                    }
+                }
+                const ids = Object.keys(counts).map(Number);
+                if (!ids.length) {
+                    continue;
+                }
+                const records = await this.orm.read(model, ids, ["x_studio_value"]);
+                for (const rec of records) {
+                    total += (rec.x_studio_value || 0) * counts[rec.id];
+                }
+            }
+            return total;
         }, 0);
 
         // Attendance Rate
@@ -368,10 +374,13 @@ export class FitnessDashboard extends Component {
         }, { attendanceRate: 0, trainerIds: [] });
         const { attendanceRate, trainerIds } = attendanceStats;
 
-        // Trainer Utilization
+        // Trainer Utilization — trainers working today / all trainers
+        // (only employees assigned as trainer/instructor, not every employee)
         const trainerUtilization = await this._safeLoad("trainer utilization", async () => {
-            const totalTrainers = await this.orm.searchCount("hr.employee", []);
-            const utilization = totalTrainers > 0 ? Math.round((trainerIds.length / totalTrainers) * 100) : 0;
+            const allTrainerIds = await this._getTrainerIds(trainerIds);
+            const utilization = allTrainerIds.length > 0
+                ? Math.round((trainerIds.length / allTrainerIds.length) * 100)
+                : 0;
             return Math.min(100, utilization);
         }, 0);
 
@@ -387,6 +396,52 @@ export class FitnessDashboard extends Component {
             trainerUtilization: `${trainerUtilization}%`,
         });
         this.state.attendanceDashArray = `${(attendanceRate / 100) * 132} 132`;
+    }
+
+    /**
+     * Returns the ids of employees that act as trainers: assigned on an enrollment,
+     * a personal training, a fitness class instructor, or already scheduled today.
+     * @param {Array<number>} [extraIds] - Trainer ids already known (e.g. from today's sessions).
+     * @returns {Promise<Array<number>>}
+     */
+    async _getTrainerIds(extraIds = []) {
+        const sources = [
+            ["x_enrollment", "x_studio_trainer"],
+            ["x_personal_training", "x_studio_trainer"],
+            ["x_fitness_classes", "x_studio_instructor"],
+        ];
+        const results = await Promise.all(
+            sources.map(([model, field]) =>
+                this.orm.searchRead(model, [[field, "!=", false]], [field])
+            )
+        );
+        const ids = new Set(extraIds);
+        results.forEach((records, index) => {
+            const field = sources[index][1];
+            records.forEach((rec) => {
+                if (rec[field]) {
+                    ids.add(rec[field][0]);
+                }
+            });
+        });
+        return [...ids];
+    }
+
+    /**
+     * Loads the company currency code used to format money values.
+     */
+    async _loadCurrency() {
+        try {
+            const companies = await this.orm.searchRead("res.company", [], ["currency_id"], { limit: 1 });
+            if (companies.length && companies[0].currency_id) {
+                const currencies = await this.orm.read("res.currency", [companies[0].currency_id[0]], ["name"]);
+                if (currencies.length && currencies[0].name) {
+                    this.currencyCode = currencies[0].name;
+                }
+            }
+        } catch (error) {
+            this._reportError("currency", error);
+        }
     }
 
     async _loadEnrollmentByStatus() {
@@ -539,22 +594,29 @@ export class FitnessDashboard extends Component {
             }
         });
 
-        const employees = await this.orm.searchRead(
-            "hr.employee",
-            [],
-            ["id", "name", "job_title"]
+        // Only employees assigned as trainer/instructor (or scheduled today)
+        const trainerIds = await this._getTrainerIds(
+            Object.keys(trainerSessionCounts).map(Number)
         );
+        const employees = trainerIds.length
+            ? await this.orm.searchRead(
+                "hr.employee",
+                [["id", "in", trainerIds]],
+                ["id", "name", "job_title"]
+            )
+            : [];
 
         this.state.trainerAvailability = employees.map(emp => {
             const sessionData = trainerSessionCounts[emp.id] || { count: 0 };
             const sessionsCount = sessionData.count;
+            const overloaded = sessionsCount >= TRAINER_OVERLOAD_THRESHOLD;
             return {
                 id: emp.id,
                 name: emp.name,
                 jobTitle: emp.job_title || "Trainer",
                 sessionsCount: sessionsCount,
-                status: "Available",
-                statusClass: "available",
+                status: overloaded ? "Overloaded" : "Available",
+                statusClass: overloaded ? "overloaded" : "available",
             };
         }).sort((a, b) => b.sessionsCount - a.sessionsCount);
     }
@@ -1257,13 +1319,18 @@ export class FitnessDashboard extends Component {
     }
 
     _formatCurrency(value) {
-        if (!value) return "$0";
-        return new Intl.NumberFormat("en-US", {
-            style: "currency",
-            currency: "USD",
-            minimumFractionDigits: 0,
-            maximumFractionDigits: 0,
-        }).format(value);
+        const currency = this.currencyCode || "USD";
+        const amount = value || 0;
+        try {
+            return new Intl.NumberFormat("en-US", {
+                style: "currency",
+                currency: currency,
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0,
+            }).format(amount);
+        } catch (error) {
+            return `${currency} ${Math.round(amount)}`;
+        }
     }
 }
 

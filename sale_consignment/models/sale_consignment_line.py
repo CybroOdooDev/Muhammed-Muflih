@@ -34,28 +34,21 @@ class SaleConsignmentLine(models.Model):
     product_id = fields.Many2one('product.product', string='Products',
                                  help="Product in the consignment order line",
                                  required=True)
-    demand_quantity = fields.Integer(string='Demand Quantity', required=True,
+    demand_quantity = fields.Integer(required=True,
                                      help="Demanded quantity of the product")
-    done_quantity = fields.Integer(string='Done Quantity',
-                                   help="Done quantity of the product")
-    remaining_quantity = fields.Integer(string='Remaining Quantity',
-                                        compute='_compute_remaining_quantity',
-                                        help="Quantity of remaining product")
-    price = fields.Float(string='Price', help="Price of the product")
+    done_quantity = fields.Integer(
+        help="Done quantity of the product")
+    remaining_quantity = fields.Integer(
+        compute='_compute_remaining_quantity',
+        help="Quantity of remaining product")
+    price = fields.Float(help="Price of the product")
     consignment_id = fields.Many2one('sale.consignment',
                                      string='Consignment ID',
-                                     help="consignment ID for connect the"
-                                          "consignment")
-    condition_check_line = fields.Char(compute='_compute_condition_check')
+                                     help="Consignment order this line belongs "
+                                          "to")
     product_domain = fields.Boolean(default=lambda self: self._default_product_domain())
 
-    @api.depends('product_domain')
-    def _compute_condition_check(self):
-        """ Used to apply the condition into condition_check_line field if
-        is_consignment is true. """
-        for record in self:
-            record.condition_check_line = [('is_consignment', '=', True)] if record.product_domain else []
-
+    @api.depends('demand_quantity', 'done_quantity')
     def _compute_remaining_quantity(self):
         """ This function is used to compute the remaining quantity of the
         consignment order. """

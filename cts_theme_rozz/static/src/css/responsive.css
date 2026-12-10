@@ -949,21 +949,6 @@
   }
 }
 @media only screen and (max-width: 991px) {
-  .mean-container .mean-bar {
-    background-color: #202020;
-  }
-  .mobile-nav .logo {
-    top: 9px;
-    max-width: 75px;
-  }
-  .mean-container a.meanmenu-reveal span {
-    margin-top: 28px !important;
-    position: relative;
-    top: -9px !important;
-  }
-  .mobile-nav.mean-container .mean-nav ul li a.active {
-    color: #fdb139;
-  }
   .side-nav {
     position: absolute;
     top: 7px;

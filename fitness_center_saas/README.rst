@@ -1,5 +1,5 @@
 .. |license| image:: https://img.shields.io/badge/license-OPL--1-red.svg
-    :target: http://www.gnu.org/licenses/opl-3.0-standalone.html
+    :target: https://www.odoo.com/documentation/master/legal/licenses.html
     :alt: License: OPL-1
 
 .. |odoo| image:: https://img.shields.io/badge/Odoo-20.0-875A7B.svg
@@ -7,7 +7,7 @@
     :alt: Odoo 20.0
 
 .. |maintainer| image:: https://img.shields.io/badge/maintainer-Cybrosys-875A7B.svg
-    :target: https://cybrosys.com
+    :target: https://www.cybrosys.com
     :alt: Maintainer: Cybrosys Techno Solutions
 
 |license| |odoo| |maintainer|
@@ -27,7 +27,7 @@ Key Features
 * **Automated Member Enrollment**: Sequential enrollment ID generation (ENR/XXXXX), automatic start/end date calculation, and duplicate active enrollment prevention.
 * **Integrated Invoicing & Auto-Activation**: One-click customer invoice generation (``account.move``) directly from enrollments, with automated transition to Active upon payment registration.
 * **Incremental Session Generator**: Background automated cron dynamically plans daily member training sessions up to month-end without bloating database storage.
-* **Session Check-In & Check-Out Tracking**: Automated start/end timestamps on training sessions for accurate biometric attendance and member check-in history.
+* **Session Check-In & Check-Out Tracking**: Automated start/end timestamps on training sessions for accurate attendance and member check-in history.
 * **Automated Expirations & One-Click Renewals**: Daily scheduled cron flags expired memberships; one-click renewal archives completed enrollments and opens pre-filled renewals.
 * **100% Odoo Online (SaaS) Compatible**: Pure SaaS architecture utilizing standard automated actions, server actions, and OWL client actions without custom Python backend files.
 
@@ -45,24 +45,24 @@ No additional configuration is required.
 
 Company
 -------
-* `Cybrosys Techno Solutions <https://cybrosys.com/>`__
+* `Cybrosys Techno Solutions <https://www.cybrosys.com/>`__
 
 License
 -------
 Odoo Proprietary License v1.0.
-(http://www.gnu.org/licenses/opl-3.0-standalone.html)
+(https://www.odoo.com/documentation/master/legal/licenses.html)
 
 Contacts
 --------
 * Mail Contact : odoo@cybrosys.com
-* Website : https://cybrosys.com
+* Website : https://www.cybrosys.com
 
 Maintainer
 ==========
-.. image:: https://cybrosys.com/images/logo.png
-   :target: https://cybrosys.com
+.. image:: https://www.cybrosys.com/images/logo.png
+   :target: https://www.cybrosys.com
 
 
-This module is maintained by Cybrosys Technologies.
+This module is maintained by Cybrosys Techno Solutions.
 
-For support and more information, please visit `Our Website <https://cybrosys.com/>`__
+For support and more information, please visit `Our Website <https://www.cybrosys.com/>`__

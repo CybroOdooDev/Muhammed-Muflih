@@ -25,8 +25,8 @@ class ResConfigSettings(models.TransientModel):
 
     location_dest_id = fields.Many2one(
         'stock.location', string='Destination Location',
-        help="Location where you want to send the components resulting "
-             "from the un-build order.",
+        help="Location where you want to send the products of the "
+             "consignment order.",
         config_parameter='sale_consignment.location_dest_id')
     group_consignment_order = fields.Boolean(
         string='Consignment', default=True,

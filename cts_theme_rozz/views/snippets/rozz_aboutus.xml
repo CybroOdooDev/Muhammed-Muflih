@@ -30,14 +30,14 @@
                                 Our mission is to deliver reliable, high-quality services that exceed expectations.
                                 With years of expertise, we ensure every task is done with precision and care.
                             </p>
-                            <a class="cmn-btn" href="#">Learn More</a>
+                            <a class="cmn-btn" href="/about_theme_rozz">Learn More</a>
                         </div>
                     </div>
 
                     <!-- Right image -->
                     <div class="col-lg-6">
                         <div>
-                            <img src="/cts_theme_rozz/static/src/images/about.jpg" alt="About" style="width:100%;" class="about-img"/>
+                            <img src="/cts_theme_rozz/static/src/images/about.jpg" alt="About" class="about-img w-100"/>
                         </div>
                     </div>
                 </div>

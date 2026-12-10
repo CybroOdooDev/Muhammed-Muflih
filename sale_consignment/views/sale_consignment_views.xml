@@ -17,10 +17,10 @@
                     <field name="state" widget="statusbar"/>
                     <button name="action_order_confirm" string="Confirm"
                             type="object" class="btn-primary"
-                            invisible=" state != 'draft'"/>
+                            invisible="state != 'draft'"/>
                     <button name="create_sale_order" string="Create Sale Order"
                             type="object" class="btn-primary"
-                            invisible=" state != 'confirm'"/>
+                            invisible="state != 'confirm'"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
@@ -52,12 +52,12 @@
                     </div>
                     <group>
                         <group col="4">
-                            <field name="partner_id" domain="condition_check"/>
+                            <field name="partner_id"
+                                   domain="customer_domain and [('is_consignment', '=', True)] or []"/>
                             <field name="user_id"/>
                             <field name="company_id"/>
                             <field name="location_id"/>
                             <field name="customer_domain" invisible="1"/>
-                            <field name="condition_check" invisible="1"/>
                         </group>
                         <group col="4">
                             <field name="date"/>
@@ -68,13 +68,12 @@
                     <notebook>
                         <page string="Order Lines" name="order_lines">
                             <field name="consignment_line_ids"
-                                widget="sol_o2m"
                                 mode="list"
-                                readonly="state == 'confirm'"
-                                options="{'hide_composition': True}">
+                                readonly="state == 'confirm'">
                                 <list string="Order Lines" editable="bottom">
                                     <!-- Product -->
-                                    <field name="product_id" domain="condition_check_line"/>
+                                    <field name="product_id"
+                                           domain="product_domain and [('is_consignment', '=', True)] or []"/>
 
                                     <!-- Quantities -->
                                     <field name="demand_quantity"/>
@@ -82,7 +81,6 @@
                                     <field name="remaining_quantity"/>
 
                                     <!-- Hidden / Technical Fields -->
-                                    <field name="condition_check_line" column_invisible="1"/>
                                     <field name="product_domain" column_invisible="1"/>
 
                                     <!-- Pricing -->
@@ -91,7 +89,7 @@
                             </field>
                         </page>
 
-                        <page string="Other Info" name="Other Info">
+                        <page string="Other Info" name="other_info">
                             <group>
                                 <field name="location_dest_id"/>
                                 <field name="ware_house_id"/>

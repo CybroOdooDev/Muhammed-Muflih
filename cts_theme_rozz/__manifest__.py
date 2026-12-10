@@ -56,6 +56,7 @@
             "cts_theme_rozz/static/src/js/odometer_config.js",
             "cts_theme_rozz/static/src/js/odometer.min.js",
             'cts_theme_rozz/static/src/js/rozz_odometer.js',
+            'cts_theme_rozz/static/src/js/rozz_subscribe.js',
         ],
     },
     'images': ['static/description/banner.jpg', 'static/description/theme_screenshot.jpg'],

@@ -16,7 +16,7 @@
 #
 #############################################################################
 from datetime import date
-from odoo import _, Command, api, fields, models
+from odoo import Command, api, fields, models
 from odoo.exceptions import UserError
 
 
@@ -42,17 +42,17 @@ class SaleConsignment(models.Model):
             'sale_consignment.location_dest_id')
         return int(location_dest_id)
 
-    name = fields.Char(string='Name', default='New',
+    name = fields.Char(default='New',
                        copy=False, help="Sequence of the consignment Sale")
-    company_id = fields.Many2one('res.company', string='Company',
+    company_id = fields.Many2one('res.company',
                                  default=lambda self: self.env.user.company_id,
-                                 help='default company')
+                                 help='Company of the consignment order')
     partner_id = fields.Many2one('res.partner', string='Customer',
                                  help="Partner Name", required=True)
     end_date = fields.Date(string='Expiry Date',
                            help="Expiry date of the sale consignment",
                            required=True)
-    date = fields.Date(string='Date', default=date.today(),
+    date = fields.Date(default=fields.Date.context_today,
                        help="Date of the sale consignment", required=True)
     pricelist_id = fields.Many2one('product.pricelist',
                                     string='Price List',
@@ -86,16 +86,11 @@ class SaleConsignment(models.Model):
                                    help="Number of picking order "
                                         "related to the consignment")
     sale_order_id = fields.Many2one('sale.order',
-                                    string='Sale Order',
                                     help='Related sale order')
     ware_house_id = fields.Many2one('stock.warehouse',
                                     string='Warehouse',
                                     related='location_id.warehouse_id',
                                     help='Choose the Warehouse')
-    condition_check = fields.Char(string='Condition',
-                                  compute='_compute_condition_check',
-                                  help="To check whether the consignment "
-                                       "is enable or not")
     customer_domain = fields.Boolean(string='Customer domain',
                                      default=lambda self: self._settings_domain(),
                                     help='Customer domain')
@@ -104,21 +99,13 @@ class SaleConsignment(models.Model):
         required=True, default=lambda self: self._default_destination(),
         help="Location where you want to send the product.")
 
-    @api.depends('customer_domain')
-    def _compute_condition_check(self):
-        """Used to apply the condition into condition_check field if
-        customer_domain is true """
-        for record in self:
-            record.condition_check = [
-                ('is_consignment', '=', True)] if record.customer_domain else []
-
     @api.model_create_multi
     def create(self, vals_list):
         """Used to add the sequence"""
         for val in vals_list:
-            if val.get('name', _('New')) == _('New'):
+            if val.get('name', self.env._('New')) == self.env._('New'):
                 val['name'] = self.env['ir.sequence'].next_by_code(
-                    'sale.consignment') or _('New')
+                    'sale.consignment') or self.env._('New')
         return super().create(vals_list)
 
     @api.depends('consignment_line_ids')
@@ -152,7 +139,7 @@ class SaleConsignment(models.Model):
                  ('default_location_dest_id.usage', '=', 'transit'),
                  ], limit=1)
             if not picking_type:
-                raise UserError(_(
+                raise UserError(self.env._(
                     "There is no available Operation type like destination "
                     "to transit location Please create and try again"))
             self.env['stock.picking'].create({
@@ -174,15 +161,21 @@ class SaleConsignment(models.Model):
 
     def create_sale_order(self):
         """Used to create the related sale order for the consignment"""
+        order_lines = []
+        for line in self.consignment_line_ids:
+            line_vals = {
+                'product_id': line.product_id.id,
+                'product_uom_qty': 1.0,
+            }
+            if line.price:
+                line_vals['price_unit'] = line.price
+            order_lines.append(Command.create(line_vals))
+
         self.sale_order_id = self.env['sale.order'].create({
             'partner_id': self.partner_id.id,
             'consignment_id': self.id,
             'user_id': self.user_id.id,
-            'order_line': [
-                Command.create({
-                    'product_id': line.product_id.id,
-                    'product_uom_qty': 1.0,
-                }) for line in self.consignment_line_ids]
+            'order_line': order_lines,
         }).id
         return {
             'name': 'Sale Order',

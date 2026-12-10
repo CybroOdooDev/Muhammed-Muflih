@@ -32,4 +32,3 @@ class TestResPartner(TestConsignmentCommon):
             'partner_id': self.partner_consignment.id,
         })
         self.assertTrue(consignment.customer_domain)
-        self.assertIn('is_consignment', consignment.condition_check)

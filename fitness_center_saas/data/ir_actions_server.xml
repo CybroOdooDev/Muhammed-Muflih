@@ -245,7 +245,10 @@ for record in records:
     current_count = len(fitness_class.x_studio_members)
     projected_count = current_count if is_member_enrolled else (current_count + 1)
 
-    if projected_count > fitness_class.x_studio_maximum_capacity:
+    max_capacity = fitness_class.x_studio_maximum_capacity
+    # projected_count already includes this member, so the limit is never exceeded.
+    # An empty/0 capacity means no limit is configured, so it is skipped.
+    if max_capacity and projected_count > max_capacity:
         raise UserError(
             "The fitness class '%s' has reached its maximum capacity of %s members."
             % (fitness_class.x_name, fitness_class.x_studio_maximum_capacity)
@@ -402,7 +405,10 @@ for record in records:
     <field name="usage">base_automation</field>
   </record>
   <record id="action_check_enrollment_readonly_after_invoice" model="ir.actions.server">
-    <field name="code"><![CDATA[for record in records:
+    <field name="code"><![CDATA[# Runs only when a trigger field of this automation changes (member, plan, start date,
+# trainer, personal training, fitness class, remarks). Status, active and end date are
+# not trigger fields, so Cancel, Renew, expiry cron and payment activation are not blocked.
+for record in records:
     if record.x_studio_invoice_1:
         raise UserError("This enrollment cannot be modified because an invoice has already been created.")]]></field>
     <field name="model_id" ref="enrollment_cb27ce50-8ceb-4ad5-b5fe-a9c9536f0399"/>

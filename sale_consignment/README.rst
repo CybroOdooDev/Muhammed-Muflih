@@ -30,7 +30,7 @@ Installation
 No external dependencies.
 
 Configuration
-=============
+-------------
 * Enable Consignment and set a Destination Location in Sales Settings, and configure an Internal Transfer operation type from an internal location to a transit location.
 
 Company
@@ -49,7 +49,7 @@ Contacts
 
 
 Maintainer
-==========
+----------
 .. image:: https://cybrosys.com/images/logo.png
    :target: https://cybrosys.com
 

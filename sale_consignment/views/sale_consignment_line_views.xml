@@ -27,7 +27,6 @@
                     <field name="demand_quantity" readonly="1"/>
                     <field name="done_quantity" readonly="1"/>
                     <field name="remaining_quantity" readonly="1"/>
-                    <field name="condition_check_line" invisible="1"/>
                     <field name="product_domain" invisible="1"/>
                     <field name="price" readonly="1"/>
                 </group>

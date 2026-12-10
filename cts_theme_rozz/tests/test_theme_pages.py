@@ -10,6 +10,7 @@ class TestThemeRozzPages(HttpCase):
             'cts_theme_rozz.rozz_about_page',
             'cts_theme_rozz.rozz_services_page',
             'cts_theme_rozz.rozz_project_page',
+            'cts_theme_rozz.rozz_portfolio_details_page',
             'cts_theme_rozz.rozz_team_page',
         ):
             with self.subTest(xml_id=xml_id):
@@ -20,6 +21,7 @@ class TestThemeRozzPages(HttpCase):
             '/about_theme_rozz',
             '/services_theme_rozz',
             '/project_theme_rozz',
+            '/project_details_theme_rozz',
             '/team_theme_rozz',
             '/contactus',
         ):
@@ -51,4 +53,46 @@ class TestThemeRozzPages(HttpCase):
         self.assertIn('counter-area', snippet.arch)
         registration = self.env.ref('cts_theme_rozz.cts_theme_rozz_banner')
         self.assertIn('cts_theme_rozz.s_rozz_banner', registration.arch)
+
+    def test_newsletter_subscribe_forms_and_endpoint(self):
+        """Subscribe and newsletter forms post to the subscribe controller and store records."""
+        for xml_id in (
+            'cts_theme_rozz.s_rozz_subscribe_snippet',
+            'cts_theme_rozz.s_rozz_portfolio_details',
+        ):
+            with self.subTest(xml_id=xml_id):
+                view = self.env.ref(xml_id)
+                self.assertIn('action="/cts_theme_rozz/subscribe"', view.arch)
+                self.assertIn('method="post"', view.arch)
+                self.assertNotIn('action="/contactus"', view.arch)
+
+        invalid_resp = self.url_open(
+            '/cts_theme_rozz/subscribe',
+            data={'email_from': 'not-an-email'},
+        )
+        self.assertEqual(invalid_resp.status_code, 400)
+
+        test_email = 'rozz.subscriber@example.com'
+        valid_resp = self.url_open(
+            '/cts_theme_rozz/subscribe',
+            data={'email_from': test_email},
+        )
+        self.assertEqual(valid_resp.status_code, 200)
+        partner = self.env['res.partner'].search([('email', '=', test_email)], limit=1)
+        self.assertTrue(partner)
+        mail_rec = self.env['mail.mail'].search([('email_from', '=', test_email)], limit=1)
+        self.assertTrue(mail_rec)
+
+    def test_no_placeholder_hash_links_in_snippets(self):
+        """Portfolio, About Us, and Portfolio Details snippets use real routes."""
+        for xml_id in (
+            'cts_theme_rozz.s_rozz_portfolio_page',
+            'cts_theme_rozz.rozz_project_page',
+            'cts_theme_rozz.s_rozz_aboutus',
+            'cts_theme_rozz.s_rozz_portfolio_details',
+            'cts_theme_rozz.rozz_portfolio_details_page',
+        ):
+            with self.subTest(xml_id=xml_id):
+                view = self.env.ref(xml_id)
+                self.assertNotIn('href="#"', view.arch)
 

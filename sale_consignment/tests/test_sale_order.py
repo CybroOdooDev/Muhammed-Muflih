@@ -60,3 +60,30 @@ class TestSaleOrder(TestConsignmentCommon):
         view_action = consignment.action_view_order()
         self.assertEqual(view_action['res_model'], 'sale.order')
         self.assertEqual(view_action['domain'], [('consignment_id', 'in', [consignment.id])])
+
+    def test_create_sale_order_price_fallback(self):
+        """Test consignment line price is used when set, otherwise product price."""
+        self.product_consignment.list_price = 150.0
+        consignment = self.env['sale.consignment'].create({
+            'partner_id': self.partner_consignment.id,
+            'end_date': date.today() + timedelta(days=10),
+            'location_id': self.location_src.id,
+            'consignment_line_ids': [
+                Command.create({
+                    'product_id': self.product_consignment.id,
+                    'demand_quantity': 5,
+                    'price': 99.0,
+                }),
+                Command.create({
+                    'product_id': self.product_consignment.id,
+                    'demand_quantity': 3,
+                    'price': 0.0,
+                }),
+            ]
+        })
+
+        consignment.create_sale_order()
+        lines = consignment.sale_order_id.order_line
+        self.assertEqual(len(lines), 2)
+        self.assertEqual(lines[0].price_unit, 99.0)
+        self.assertEqual(lines[1].price_unit, 150.0)

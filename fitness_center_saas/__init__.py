@@ -1,8 +1,8 @@
 ###############################################################################
 #
-#    Cybrosys Technologies Pvt. Ltd.
+#    Cybrosys Techno Solutions Pvt. Ltd.
 #
-#    Copyright (C) 2026-TODAY Cybrosys Technologies(<https://www.cybrosys.com>)
+#    Copyright (C) 2026-TODAY Cybrosys Techno Solutions(<https://www.cybrosys.com>)
 #    Author: Amal George (odoo@cybrosys.com)
 #
 #    This program is under the terms of the Odoo Proprietary License v1.0 (OPL-1)
