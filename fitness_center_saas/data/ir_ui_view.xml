@@ -23,60 +23,60 @@
         <field name="x_studio_personal_training"/>
         <templates>
           <t t-name="card">
-            <div t-attf-class="oe_kanban_global_click d-flex flex-row align-items-center gap-4 p-4 rounded-3 border border-primary-subtle bg-white shadow-sm" style="min-height: 160px; background: linear-gradient(135deg, #ffffff 75%, #f4f8ff 100%);">
+            <div t-attf-class="oe_kanban_global_click fc_kanban_card_plan d-flex flex-row align-items-center gap-4 p-4 rounded-3 border border-primary-subtle bg-white shadow-sm">
               <!-- Details -->
-              <div class="oe_kanban_details d-flex flex-column justify-content-between flex-grow-1" style="min-width: 0;">
+              <div class="oe_kanban_details fc_kanban_details d-flex flex-column justify-content-between flex-grow-1">
                 <div>
                   <div class="d-flex justify-content-between align-items-start gap-2">
-                    <strong class="o_kanban_record_title text-dark fs-4" style="font-weight: 800; letter-spacing: -0.5px; line-height: 1.25;">
+                    <strong class="o_kanban_record_title fc_kanban_title_lg text-dark fs-4">
                       <field name="x_name"/>
                     </strong>
-                    <span t-attf-class="badge rounded-pill px-2 py-1 text-uppercase #{
-                      record.x_studio_status.raw_value === 'Active' ? 'text-bg-success' : 'text-bg-danger'}" style="font-size: 0.75rem; flex-shrink: 0; font-weight: 700;">
+                    <span t-attf-class="badge rounded-pill px-2 py-1 text-uppercase fc_kanban_badge_lg #{
+                      record.x_studio_status.raw_value === 'Active' ? 'text-bg-success' : 'text-bg-danger'}">
                       <field name="x_studio_status"/>
                     </span>
                   </div>
-                  <div class="text-secondary mt-1" style="font-size: 0.9rem; font-weight: 600;">
+                  <div class="text-secondary mt-1 fc_kanban_meta_lg">
                     <i class="oi me-1" data-icon="event_available"/>Duration: <span class="text-dark"><field name="x_studio_duration_months"/> Months</span>
                   </div>
 
                   <!-- Features List -->
-                  <div class="d-flex flex-column gap-2 mt-3 border-top pt-2" style="font-size: 0.85rem; font-weight: 500; border-color: #f1f3f5 !important;">
+                  <div class="d-flex flex-column gap-2 mt-3 border-top pt-2 fc_kanban_features_list">
                     <div class="d-flex align-items-center gap-1">
                       <t t-if="record.x_studio_trainer_1.raw_value">
-                        <i class="oi text-success" data-icon="check_circle" style="font-size: 14px;"/>
+                        <i class="oi text-success fc_kanban_feature_icon" data-icon="check_circle"/>
                       </t>
                       <t t-else="">
-                        <i class="oi text-muted" data-icon="cancel" style="font-size: 14px; opacity: 0.5;"/>
+                        <i class="oi text-muted fc_kanban_feature_icon fc_kanban_feature_icon_muted" data-icon="cancel"/>
                       </t>
-                      <span t-att-style="!record.x_studio_trainer_1.raw_value ? 'text-decoration: line-through; opacity: 0.5;' : ''">Trainer</span>
+                      <span t-att-class="!record.x_studio_trainer_1.raw_value ? 'fc_kanban_feature_disabled' : ''">Trainer</span>
                     </div>
                     <div class="d-flex align-items-center gap-1">
                       <t t-if="record.x_studio_fitness_class.raw_value">
-                        <i class="oi text-success" data-icon="check_circle" style="font-size: 14px;"/>
+                        <i class="oi text-success fc_kanban_feature_icon" data-icon="check_circle"/>
                       </t>
                       <t t-else="">
-                        <i class="oi text-muted" data-icon="cancel" style="font-size: 14px; opacity: 0.5;"/>
+                        <i class="oi text-muted fc_kanban_feature_icon fc_kanban_feature_icon_muted" data-icon="cancel"/>
                       </t>
-                      <span t-att-style="!record.x_studio_fitness_class.raw_value ? 'text-decoration: line-through; opacity: 0.5;' : ''">Fitness Classes</span>
+                      <span t-att-class="!record.x_studio_fitness_class.raw_value ? 'fc_kanban_feature_disabled' : ''">Fitness Classes</span>
                     </div>
                     <div class="d-flex align-items-center gap-1">
                       <t t-if="record.x_studio_personal_training.raw_value">
-                        <i class="oi text-success" data-icon="check_circle" style="font-size: 14px;"/>
+                        <i class="oi text-success fc_kanban_feature_icon" data-icon="check_circle"/>
                       </t>
                       <t t-else="">
-                        <i class="oi text-muted" data-icon="cancel" style="font-size: 14px; opacity: 0.5;"/>
+                        <i class="oi text-muted fc_kanban_feature_icon fc_kanban_feature_icon_muted" data-icon="cancel"/>
                       </t>
-                      <span t-att-style="!record.x_studio_personal_training.raw_value ? 'text-decoration: line-through; opacity: 0.5;' : ''">Personal Training</span>
+                      <span t-att-class="!record.x_studio_personal_training.raw_value ? 'fc_kanban_feature_disabled' : ''">Personal Training</span>
                     </div>
                   </div>
                 </div>
 
                 <!-- Price Area -->
-                <div class="d-flex justify-content-between align-items-center mt-3 border-top pt-2" style="border-color: #f8f9fa !important;">
-                  <span class="text-primary" style="font-weight: 900; font-size: 1.25rem; letter-spacing: -0.5px;">
+                <div class="d-flex justify-content-between align-items-center mt-3 border-top pt-2 fc_kanban_price_wrap">
+                  <span class="text-primary fc_kanban_price_lg">
                     <field name="x_studio_value" widget="monetary" options="{'currency_field': 'x_studio_currency_id'}"/>
-                    <small class="text-muted" style="font-size: 0.8rem; font-weight: 500;"> / month</small>
+                    <small class="text-muted fc_kanban_price_unit_lg"> / month</small>
                   </span>
                 </div>
               </div>
@@ -233,36 +233,36 @@
         <field name="x_studio_selection_1"/>
         <templates>
           <t t-name="card">
-            <div t-attf-class="oe_kanban_global_click d-flex flex-row align-items-center gap-3 p-3 rounded-3 border bg-white shadow-sm" style="min-height: 120px;">
+            <div t-attf-class="oe_kanban_global_click fc_kanban_card_compact d-flex flex-row align-items-center gap-3 p-3 rounded-3 border bg-white shadow-sm">
               <!-- Left Side: Icon wrapper (56px) -->
-              <div class="d-flex justify-content-center align-items-center rounded-3 flex-shrink-0" style="width: 56px; height: 56px; background: rgba(0, 117, 255, 0.08); border: 1px solid rgba(0, 117, 255, 0.15);">
+              <div class="fc_kanban_icon_box fc_kanban_icon_box_blue d-flex justify-content-center align-items-center rounded-3 flex-shrink-0">
                 <t t-if="record.x_studio_category.raw_value === 'Yoga'">
-                  <i class="oi" data-icon="favorite" style="font-size: 26px; color: #e83e8c;"/>
+                  <i class="oi fc_kanban_icon fc_kanban_icon_yoga" data-icon="favorite"/>
                 </t>
                 <t t-elif="record.x_studio_category.raw_value === 'Cycling'">
-                  <i class="oi" data-icon="star" style="font-size: 26px; color: #17a2b8;"/>
+                  <i class="oi fc_kanban_icon fc_kanban_icon_cycling" data-icon="star"/>
                 </t>
                 <t t-else="">
-                  <i class="oi" data-icon="person" style="font-size: 26px; color: #6366f1;"/>
+                  <i class="oi fc_kanban_icon fc_kanban_icon_default" data-icon="person"/>
                 </t>
               </div>
 
               <!-- Right Side: Details -->
-              <div class="oe_kanban_details d-flex flex-column justify-content-between flex-grow-1" style="min-width: 0;">
+              <div class="oe_kanban_details fc_kanban_details d-flex flex-column justify-content-between flex-grow-1">
                 <div>
                   <div class="d-flex justify-content-between align-items-start gap-2">
-                    <strong class="o_kanban_record_title text-dark fs-5" style="font-weight: 700; line-height: 1.25;">
+                    <strong class="o_kanban_record_title fc_kanban_title_md text-dark fs-5">
                       <field name="x_name"/>
                     </strong>
-                    <span t-attf-class="badge rounded-pill px-2 py-1 text-uppercase #{
-                      record.x_studio_selection_1.raw_value === 'Active' ? 'text-bg-success' : 'text-bg-danger'}" style="font-size: 0.72rem; flex-shrink: 0; font-weight: 700;">
+                    <span t-attf-class="badge rounded-pill px-2 py-1 text-uppercase fc_kanban_badge_md #{
+                      record.x_studio_selection_1.raw_value === 'Active' ? 'text-bg-success' : 'text-bg-danger'}">
                       <field name="x_studio_selection_1"/>
                     </span>
                   </div>
-                  <div class="text-muted mt-1" style="font-size: 0.85rem; font-weight: 500;">
+                  <div class="text-muted mt-1 fc_kanban_meta_md">
                     <i class="oi me-1 text-primary" data-icon="person"/>Instructor: <strong class="text-dark"><field name="x_studio_instructor"/></strong>
                   </div>
-                  <div class="d-flex flex-wrap gap-2 mt-2" style="font-size: 0.8rem; font-weight: 500;">
+                  <div class="d-flex flex-wrap gap-2 mt-2 fc_kanban_tags_wrap">
                     <span class="badge rounded-pill bg-light text-dark border px-2.5 py-1">
                       <i class="oi me-1 text-primary" data-icon="schedule"/><field name="x_studio_duration_minutes"/> Mins
                     </span>
@@ -277,9 +277,9 @@
                   </div>
                 </div>
                 <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
-                  <span class="text-primary" style="font-weight: 800; font-size: 1.15rem;">
+                  <span class="text-primary fc_kanban_price_md">
                     <field name="x_studio_value" widget="monetary" options="{'currency_field': 'x_studio_currency_id'}"/>
-                    <small class="text-muted" style="font-size: 0.75rem; font-weight: 500;"> / month</small>
+                    <small class="text-muted fc_kanban_price_unit_md"> / month</small>
                   </span>
                 </div>
               </div>
@@ -460,28 +460,28 @@
         <field name="x_studio_status"/>
         <templates>
           <t t-name="card">
-            <div t-attf-class="oe_kanban_global_click d-flex flex-row align-items-center gap-3 p-3 rounded-3 border bg-white shadow-sm" style="min-height: 120px;">
+            <div t-attf-class="oe_kanban_global_click fc_kanban_card_compact d-flex flex-row align-items-center gap-3 p-3 rounded-3 border bg-white shadow-sm">
               <!-- Left Side: Icon wrapper (56px) -->
-              <div class="d-flex justify-content-center align-items-center rounded-3 flex-shrink-0" style="width: 56px; height: 56px; background: rgba(23, 162, 184, 0.08); border: 1px solid rgba(23, 162, 184, 0.15);">
-                <i class="oi" data-icon="person" style="font-size: 26px; color: #17a2b8;"/>
+              <div class="fc_kanban_icon_box fc_kanban_icon_box_teal d-flex justify-content-center align-items-center rounded-3 flex-shrink-0">
+                <i class="oi fc_kanban_icon fc_kanban_icon_pt" data-icon="person"/>
               </div>
 
               <!-- Right Side: Details -->
-              <div class="oe_kanban_details d-flex flex-column justify-content-between flex-grow-1" style="min-width: 0;">
+              <div class="oe_kanban_details fc_kanban_details d-flex flex-column justify-content-between flex-grow-1">
                 <div>
                   <div class="d-flex justify-content-between align-items-start gap-2">
-                    <strong class="o_kanban_record_title text-dark fs-5" style="font-weight: 700; line-height: 1.25;">
+                    <strong class="o_kanban_record_title fc_kanban_title_md text-dark fs-5">
                       <field name="x_name"/>
                     </strong>
-                    <span t-attf-class="badge rounded-pill px-2 py-1 text-uppercase #{
-                      record.x_studio_status.raw_value === 'Active' ? 'text-bg-success' : 'text-bg-danger'}" style="font-size: 0.72rem; flex-shrink: 0; font-weight: 700;">
+                    <span t-attf-class="badge rounded-pill px-2 py-1 text-uppercase fc_kanban_badge_md #{
+                      record.x_studio_status.raw_value === 'Active' ? 'text-bg-success' : 'text-bg-danger'}">
                       <field name="x_studio_status"/>
                     </span>
                   </div>
-                  <div class="text-muted mt-1" style="font-size: 0.85rem; font-weight: 500;">
+                  <div class="text-muted mt-1 fc_kanban_meta_md">
                     <i class="oi me-1 text-primary" data-icon="person"/>Trainer: <strong class="text-dark"><field name="x_studio_trainer"/></strong>
                   </div>
-                  <div class="d-flex flex-wrap gap-2 mt-2" style="font-size: 0.8rem; font-weight: 500;">
+                  <div class="d-flex flex-wrap gap-2 mt-2 fc_kanban_tags_wrap">
                     <span class="badge rounded-pill bg-light text-dark border px-2.5 py-1">
                       <i class="oi me-1 text-primary" data-icon="schedule"/><field name="x_studio_session_duration_hours"/> Hrs / Session
                     </span>
@@ -491,9 +491,9 @@
                   </div>
                 </div>
                 <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
-                  <span class="text-primary" style="font-weight: 800; font-size: 1.15rem;">
+                  <span class="text-primary fc_kanban_price_md">
                     <field name="x_studio_value" widget="monetary" options="{'currency_field': 'x_studio_currency_id'}"/>
-                    <small class="text-muted" style="font-size: 0.75rem; font-weight: 500;"> / package</small>
+                    <small class="text-muted fc_kanban_price_unit_md"> / package</small>
                   </span>
                 </div>
               </div>

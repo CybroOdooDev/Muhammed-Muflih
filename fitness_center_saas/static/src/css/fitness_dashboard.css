@@ -257,21 +257,6 @@ body.o_dark .fc_dashboard,
     .fc_kpi_grid { grid-template-columns: 1fr; }
 }
 
-.fc_kpi_card {
-    position: relative;
-    border-radius: var(--fc-radius-md);
-    overflow: hidden;
-    padding: 18px 20px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    height: 160px;
-    cursor: pointer;
-    transition: var(--fc-transition);
-    box-shadow: var(--fc-shadow-sm);
-    animation: fc_slideUp 0.45s ease both;
-}
-
 .fc_kpi_card:nth-child(1) { animation-delay: 0.05s; }
 .fc_kpi_card:nth-child(2) { animation-delay: 0.10s; }
 .fc_kpi_card:nth-child(3) { animation-delay: 0.15s; }
@@ -286,37 +271,11 @@ body.o_dark .fc_dashboard,
     to   { opacity: 1; transform: translateY(0); }
 }
 
-.fc_kpi_card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 0 15px rgba(0, 117, 255, 0.25);
-    border-color: rgba(0, 117, 255, 0.45);
-}
-
 /* KPI Color Variants - FITOVA Style */
 .fc_kpi_teal, .fc_kpi_purple, .fc_kpi_orange, .fc_kpi_red, .fc_kpi_green, .fc_kpi_pink, .fc_kpi_cyan, .fc_kpi_blue {
     background: linear-gradient(135deg, rgba(15, 21, 53, 0.85) 0%, rgba(11, 16, 43, 0.95) 100%);
     border: 1.5px solid var(--fc-border);
 }
-
-/* FITOVA Progress Slider Line on KPI Tiles */
-.fc_kpi_card::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    height: 4px;
-    background: linear-gradient(90deg, #0075ff 0%, #00b5d8 100%);
-    border-radius: var(--fc-radius-sm);
-    box-shadow: 0 0 6px rgba(0, 117, 255, 0.4);
-}
-.fc_kpi_card:nth-child(1)::after { width: 75%; }
-.fc_kpi_card:nth-child(2)::after { width: 90%; }
-.fc_kpi_card:nth-child(3)::after { width: 60%; }
-.fc_kpi_card:nth-child(4)::after { width: 85%; }
-.fc_kpi_card:nth-child(5)::after { width: 20%; }
-.fc_kpi_card:nth-child(6)::after { width: 65%; }
-.fc_kpi_card:nth-child(7)::after { width: 95%; }
-.fc_kpi_card:nth-child(8)::after { width: 40%; }
 
 .fc_kpi_body {
     display: flex;
@@ -324,47 +283,6 @@ body.o_dark .fc_dashboard,
     gap: 12px;
     position: relative;
     z-index: 1;
-}
-
-.fc_kpi_icon_wrap {
-    width: 48px;
-    height: 48px;
-    background: rgba(255,255,255,0.15);
-    border-radius: var(--fc-radius-sm);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    backdrop-filter: blur(2px);
-}
-
-.fc_kpi_icon_wrap .oi,
-.fc_kpi_icon_wrap .fa {
-    font-size: 20px;
-    color: rgba(255,255,255,0.95);
-}
-
-.fc_kpi_data {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    height: 100%;
-    gap: 2px;
-}
-
-.fc_kpi_value {
-    font-size: 28px;
-    font-weight: 800;
-    color: #ffffff;
-    line-height: 1.1;
-    letter-spacing: -0.5px;
-}
-
-.fc_kpi_label {
-    font-size: 13px;
-    font-weight: 600;
-    color: rgba(255,255,255,0.85);
-    letter-spacing: 0.1px;
 }
 
 .fc_kpi_sub {
@@ -1084,22 +1002,7 @@ body.o_dark .fc_dashboard,
     color: var(--fc-text-muted);
     font-weight: 500;
 }
-/* Filter Bar Styling as a KPI Grid Tile */
-.fc_filter_bar_card {
-    background: rgba(8, 12, 36, 0.95);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border-radius: var(--fc-radius-md);
-    border: 1.5px solid rgba(0, 117, 255, 0.45);
-    padding: 14px 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    justify-content: center;
-    box-shadow: 0 0 15px rgba(0, 117, 255, 0.15);
-    height: 100%;
-}
-
+/* Filter Bar Item Styling */
 .fc_filter_item {
     display: flex;
     flex-direction: row;
@@ -1135,12 +1038,6 @@ body.o_dark .fc_dashboard,
 
 .fc_filter_item input[type="date"]:focus {
     border-color: var(--fc-purple);
-}
-
-.fc_filter_actions {
-    display: flex;
-    justify-content: flex-end;
-    width: 100%;
 }
 
 .fc_clear_filters_btn {
@@ -1185,8 +1082,10 @@ body.o_dark .fc_dashboard,
 
 .fc_filter_actions {
     display: flex;
+    justify-content: flex-end;
     align-items: center;
     gap: 8px;
+    width: 100%;
 }
 
 .fc_toggle_advanced_btn {
@@ -1273,26 +1172,6 @@ body.o_dark .fc_dashboard,
     text-overflow: ellipsis;
 }
 
-/* ─── Compact Charts Section Layout (CRM Grid Style) ───────────── */
-.fc_dashboard_main_grid {
-    display: grid;
-    grid-template-columns: 2.3fr 1fr;
-    gap: 24px;
-    margin-bottom: 28px;
-}
-
-.fc_col_left {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-}
-
-.fc_col_right {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-}
-
 .fc_charts_row_circular {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -1300,9 +1179,6 @@ body.o_dark .fc_dashboard,
 }
 
 @media (max-width: 1024px) {
-    .fc_dashboard_main_grid {
-        grid-template-columns: 1fr;
-    }
     .fc_charts_row_circular {
         grid-template-columns: 1fr;
     }
@@ -1392,13 +1268,6 @@ body.o_dark .fc_dashboard,
 }
 
 /* Rearranged Top Grid: Expiries + Insights side-by-side */
-.fc_kpi_content {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-}
-
 .fc_row_welcome_gauges {
     display: grid;
     grid-template-columns: 2fr 1fr 1fr;
@@ -1698,10 +1567,13 @@ body.o_dark .fc_dashboard,
     -webkit-backdrop-filter: blur(16px);
     border: 1px solid var(--fc-card-border);
     box-shadow: var(--fc-shadow-md);
+    animation: fc_slideUp 0.45s ease both;
 }
 
 .fc_kpi_card:hover {
     transform: translateY(-3px) scale(1.01);
+    box-shadow: 0 0 15px rgba(0, 117, 255, 0.25);
+    border-color: rgba(0, 117, 255, 0.45);
 }
 
 .fc_kpi_content {
@@ -1717,6 +1589,7 @@ body.o_dark .fc_dashboard,
     flex-direction: column;
     justify-content: space-between;
     height: 100%;
+    gap: 2px;
     min-width: 0;
     flex-grow: 1;
 }
@@ -1754,17 +1627,20 @@ body.o_dark .fc_dashboard,
 .fc_kpi_icon_wrap {
     width: 44px;
     height: 44px;
+    background: rgba(255,255,255,0.15);
     border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    backdrop-filter: blur(2px);
     transition: var(--fc-transition);
 }
 
 .fc_kpi_icon_wrap .oi,
 .fc_kpi_icon_wrap .fa {
     font-size: 20px;
+    color: rgba(255,255,255,0.95);
 }
 
 .fc_kpi_card:hover .fc_kpi_icon_wrap {
@@ -1878,11 +1754,6 @@ body.o_dark .fc_dashboard,
 }
 .fc_kpi_yellow_glow .fc_kpi_icon_wrap .oi {
     color: #fde68a !important;
-}
-
-/* Remove bottom lines on colored cards */
-.fc_kpi_card::after {
-    display: none !important;
 }
 
 /* ─── Attendance Gauge Card (Side-by-Side Flex Layout) ───────────── */
@@ -2030,6 +1901,137 @@ body.o_dark .fc_dashboard,
 .fc_table_left_col .fc_chart_card {
     height: 250px;
     margin-bottom: 32px;
+}
+
+/* ─── Kanban Views (Plans, Classes, Personal Training) ─────────────── */
+.fc_kanban_card_plan {
+    min-height: 160px;
+    background: linear-gradient(135deg, #ffffff 75%, #f4f8ff 100%);
+}
+
+.fc_kanban_card_compact {
+    min-height: 120px;
+}
+
+.fc_kanban_details {
+    min-width: 0;
+}
+
+.fc_kanban_title_lg {
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    line-height: 1.25;
+}
+
+.fc_kanban_title_md {
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.fc_kanban_badge_lg {
+    font-size: 0.75rem;
+    flex-shrink: 0;
+    font-weight: 700;
+}
+
+.fc_kanban_badge_md {
+    font-size: 0.72rem;
+    flex-shrink: 0;
+    font-weight: 700;
+}
+
+.fc_kanban_meta_lg {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.fc_kanban_meta_md {
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.fc_kanban_features_list {
+    font-size: 0.85rem;
+    font-weight: 500;
+    border-color: #f1f3f5 !important;
+}
+
+.fc_kanban_feature_icon {
+    font-size: 14px;
+}
+
+.fc_kanban_feature_icon_muted {
+    opacity: 0.5;
+}
+
+.fc_kanban_feature_disabled {
+    text-decoration: line-through;
+    opacity: 0.5;
+}
+
+.fc_kanban_price_wrap {
+    border-color: #f8f9fa !important;
+}
+
+.fc_kanban_price_lg {
+    font-weight: 900;
+    font-size: 1.25rem;
+    letter-spacing: -0.5px;
+}
+
+.fc_kanban_price_unit_lg {
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.fc_kanban_price_md {
+    font-weight: 800;
+    font-size: 1.15rem;
+}
+
+.fc_kanban_price_unit_md {
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.fc_kanban_tags_wrap {
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.fc_kanban_icon_box {
+    width: 56px;
+    height: 56px;
+}
+
+.fc_kanban_icon_box_blue {
+    background: rgba(0, 117, 255, 0.08);
+    border: 1px solid rgba(0, 117, 255, 0.15);
+}
+
+.fc_kanban_icon_box_teal {
+    background: rgba(23, 162, 184, 0.08);
+    border: 1px solid rgba(23, 162, 184, 0.15);
+}
+
+.fc_kanban_icon {
+    font-size: 26px;
+}
+
+.fc_kanban_icon_yoga {
+    color: #e83e8c;
+}
+
+.fc_kanban_icon_cycling {
+    color: #17a2b8;
+}
+
+.fc_kanban_icon_default {
+    color: #6366f1;
+}
+
+.fc_kanban_icon_pt {
+    color: #17a2b8;
 }
 
 

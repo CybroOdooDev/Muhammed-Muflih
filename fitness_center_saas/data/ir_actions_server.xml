@@ -315,7 +315,7 @@ for record in records:
     <field name="code"><![CDATA[for record in records:
 
     new_enrollment = env['x_enrollment'].create({
-        'x_name': 'New',  # Replace with your enrollment number logic
+        'x_name': 'New',
         'x_studio_member': record.x_studio_member.id,
         'x_studio_membership_plan': record.x_studio_membership_plan.id,
         'x_studio_trainer': record.x_studio_trainer.id if record.x_studio_trainer else False,

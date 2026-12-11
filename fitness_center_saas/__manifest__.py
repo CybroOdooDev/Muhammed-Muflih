@@ -51,11 +51,11 @@ Key Features:
              'data/ir_sequence.xml',
              'data/ir_actions_act_window.xml',
              'data/ir_actions_server.xml',
-             'data/ir_dashboard.xml',
              'data/base_automation.xml',
              'data/ir_cron.xml',
              'data/ir_ui_view.xml',
              'data/ir_actions_act_window_view.xml',
+             'data/ir_dashboard.xml',
              'data/ir_ui_menu.xml',
              'data/ir_default.xml'],
     'assets': {
