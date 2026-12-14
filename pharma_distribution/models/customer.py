@@ -181,7 +181,7 @@ class Customer(models.Model):
     """Customer Registration and License Management for Pharmaceutical ERP."""
     _name = 'customer'
     _description = 'Pharma Customer Registration and Licence Management'
-    _inherit = ['mail.thread', 'mail.activity.mixin', 'pharma.workflow.mixin']
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'pharma.workflow.mixin', 'pharma.ai.verification.mixin']
     _order = 'id desc'
 
     name = fields.Char(
@@ -1202,6 +1202,14 @@ class Customer(models.Model):
         for rec in self:
             rec.state = 'draft'
             rec.is_blocked = False
+            rec.write({
+                'ai_passing_probability': 0.0,
+                'ai_verdict': False,
+                'ai_analysis_summary': False,
+                'ai_analysis_findings_json': False,
+                'ai_analyzed_at': False,
+                'ai_provider_label': False,
+            })
             rec.message_post(body=self.env._("Customer registration reset to Draft."))
 
     def action_block(self):
@@ -1217,6 +1225,207 @@ class Customer(models.Model):
         for rec in self:
             rec.is_blocked = False
             rec.message_post(body=self.env._("Customer has been UNBLOCKED by %s.", self.env.user.name))
+
+    def _check_ai_analysis_allowed(self):
+        """Restrict AI verification to Customer Registrations in Approval Pending stage."""
+        super()._check_ai_analysis_allowed()
+        for rec in self:
+            if rec.state != 'documents_received':
+                raise UserError(self.env._(
+                    'Analyse with AI can only be run when Customer Registration is in Approval Pending stage.'
+                ))
+
+    def _get_ai_wizard_title(self):
+        """Return Customer-specific title for the AI Analysis Details popup."""
+        self.ensure_one()
+        return self.env._('AI Verification — %(ref)s (%(name)s)', ref=self.reference, name=self.name)
+
+    def _prepare_ai_verification_payload(self):
+        """Collect customer answers, license fields, criteria files, supporting docs, and expiries."""
+        self.ensure_one()
+        service = self.env['pharma.ai.verification.service']
+        cfg = service.get_ai_config()
+        today = fields.Date.context_today(self)
+        min_days = cfg['min_expiry_days']
+
+        type_doc_map = {
+            'pharmacy': [
+                ('req_drug_license', 'Retail Drug License (Form 20/21)', 'pharmacy_license_file', 'pharmacy_license_filename', 'pharmacy_license_no', 'pharmacy_license_expiry'),
+                ('req_pharmacist_cert', 'Pharmacist Council Certificate', 'pharmacist_cert_file', 'pharmacist_cert_filename', 'pharmacist_reg_no', 'pharmacist_cert_expiry'),
+            ],
+            'hospital': [
+                ('req_drug_license', 'Clinical Establishment Certificate', 'hospital_license_file', 'hospital_license_filename', 'hospital_reg_no', 'hospital_license_expiry'),
+                ('req_hospital_permit', 'Hospital Drug Dispensation Permit', 'hospital_drug_permit_file', 'hospital_drug_permit_filename', 'hospital_drug_permit_no', 'hospital_drug_permit_expiry'),
+            ],
+            'wholesaler': [
+                ('req_drug_license', 'Wholesale Drug License (Form 20B/21B)', 'wholesale_license_file', 'wholesale_license_filename', 'wholesale_license_no', 'wholesale_license_expiry'),
+                ('req_gdp_cert', 'GDP / Cold-Chain Storage Certificate', 'gdp_certificate_file', 'gdp_certificate_filename', 'gdp_cert_no', 'gdp_cert_expiry'),
+            ],
+            'manufacturer': [
+                ('req_drug_license', 'Manufacturing License (Form 25/28)', 'mfg_license_file', 'mfg_license_filename', 'mfg_license_no', 'mfg_license_expiry'),
+                ('req_gmp_cert', 'GMP / WHO-GMP Certificate', 'gmp_certificate_file', 'gmp_certificate_filename', 'gmp_cert_no', 'gmp_cert_expiry'),
+            ],
+            'research': [
+                ('req_drug_license', 'Research / Clinical Trial Approval Letter', 'research_license_file', 'research_license_filename', 'research_license_no', 'research_license_expiry'),
+                ('req_research_approval', 'Lab Accreditation Certificate (NABL / ISO)', 'lab_accreditation_file', 'lab_accreditation_filename', 'lab_accreditation_no', 'lab_accreditation_expiry'),
+            ],
+            'other': [
+                ('req_drug_license', 'Regulatory Healthcare License', 'other_license_file', 'other_license_filename', 'other_license_no', 'other_license_expiry'),
+            ],
+        }
+
+        documents = []
+        seen_hashes = set()
+
+        def _append_doc(b64_val, fname, label, entered_no=None, entered_exp=None, is_req=False, allow_duplicate=False):
+            doc_info = service.extract_document_payload(
+                b64_val,
+                fname,
+                label=label,
+                entered_number=entered_no,
+                entered_expiry=entered_exp,
+                is_required=is_req,
+                today=today,
+                min_expiry_days=min_days,
+            )
+            if doc_info['sha256']:
+                if not allow_duplicate and doc_info['sha256'] in seen_hashes:
+                    return
+                seen_hashes.add(doc_info['sha256'])
+            documents.append(doc_info)
+
+        # 1. Required customer-type primary license slots
+        for req_field, label, f_field, fn_field, no_field, exp_field in type_doc_map.get(self.customer_type, []):
+            is_req = bool(self[req_field])
+            if is_req or self[f_field] or self[no_field] or self[exp_field]:
+                _append_doc(
+                    self[f_field],
+                    self[fn_field],
+                    label=label,
+                    entered_no=self[no_field],
+                    entered_exp=self[exp_field],
+                    is_req=is_req,
+                    allow_duplicate=True,
+                )
+
+        # 2. Legacy/general primary license field if populated separately
+        if self.license_document or self.license_expiry_date:
+            _append_doc(
+                self.license_document,
+                self.license_document_filename,
+                label='Primary Regulatory License',
+                entered_no=self.primary_license_no,
+                entered_exp=self.license_expiry_date,
+                is_req=False,
+            )
+
+        # 3. Document criteria checklist (captures additional required items like Business Reg / Tax / Appointment Letter)
+        for crit in self.document_criterion_ids.filtered(lambda c: c.is_selected or c.document_file):
+            _append_doc(
+                crit.document_file,
+                crit.document_filename,
+                label=crit.name,
+                entered_no=crit.document_number,
+                entered_exp=crit.expiry_date,
+                is_req=crit.is_selected,
+            )
+
+        # 4. Tax & supporting documents
+        if self.req_gst or self.gst_document:
+            _append_doc(
+                self.gst_document,
+                self.gst_document_filename,
+                label='GST Registration Certificate',
+                entered_no=self.gst_number,
+                is_req=self.req_gst,
+            )
+        if self.req_pan or self.pan_document:
+            _append_doc(
+                self.pan_document,
+                self.pan_document_filename,
+                label='PAN Card Document',
+                entered_no=self.pan_number,
+                is_req=self.req_pan,
+            )
+        doc_type_labels = dict(self.env['customer.supporting.document']._fields['document_type'].selection)
+        for sdoc in self.supporting_document_ids:
+            _append_doc(
+                sdoc.document_file,
+                sdoc.document_filename,
+                label=doc_type_labels.get(sdoc.document_type, sdoc.document_type),
+                entered_no=sdoc.document_number,
+                entered_exp=sdoc.expiry_date,
+                is_req=False,
+            )
+
+        # 5. Qualification Questions & Customer Answers
+        qtype_labels = dict(self.env['survey.question']._fields['question_type'].selection)
+        questions = []
+        for idx, q in enumerate(self.question_ids, start=1):
+            q_entry = {
+                'sequence': idx,
+                'question': q.question or q.title or '',
+                'question_type': qtype_labels.get(q.question_type, q.question_type),
+                'mandatory': bool(q.is_required),
+                'customer_answer': q.answer or '',
+            }
+            if q.suggested_answer_ids:
+                q_entry['available_choices'] = [a.value for a in q.suggested_answer_ids if a.value]
+            if q.question_type == 'matrix' and q.matrix_row_ids:
+                q_entry['matrix_rows'] = [r.value for r in q.matrix_row_ids if r.value]
+            if q.question_type == 'scale':
+                q_entry['scale_range'] = f"{q.scale_min} to {q.scale_max}"
+            questions.append(q_entry)
+
+        # 6. Collect combined expiry summary (deduplicated)
+        extra_expiries = []
+        seen_exp = set()
+        for label, exp_date in self._get_all_license_expiries():
+            key = (label, str(exp_date))
+            if key not in seen_exp:
+                seen_exp.add(key)
+                extra_expiries.append({
+                    'label': label,
+                    'expiry_date': str(exp_date),
+                    'days_remaining': (exp_date - today).days,
+                })
+        for crit in self.document_criterion_ids.filtered('expiry_date'):
+            key = (crit.name, str(crit.expiry_date))
+            if key not in seen_exp:
+                seen_exp.add(key)
+                extra_expiries.append({
+                    'label': crit.name,
+                    'expiry_date': str(crit.expiry_date),
+                    'days_remaining': (crit.expiry_date - today).days,
+                })
+
+        ctype_label = dict(self._fields['customer_type'].selection).get(self.customer_type, self.customer_type)
+        state_label = dict(self._fields['state'].selection).get(self.state, self.state)
+        return {
+            'record_kind': 'Customer Registration',
+            'reference': self.reference,
+            'entity_name': self.name,
+            'stage_label': state_label,
+            'metadata': {
+                'customer_type': ctype_label,
+                'email': self.email or '',
+                'phone': self.phone or '',
+                'mobile': self.mobile or '',
+                'address': ', '.join(
+                    p for p in [self.street, self.street2, self.city, self.state_id.name, self.zip, self.country_id.name] if p
+                ),
+                'submission_date': str(self.submission_date) if self.submission_date else '',
+                'gst_number': self.gst_number or '',
+                'pan_number': self.pan_number or '',
+                'pharmacist_name': self.pharmacist_name or '',
+                'medical_superintendent': self.medical_superintendent or '',
+                'permitted_license_scopes': self.license_scope_ids.mapped('name'),
+                'permitted_product_categories': self.allowed_product_category_ids.mapped('name'),
+            },
+            'questions': questions,
+            'documents': documents,
+            'additional_expiries': extra_expiries,
+        }
 
     @staticmethod
     def _normalize_address_tuple(record):

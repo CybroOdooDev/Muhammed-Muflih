@@ -18,6 +18,7 @@
 """Models package for Pharmaceutical Distribution."""
 from . import pharma_license_scope
 from . import survey_question
+from . import res_config_settings
 from . import customer
 from . import res_partner
 from . import sale_order

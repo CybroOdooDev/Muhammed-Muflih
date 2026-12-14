@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Adds Expired Lots action button inside Pharmaceutical ERP Settings -->
+    <!-- Adds Expired Lots action button and AI Verification settings inside Pharmaceutical ERP Settings -->
     <record id="res_config_settings_view_form_inherit_expired_lots" model="ir.ui.view">
         <field name="name">res.config.settings.view.form.inherit.expired.lots</field>
         <field name="model">res.config.settings</field>
@@ -16,6 +16,41 @@
                                 type="action"
                                 class="btn-primary"
                                 icon="fa-arrow-right"/>
+                    </setting>
+                </block>
+                <block title="AI Customer &amp; Vendor Verification" name="pharma_distribution_ai_settings">
+                    <setting id="pharma_distribution_ai_verification_setting"
+                             string="Enable AI Customer &amp; Vendor Verification"
+                             help="Use AI to check uploaded PDFs/images, expiry dates, and compliance answers and show pass/fail probability for customer and vendor verifications.">
+                        <field name="pharma_ai_verification_enabled"/>
+                        <div class="content-group" invisible="not pharma_ai_verification_enabled">
+                            <div class="row mt16">
+                                <label for="pharma_ai_api_key" class="col-lg-3 o_light_label"/>
+                                <field name="pharma_ai_api_key"
+                                       password="True"
+                                       placeholder="Enter your AI API Key..."
+                                       required="pharma_ai_verification_enabled"/>
+                            </div>
+                            <field name="pharma_ai_provider" invisible="1"/>
+                            <div class="row mt12" invisible="not pharma_ai_provider">
+                                <label for="pharma_ai_model_id" class="col-lg-3 o_light_label"/>
+                                <field name="pharma_ai_model_id"
+                                       options="{'no_create': True, 'no_open': True}"
+                                       placeholder="Click Test Connection or pick a model..."/>
+                            </div>
+                            <div class="mt12">
+                                <button name="action_test_ai_connection"
+                                        string="Test Connection"
+                                        type="object"
+                                        class="btn-primary"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting id="pharma_distribution_ai_min_expiry_setting"
+                             string="Minimum Safe License Validity (Days)"
+                             help="Optional expiry warning threshold (e.g. 30 days) for flagging licenses expiring soon during review."
+                             invisible="not pharma_ai_verification_enabled">
+                        <field name="pharma_ai_min_expiry_days"/>
                     </setting>
                 </block>
             </xpath>

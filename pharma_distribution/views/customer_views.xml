@@ -113,6 +113,12 @@
                             groups="pharmaceutical_base.group_pharma_qa_manager"
                             invisible="state not in ('documents_received', 'request_sent')"/>
 
+                    <button name="action_analyze_with_ai"
+                            string="Analyse with AI"
+                            type="object"
+                            class="btn-primary"
+                            invisible="not ai_verification_enabled or state != 'documents_received'"/>
+
                     <button name="action_create_renewal"
                             string="Renewal"
                             type="object"
@@ -149,8 +155,13 @@
                     <field name="expired_license_info" invisible="1"/>
                     <field name="expiring_soon_license_info" invisible="1"/>
                     <field name="renewal_count" invisible="1"/>
+                    <field name="ai_verification_enabled" invisible="1"/>
+                    <field name="ai_analyzed_at" invisible="1"/>
 
                     <div class="oe_button_box" name="button_box">
+                        <field name="ai_passing_probability"
+                               widget="pharma_ai_probability_bar"
+                               invisible="not ai_verification_enabled or not ai_analyzed_at"/>
                         <button name="action_view_renewals" type="object"
                                 class="oe_stat_button" icon="history"
                                 invisible="renewal_count == 0">
