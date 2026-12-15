@@ -67,9 +67,10 @@
         'views/pharma_reporting_views.xml',
         'wizard/pharma_ai_analysis_wizard_views.xml',
     ],
-    # 'demo': [
-    #     'demo/pharma_demo.xml',
-    # ],
+    'demo': [
+        'demo/pharma_demo.xml',
+        'demo/pharma_dashboard_demo.xml',
+    ],
     'assets': {
         'web._assets_primary_variables': [
             ('before', 'web/static/src/scss/primary_variables.scss',
