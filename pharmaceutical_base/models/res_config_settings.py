@@ -24,22 +24,6 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 
-_AI_PROVIDER_CONNECTION_SPECS = (
-    ('sk-ant-', 'claude', 'Anthropic Claude', 'https://api.anthropic.com/v1/models',
-     lambda k: {'x-api-key': k, 'anthropic-version': '2023-06-01'}),
-    ('sk-or-', 'openrouter', 'OpenRouter', 'https://openrouter.ai/api/v1/models',
-     lambda k: {'Authorization': f'Bearer {k}'}),
-    ('AIza', 'gemini', 'Google Gemini', 'https://generativelanguage.googleapis.com/v1beta/models',
-     lambda k: {'x-goog-api-key': k}),
-    ('gsk_', 'groq', 'Groq', 'https://api.groq.com/openai/v1/models',
-     lambda k: {'Authorization': f'Bearer {k}'}),
-    ('xai-', 'xai', 'xAI Grok', 'https://api.x.ai/v1/models',
-     lambda k: {'Authorization': f'Bearer {k}'}),
-    ('sk-', 'openai', 'OpenAI', 'https://api.openai.com/v1/models',
-     lambda k: {'Authorization': f'Bearer {k}'}),
-)
-
-
 class ResConfigSettings(models.TransientModel):
     """Configuration settings for the Pharmaceutical ERP module, allowing toggling of major features."""
     _inherit = 'res.config.settings'
@@ -241,26 +225,18 @@ class ResConfigSettings(models.TransientModel):
                 if response.status_code == 200:
                     data = response.json()
                     ai_models, default_rec = self.env['pharma.ai.verification.service'].sync_provider_models(
-                        info['provider'], data
+                        info['provider'], data, probe_api_key=key,
                     )
                     if ai_models and (not rec.pharma_ai_model_id or rec.pharma_ai_model_id not in ai_models):
                         rec.pharma_ai_model_id = default_rec
+                    elif not ai_models:
+                        rec.pharma_ai_model_id = False
             except Exception:
                 pass
 
-    @staticmethod
-    def _detect_ai_provider(api_key):
+    def _detect_ai_provider(self, api_key):
         """Infer provider metadata and connection test request details from the API key prefix."""
-        key = (api_key or '').strip()
-        for prefix, provider, label, test_url, header_fn in _AI_PROVIDER_CONNECTION_SPECS:
-            if key.startswith(prefix):
-                return {
-                    'provider': provider,
-                    'label': label,
-                    'test_url': test_url,
-                    'headers': header_fn(key),
-                }
-        return None
+        return self.env['pharma.ai.verification.service'].detect_provider(api_key)
 
     def action_test_ai_connection(self):
         """Auto-detect the AI provider from the entered API key and verify connectivity."""
@@ -273,7 +249,7 @@ class ResConfigSettings(models.TransientModel):
         if not provider_info:
             raise UserError(self.env._(
                 'Could not auto-detect an AI provider from this key format. '
-                'Supported auto-detected keys include OpenAI (sk-), Google Gemini (AIza), '
+                'Supported auto-detected keys include OpenAI (sk-), Google Gemini (AIza / AQ.), '
                 'Claude (sk-ant-), OpenRouter (sk-or-), Groq (gsk_), and xAI (xai-).'
             ))
 
@@ -309,16 +285,28 @@ class ResConfigSettings(models.TransientModel):
             ))
 
         loaded_count = 0
+        had_candidates = False
         try:
             resp_json = response.json()
-            ai_models, default_rec = self.env['pharma.ai.verification.service'].sync_provider_models(
-                provider_info['provider'], resp_json
+            service = self.env['pharma.ai.verification.service']
+            had_candidates = bool(service._parse_models_payload(provider_info['provider'], resp_json))
+            ai_models, default_rec = service.sync_provider_models(
+                provider_info['provider'], resp_json, probe_api_key=api_key,
             )
             loaded_count = len(ai_models)
             if ai_models and (not self.pharma_ai_model_id or self.pharma_ai_model_id not in ai_models):
                 self.pharma_ai_model_id = default_rec
+            elif not ai_models:
+                self.pharma_ai_model_id = False
         except ValueError:
             pass
+
+        if had_candidates and not loaded_count:
+            raise UserError(self.env._(
+                'Connected to %(provider)s, but none of its listed models are currently supported or enabled '
+                'for your API key/billing tier.',
+                provider=provider_info['label'],
+            ))
 
         msg = (
             self.env._(

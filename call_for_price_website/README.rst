@@ -14,17 +14,20 @@
 
 WEBSITE CALL FOR PRICE
 ======================
-This module helps hide products prices from the shop and using 'Call for Price' button customer can sent their details, the user will follow up the details and get the product price.
+This module hides product prices in the website shop and replaces the Add to Cart button with a 'Call for Price' button, allowing customers to submit their contact details and inquiry so the sales team can follow up.
 
 
 Key Features
 ------------
 
-* List the detailed features one by one
+* Enable or disable the **Call for Price** option per product template.
+* Hide product prices and Add to Cart buttons on the shop, product detail, search results, comparison, and wishlist pages.
+* Provide a **Call for Price** modal form for customers to submit their name, email, contact number, quantity, and message.
+* Manage incoming price requests in the backend under **Website > Orders > Call For Price** with Draft, Done, and Cancel stages.
 
 Installation
 ------------
-List out if any external dependencies are required for the module to work. If not, write "No external dependencies."
+No external dependencies.
 
 Configuration
 =============

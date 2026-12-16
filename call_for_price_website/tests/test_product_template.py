@@ -15,9 +15,11 @@
 #    GNU LESSER GENERAL PUBLIC LICENSE (LGPL v3) for more details.
 #
 #############################################################################
-from odoo.tests.common import TransactionCase
+from odoo.tests.common import TransactionCase, tagged
 from unittest.mock import patch
 
+
+@tagged('post_install', '-at_install')
 class TestProductTemplate(TransactionCase):
     def setUp(self):
         super(TestProductTemplate, self).setUp()

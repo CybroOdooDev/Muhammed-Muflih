@@ -113,6 +113,18 @@ class TestPharmaAiSettings(TransactionCase):
                 {'x-goog-api-key': 'AIzaSyDemoKey'},
             ),
             (
+                'AQ.AbDemoGeminiKey123',
+                'Google Gemini',
+                'https://generativelanguage.googleapis.com/v1beta/models',
+                {'x-goog-api-key': 'AQ.AbDemoGeminiKey123'},
+            ),
+            (
+                'sk-proj-openaiDemoKey',
+                'OpenAI',
+                'https://api.openai.com/v1/models',
+                {'Authorization': 'Bearer sk-proj-openaiDemoKey'},
+            ),
+            (
                 'sk-ant-api03-demo',
                 'Anthropic Claude',
                 'https://api.anthropic.com/v1/models',
@@ -175,19 +187,79 @@ class TestPharmaAiSettings(TransactionCase):
 
         live_models = {
             'data': [
+                {'id': 'gpt-3.5-turbo'},
+                {'id': 'gpt-4o-2024-08-06'},
+                {'id': 'gpt-5'},
                 {'id': 'gpt-4o-mini'},
                 {'id': 'gpt-4o'},
                 {'id': 'dall-e-3'},
             ]
         }
-        with patch('odoo.addons.pharmaceutical_base.models.res_config_settings.requests.get') as mock_get:
+        # Pre-seed an old snapshot selection to verify Test Connection switches away from it cleanly
+        old_snapshot = self.env['pharma.ai.model'].sudo().create({
+            'name': 'gpt-4o-2024-08-06',
+            'model_code': 'gpt-4o-2024-08-06',
+            'provider': 'openai',
+        })
+        cfg.pharma_ai_model_id = old_snapshot
+
+        def _fake_openai_probe(url, headers=None, json=None, timeout=6):
+            model = (json or {}).get('model', '')
+            if model == 'gpt-5':
+                return SimpleNamespace(status_code=400, text='Unsupported temperature parameter')
+            return SimpleNamespace(status_code=200, text='{"ok": true}')
+
+        with patch('odoo.addons.pharmaceutical_base.models.res_config_settings.requests.get') as mock_get, \
+                patch('odoo.addons.pharmaceutical_base.models.pharma_ai_verification.requests.post', side_effect=_fake_openai_probe):
             mock_get.return_value = SimpleNamespace(status_code=200, text='{}', json=lambda: live_models)
             res = cfg.action_test_ai_connection()
 
         self.assertEqual(res['params']['type'], 'success')
         self.assertIn('2 model(s)', res['params']['message'])
         self.assertTrue(cfg.pharma_ai_model_id)
+        self.assertNotEqual(cfg.pharma_ai_model_id.id, old_snapshot.id)
         self.assertEqual(cfg.pharma_ai_model_id.provider, 'openai')
+        self.assertEqual(
+            set(self.env['pharma.ai.model'].search([('provider', '=', 'openai')]).mapped('model_code')),
+            {'gpt-4o', 'gpt-4o-mini'},
+        )
+
+        # Gemini live probing filters out retired models (404 no longer available to new users)
+        gem_cfg = Settings.create({
+            'pharma_ai_verification_enabled': True,
+            'pharma_ai_api_key': 'AQ.AbTestGeminiKey12345',
+        })
+        self.assertEqual(gem_cfg.pharma_ai_provider, 'gemini')
+        gemini_catalog = {
+            'models': [
+                {'name': 'models/gemini-2.5-flash-lite', 'displayName': 'Gemini 2.5 Flash-Lite', 'supportedGenerationMethods': ['generateContent']},
+                {'name': 'models/gemini-2.5-flash-image', 'displayName': 'Nano Banana', 'supportedGenerationMethods': ['generateContent']},
+                {'name': 'models/gemini-3.5-transcribe', 'displayName': 'Gemini 3.5 Transcribe', 'supportedGenerationMethods': ['generateContent']},
+                {'name': 'models/gemini-3.5-flash', 'displayName': 'Gemini 3.5 Flash', 'supportedGenerationMethods': ['generateContent']},
+                {'name': 'models/gemini-3.5-flash-lite', 'displayName': 'Gemini 3.5 Flash Lite', 'supportedGenerationMethods': ['generateContent']},
+            ]
+        }
+
+        def _fake_gemini_probe(url, headers=None, json=None, timeout=6):
+            if 'gemini-2.5-flash-lite' in url:
+                return SimpleNamespace(status_code=404, text='no longer available to new users')
+            return SimpleNamespace(status_code=200, text='{"ok": true}')
+
+        with patch('odoo.addons.pharmaceutical_base.models.res_config_settings.requests.get') as mock_get, \
+                patch('odoo.addons.pharmaceutical_base.models.pharma_ai_verification.requests.post', side_effect=_fake_gemini_probe) as mock_post:
+            mock_get.return_value = SimpleNamespace(status_code=200, text='{}', json=lambda: gemini_catalog)
+            gem_res = gem_cfg.action_test_ai_connection()
+
+        self.assertEqual(gem_res['params']['type'], 'success')
+        self.assertIn('2 model(s)', gem_res['params']['message'])
+        self.assertEqual(
+            set(self.env['pharma.ai.model'].search([('provider', '=', 'gemini')]).mapped('model_code')),
+            {'gemini-3.5-flash', 'gemini-3.5-flash-lite'},
+        )
+        # Non-chat image/transcribe models were pre-filtered without wasting probe calls
+        probed_urls = [c.args[0] for c in mock_post.call_args_list]
+        self.assertFalse(any('image' in u or 'transcribe' in u for u in probed_urls))
+        self.assertEqual(gem_cfg.pharma_ai_model_id.model_code, 'gemini-3.5-flash')
 
         gpt4o = self.env['pharma.ai.model'].search([('provider', '=', 'openai'), ('model_code', '=', 'gpt-4o')], limit=1)
         self.assertTrue(gpt4o)

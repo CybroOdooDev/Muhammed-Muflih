@@ -210,6 +210,7 @@ class TestAiVerificationService(TransactionCase):
         for key, mock_resp, exp_provider, exp_prob, exp_verdict in (
             ('sk-openai-demo', openai_resp, 'OpenAI', 88.0, 'high_pass'),
             ('AIzaGeminiDemoKey', gemini_resp, 'Google Gemini', 62.0, 'review'),
+            ('AQ.AbGeminiDemoKey', gemini_resp, 'Google Gemini', 62.0, 'review'),
             ('sk-ant-claude-demo', claude_resp, 'Anthropic Claude', 30.0, 'high_risk'),
         ):
             icp.set_str('pharma_distribution.ai_api_key', key)
@@ -412,5 +413,67 @@ class TestAiVerificationService(TransactionCase):
         )
         self.assertFalse(clean_info['specimen_flags'])
         self.assertFalse(clean_info['unrelated_flags'])
+
+    def test_05_unsupported_and_legacy_models_filtered_and_deactivated(self):
+        """Unsupported, legacy, and dated snapshot models are excluded and stale records deactivated."""
+        service = self.env['pharma.ai.verification.service']
+        AiModel = self.env['pharma.ai.model'].sudo()
+
+        # Pre-seed legacy/unsupported records as active (simulating prior sync before tighter filter)
+        legacy_recs = AiModel.create([
+            {'name': 'gpt-3.5-turbo', 'model_code': 'gpt-3.5-turbo', 'provider': 'openai'},
+            {'name': 'o1-mini', 'model_code': 'o1-mini', 'provider': 'openai'},
+            {'name': 'gpt-4o-2024-08-06', 'model_code': 'gpt-4o-2024-08-06', 'provider': 'openai'},
+        ])
+        self.assertTrue(all(legacy_recs.mapped('active')))
+
+        openai_mixed = {
+            'data': [
+                {'id': 'gpt-3.5-turbo'},
+                {'id': 'gpt-4'},
+                {'id': 'gpt-4-0613'},
+                {'id': 'gpt-4-turbo-preview'},
+                {'id': 'gpt-4-turbo'},
+                {'id': 'gpt-4o-2024-08-06'},
+                {'id': 'gpt-4.1-2025-04-14'},
+                {'id': 'gpt-4o-realtime-preview'},
+                {'id': 'gpt-5-codex'},
+                {'id': 'o1-mini'},
+                {'id': 'o3-deep-research'},
+                {'id': 'o4-mini'},
+                {'id': 'chatgpt-4o-latest'},
+                {'id': 'gpt-4.1'},
+                {'id': 'gpt-4.1-mini'},
+                {'id': 'gpt-4o'},
+                {'id': 'gpt-4o-mini'},
+            ]
+        }
+        active_openai, default_openai = service.sync_provider_models('openai', openai_mixed)
+        self.assertEqual(
+            set(active_openai.mapped('model_code')),
+            {'gpt-4-turbo', 'gpt-4.1', 'gpt-4.1-mini', 'gpt-4o', 'gpt-4o-mini'},
+        )
+        self.assertIn(default_openai.model_code, {'gpt-4.1', 'gpt-4.1-mini', 'gpt-4o', 'gpt-4o-mini'})
+        legacy_recs.invalidate_recordset(['active'])
+        self.assertEqual(legacy_recs.mapped('active'), [False, False, False])
+
+        gemini_mixed = {
+            'models': [
+                {'name': 'models/gemini-1.5-pro', 'supportedGenerationMethods': ['generateContent']},
+                {'name': 'models/gemini-pro', 'supportedGenerationMethods': ['generateContent']},
+                {'name': 'models/gemini-2.5-flash-tts', 'supportedGenerationMethods': ['generateContent']},
+                {'name': 'models/gemini-2.5-flash-image', 'displayName': 'Nano Banana', 'supportedGenerationMethods': ['generateContent']},
+                {'name': 'models/gemini-3.5-transcribe', 'displayName': 'Gemini 3.5 Transcribe', 'supportedGenerationMethods': ['generateContent']},
+                {'name': 'models/gemini-2.0-flash-001', 'supportedGenerationMethods': ['generateContent']},
+                {'name': 'models/gemini-2.5-flash-preview-04-17', 'supportedGenerationMethods': ['generateContent']},
+                {'name': 'models/gemini-2.5-flash', 'displayName': 'Gemini 2.5 Flash', 'supportedGenerationMethods': ['generateContent']},
+                {'name': 'models/gemini-2.5-pro', 'displayName': 'Gemini 2.5 Pro', 'supportedGenerationMethods': ['generateContent']},
+                {'name': 'models/gemini-3.5-flash', 'displayName': 'Gemini 3.5 Flash', 'supportedGenerationMethods': ['generateContent']},
+            ]
+        }
+        active_gemini, default_gemini = service.sync_provider_models('gemini', gemini_mixed)
+        self.assertEqual(set(active_gemini.mapped('model_code')), {'gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-3.5-flash'})
+        self.assertEqual(default_gemini.model_code, 'gemini-3.5-flash')
+
 
 

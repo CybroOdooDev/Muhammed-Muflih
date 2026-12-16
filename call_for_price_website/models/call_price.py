@@ -24,19 +24,17 @@ class CallForPrice(models.Model):
     _description = 'Call for Price'
     _rec_name = 'product_id'
 
-    first_name = fields.Char(string="First Name", help="First Name of user")
-    last_name = fields.Char(string="Last Name", help="Last Name of user")
-    product_id = fields.Many2one('product.template', string="Product",
+    first_name = fields.Char(help="First Name of user")
+    last_name = fields.Char(help="Last Name of user")
+    product_id = fields.Many2one('product.template',
                                  help="In which product "
                                       "they are requesting price")
-    email = fields.Char(string="Email", help="Users email for contact")
+    email = fields.Char(help="Users email for contact")
     phone = fields.Char(string="Contact No.",
                         help="Users contact number for contacting")
-    quantity = fields.Integer(string="Quantity",
-                              help="How much quantity of product price "
+    quantity = fields.Integer(help="How much quantity of product price "
                                    "they want know")
-    message = fields.Char(string="Message",
-                          help="If any messages for referring")
+    message = fields.Char(help="If any messages for referring")
     state = fields.Selection(
         [('draft', 'Draft'), ('done', 'Done'), ('cancel', 'Cancel')],
         default="draft", help="Call for price requests stage")

@@ -30,6 +30,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import requests
 from odoo import api, fields, models
@@ -61,6 +62,52 @@ _VALID_VERDICTS = {'high_pass', 'review', 'high_risk'}
 
 _MAX_VISION_IMAGES = 10
 _MAX_DOC_TEXT_CHARS = 3500
+
+_DATED_SNAPSHOT_RE = re.compile(r'-(?:\d{4}-\d{2}-\d{2}|\d{4})$', re.I)
+_GEMINI_REV_SUFFIX_RE = re.compile(r'-(?:\d{3}(?:-\d{2})?|latest)$', re.I)
+_OPENAI_ALLOWED_PREFIXES = ('gpt-4o', 'gpt-4.1', 'gpt-4-turbo', 'gpt-5')
+_OPENAI_EXCLUDED_TERMS = (
+    'realtime', 'audio', 'transcribe', 'tts', 'dall-e', 'embedding',
+    'moderation', 'instruct', 'search', 'image', 'codex', 'deep-research',
+    'computer-use', 'preview', '-pro', '-latest',
+)
+_GEMINI_EXCLUDED_TERMS = (
+    'embedding', 'imagen', 'veo', 'tts', 'audio', 'robotics',
+    'computer-use', 'deep-research', 'preview', 'exp', 'nano-banana',
+    'image', 'transcribe', 'realtime', 'live', 'speech', 'aqa',
+    'bisheng', 'gemma', 'learnlm',
+)
+_OPENROUTER_EXCLUDED_TERMS = (
+    'embedding', 'tts', 'whisper', 'dall-e', 'moderation', 'codex',
+    'deep-research', 'computer-use', 'audio', 'realtime', 'image-generation',
+    'transcribe',
+)
+_GROQ_EXCLUDED_TERMS = (
+    'whisper', 'tts', 'guard', 'playai', 'distil', 'compound',
+    'allam', 'orpheus', 'safeguard', 'preview', 'transcribe', 'audio',
+)
+
+# Ordered specifically so sk-ant- and sk-or- match before generic OpenAI sk-.
+_PROVIDER_SPECS = (
+    ('claude', 'Anthropic Claude', ('sk-ant-',),
+     'https://api.anthropic.com/v1/models',
+     lambda k: {'x-api-key': k, 'anthropic-version': '2023-06-01'}),
+    ('openrouter', 'OpenRouter', ('sk-or-',),
+     'https://openrouter.ai/api/v1/models',
+     lambda k: {'Authorization': f'Bearer {k}'}),
+    ('gemini', 'Google Gemini', ('AIza', 'AQ.'),
+     'https://generativelanguage.googleapis.com/v1beta/models',
+     lambda k: {'x-goog-api-key': k}),
+    ('groq', 'Groq', ('gsk_',),
+     'https://api.groq.com/openai/v1/models',
+     lambda k: {'Authorization': f'Bearer {k}'}),
+    ('xai', 'xAI Grok', ('xai-',),
+     'https://api.x.ai/v1/models',
+     lambda k: {'Authorization': f'Bearer {k}'}),
+    ('openai', 'OpenAI', ('sk-',),
+     'https://api.openai.com/v1/models',
+     lambda k: {'Authorization': f'Bearer {k}'}),
+)
 
 _TAMPER_EDITOR_RE = re.compile(
     r'(photoshop|canva|gimp|ilovepdf|sejda|smallpdf|pdf24|paint\.net|ms paint|coreldraw|illustrator|inkscape|picsart|snapseed)',
@@ -98,6 +145,74 @@ _UNRELATED_CONTENT_RE = re.compile(
     r'select\s+\*\s+from|function\s*\(|console\.log|hello\s+world)\b',
     re.I,
 )
+
+
+_OPENROUTER_CHAT_URL = 'https://openrouter.ai/api/v1/chat/completions'
+_OPENAI_COMP_PROBE_CONFIG = {
+    'openai': ('https://api.openai.com/v1/chat/completions', True, None),
+    'groq': ('https://api.groq.com/openai/v1/chat/completions', True, None),
+    'xai': ('https://api.x.ai/v1/chat/completions', False, None),
+    'openrouter': (_OPENROUTER_CHAT_URL, False, {'X-Title': 'Pharmaceutical ERP Verification'}),
+}
+
+
+def _probe_single_model_http(provider, api_key, model_code):
+    """Send a tiny inference probe to confirm ``model_code`` is available and supported for ``api_key``.
+
+    Pure HTTP helper safe for worker threads (touches no Odoo ORM/cursors).
+    """
+    probe_prompt = 'Reply with valid JSON: {"ok": true}'
+    try:
+        if provider == 'gemini':
+            url = f'https://generativelanguage.googleapis.com/v1beta/models/{model_code}:generateContent'
+            headers = {'x-goog-api-key': api_key, 'Content-Type': 'application/json'}
+            body = {
+                'contents': [{'parts': [{'text': probe_prompt}]}],
+                'generationConfig': {
+                    'temperature': 0.1,
+                    'maxOutputTokens': 16,
+                    'responseMimeType': 'application/json',
+                },
+            }
+        elif provider == 'claude':
+            url = 'https://api.anthropic.com/v1/messages'
+            headers = {
+                'x-api-key': api_key,
+                'anthropic-version': '2023-06-01',
+                'Content-Type': 'application/json',
+            }
+            body = {
+                'model': model_code,
+                'max_tokens': 16,
+                'temperature': 0.1,
+                'messages': [{'role': 'user', 'content': probe_prompt}],
+            }
+        elif provider in _OPENAI_COMP_PROBE_CONFIG:
+            url, use_json_format, extra_headers = _OPENAI_COMP_PROBE_CONFIG[provider]
+            headers = {'Authorization': f'Bearer {api_key}', 'Content-Type': 'application/json'}
+            if extra_headers:
+                headers.update(extra_headers)
+            body = {
+                'model': model_code,
+                'messages': [{'role': 'user', 'content': probe_prompt}],
+                'temperature': 0.1,
+            }
+            if use_json_format:
+                body['response_format'] = {'type': 'json_object'}
+        else:
+            return True
+
+        resp = requests.post(url, headers=headers, json=body, timeout=6)
+        if resp.status_code == 200:
+            return True
+        if resp.status_code in (400, 401, 403, 404, 410, 422):
+            _logger.debug('Model %s (%s) rejected probe with HTTP %s: %s', model_code, provider, resp.status_code, resp.text[:160])
+            return False
+        # Transient 429 rate-limit / 5xx: avoid dropping a potentially valid model.
+        return True
+    except requests.RequestException as exc:
+        _logger.debug('Model probe network fallback for %s (%s): %s', model_code, provider, exc)
+        return True
 
 
 def _decode_b64_bytes(raw_val):
@@ -350,10 +465,18 @@ class PharmaAiVerificationService(models.AbstractModel):
                     continue
                 raw_name = (entry.get('name') or '').strip()
                 code = raw_name[7:] if raw_name.startswith('models/') else raw_name
-                if not code or 'embedding' in code.lower() or 'imagen' in code.lower() or 'veo' in code.lower():
+                low_code = code.lower()
+                if not low_code.startswith('gemini-') or low_code.startswith(('gemini-1.', 'gemini-pro')):
+                    continue
+                if any(bad in low_code for bad in _GEMINI_EXCLUDED_TERMS) or _GEMINI_REV_SUFFIX_RE.search(low_code):
                     continue
                 disp = (entry.get('displayName') or code).strip()
-                seq = 5 if any(k in code for k in ('gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-pro')) else 20
+                if low_code in ('gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.7-flash', 'gemini-3.8-flash', 'gemini-4-argon', 'gemini-4-carbon', 'gemini-4-hydrogen'):
+                    seq = 3
+                elif low_code in ('gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'):
+                    seq = 5
+                else:
+                    seq = 20
                 items.append({
                     'name': f'{disp} ({code})' if disp != code else code,
                     'model_code': code,
@@ -372,15 +495,16 @@ class PharmaAiVerificationService(models.AbstractModel):
             low = code.lower()
 
             if provider == 'openai':
-                if not low.startswith(('gpt-', 'o1', 'o3', 'o4', 'chatgpt-')):
+                if not low.startswith(_OPENAI_ALLOWED_PREFIXES):
                     continue
-                if any(bad in low for bad in ('realtime', 'audio', 'transcribe', 'tts', 'dall-e', 'embedding', 'moderation', 'instruct', 'search', 'image')):
+                if any(bad in low for bad in _OPENAI_EXCLUDED_TERMS) or _DATED_SNAPSHOT_RE.search(low):
                     continue
-                vision = 'o1-mini' not in low and 'gpt-3.5' not in low
                 seq = 5 if low in ('gpt-4o-mini', 'gpt-4o', 'gpt-4.1-mini', 'gpt-4.1') else 20
-                items.append({'name': code, 'model_code': code, 'supports_vision': vision, 'sequence': seq})
+                items.append({'name': code, 'model_code': code, 'supports_vision': True, 'sequence': seq})
 
             elif provider == 'claude':
+                if not low.startswith('claude-') or low.startswith(('claude-2', 'claude-instant', 'claude-3-opus', 'claude-3-sonnet')):
+                    continue
                 disp = (entry.get('display_name') or code).strip()
                 seq = 5 if any(k in low for k in ('sonnet-4', '3-7-sonnet', '3-5-sonnet', '3-5-haiku')) else 20
                 items.append({
@@ -391,6 +515,8 @@ class PharmaAiVerificationService(models.AbstractModel):
                 })
 
             elif provider == 'openrouter':
+                if any(bad in low for bad in _OPENROUTER_EXCLUDED_TERMS):
+                    continue
                 disp = (entry.get('name') or code).strip()
                 arch = entry.get('architecture') or {}
                 modalities = arch.get('input_modalities') or []
@@ -404,14 +530,14 @@ class PharmaAiVerificationService(models.AbstractModel):
                 })
 
             elif provider == 'groq':
-                if any(bad in low for bad in ('whisper', 'tts', 'guard', 'playai', 'distil')):
+                if any(bad in low for bad in _GROQ_EXCLUDED_TERMS):
                     continue
                 vision = 'vision' in low or 'llama-4' in low
                 seq = 5 if 'llama-4-scout' in low or 'llama-3.3-70b' in low else 20
                 items.append({'name': code, 'model_code': code, 'supports_vision': vision, 'sequence': seq})
 
             elif provider == 'xai':
-                if 'image' in low and 'vision' not in low:
+                if ('image' in low and 'vision' not in low) or any(bad in low for bad in ('video', 'tts', 'audio', 'embed', 'preview')):
                     continue
                 vision = 'vision' in low or 'grok-2' in low or 'grok-4' in low
                 seq = 5 if 'vision' in low or low in ('grok-3', 'grok-3-mini') else 20
@@ -420,13 +546,49 @@ class PharmaAiVerificationService(models.AbstractModel):
         return items
 
     @api.model
-    def sync_provider_models(self, provider, response_json):
+    def _filter_live_supported_models(self, provider, api_key, parsed_items):
+        """Probe candidate models concurrently and keep only models that accept inference for ``api_key``."""
+        if not parsed_items or not api_key:
+            return parsed_items
+
+        candidates = list(parsed_items)
+        # OpenRouter lists 300+ models; prioritize featured/vision models so probing stays fast.
+        if provider == 'openrouter' and len(candidates) > 25:
+            candidates.sort(key=lambda item: (item['sequence'], not item['supports_vision'], item['name']))
+            candidates = candidates[:20]
+        elif len(candidates) > 30:
+            candidates.sort(key=lambda item: (item['sequence'], item['name']))
+            candidates = candidates[:30]
+
+        results_by_code = {}
+        workers = min(5, len(candidates))
+        with ThreadPoolExecutor(max_workers=workers) as executor:
+            future_map = {
+                executor.submit(_probe_single_model_http, provider, api_key, item['model_code']): item['model_code']
+                for item in candidates
+            }
+            for future in as_completed(future_map):
+                code = future_map[future]
+                try:
+                    results_by_code[code] = bool(future.result())
+                except Exception:
+                    results_by_code[code] = False
+
+        return [item for item in candidates if results_by_code.get(item['model_code'])]
+
+    @api.model
+    def sync_provider_models(self, provider, response_json, probe_api_key=None):
         """Synchronize fetched live models for ``provider`` into pharma.ai.model and return (records, default)."""
         parsed = self._parse_models_payload(provider, response_json)
-        if not parsed:
-            return self.env['pharma.ai.model'], self.env['pharma.ai.model']
-
+        if parsed and probe_api_key:
+            parsed = self._filter_live_supported_models(provider, probe_api_key, parsed)
         AiModel = self.env['pharma.ai.model'].sudo().with_context(active_test=False)
+        if not parsed:
+            if isinstance(response_json, dict) and ('data' in response_json or 'models' in response_json):
+                stale = AiModel.search([('provider', '=', provider), ('active', '=', True)])
+                if stale:
+                    stale.write({'active': False})
+            return self.env['pharma.ai.model'], self.env['pharma.ai.model']
         existing_by_code = {
             rec.model_code: rec
             for rec in AiModel.search([('provider', '=', provider)])
@@ -459,20 +621,16 @@ class PharmaAiVerificationService(models.AbstractModel):
 
     @api.model
     def detect_provider(self, api_key):
-        """Return AI provider metadata inferred from the configured API key prefix."""
+        """Return AI provider metadata and test endpoint details inferred from the API key prefix."""
         key = (api_key or '').strip()
-        if key.startswith('sk-ant-'):
-            return {'provider': 'claude', 'label': 'Anthropic Claude'}
-        if key.startswith('sk-or-'):
-            return {'provider': 'openrouter', 'label': 'OpenRouter'}
-        if key.startswith('AIza'):
-            return {'provider': 'gemini', 'label': 'Google Gemini'}
-        if key.startswith('gsk_'):
-            return {'provider': 'groq', 'label': 'Groq'}
-        if key.startswith('xai-'):
-            return {'provider': 'xai', 'label': 'xAI Grok'}
-        if key.startswith('sk-'):
-            return {'provider': 'openai', 'label': 'OpenAI'}
+        for provider, label, prefixes, test_url, header_fn in _PROVIDER_SPECS:
+            if key.startswith(prefixes):
+                return {
+                    'provider': provider,
+                    'label': label,
+                    'test_url': test_url,
+                    'headers': header_fn(key),
+                }
         return None
 
     @api.model
@@ -928,7 +1086,7 @@ class PharmaAiVerificationService(models.AbstractModel):
         }
         headers = {'x-goog-api-key': api_key, 'Content-Type': 'application/json'}
         resp = None
-        candidates = (preferred_model,) if preferred_model else ('gemini-2.5-flash', 'gemini-2.0-flash')
+        candidates = (preferred_model,) if preferred_model else ('gemini-2.5-flash', 'gemini-3.5-flash', 'gemini-2.0-flash')
         for model in candidates:
             url = f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent'
             resp = requests.post(url, headers=headers, json=body, timeout=60)
@@ -1185,7 +1343,7 @@ class PharmaAiVerificationService(models.AbstractModel):
         if not provider_info:
             raise UserError(self.env._(
                 'Could not auto-detect an AI provider from the saved API key format. '
-                'Supported auto-detected keys include OpenAI (sk-), Google Gemini (AIza), '
+                'Supported auto-detected keys include OpenAI (sk-), Google Gemini (AIza / AQ.), '
                 'Claude (sk-ant-), OpenRouter (sk-or-), Groq (gsk_), and xAI (xai-).'
             ))
 

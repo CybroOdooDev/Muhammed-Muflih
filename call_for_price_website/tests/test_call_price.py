@@ -15,8 +15,10 @@
 #    GNU LESSER GENERAL PUBLIC LICENSE (LGPL v3) for more details.
 #
 #############################################################################
-from odoo.tests.common import TransactionCase
+from odoo.tests.common import TransactionCase, tagged
 
+
+@tagged('post_install', '-at_install')
 class TestCallPrice(TransactionCase):
     def setUp(self):
         super(TestCallPrice, self).setUp()
