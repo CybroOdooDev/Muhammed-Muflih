@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Add Plant Role & Planning fields inside the existing Food Safety tab -->
+    <record id="hr_employee_view_form_fp_planning" model="ir.ui.view">
+        <field name="name">hr.employee.form.fp.planning</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="fp_safety.hr_employee_view_form_fp_prework"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='fp_prework']" position="inside">
+                <group string="Plant Role &amp; Planning" name="fp_planning_role_group">
+                    <group>
+                        <field name="fp_plant_role_id"/>
+                    </group>
+                    <group>
+                        <field name="fp_floor_eligible"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Dedicated Plant Employees list view inside Food Processing > Workforce and Costing -->
+    <record id="hr_employee_view_list_fp_planning" model="ir.ui.view">
+        <field name="name">hr.employee.list.fp.planning</field>
+        <field name="model">hr.employee</field>
+        <field name="priority">95</field>
+        <field name="arch" type="xml">
+            <list string="Plant Employees">
+                <field name="name"/>
+                <field name="fp_plant_role_id"/>
+                <field name="fp_shift_id"/>
+                <field name="fp_plant_id"/>
+                <field name="fp_production_area_id" optional="show"/>
+                <field name="fp_production_line_id"/>
+                <field name="fp_floor_eligible"/>
+                <field name="fp_prework_required" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_plant_employee_action" model="ir.actions.act_window">
+        <field name="name">Plant Employees</field>
+        <field name="res_model">hr.employee</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="view_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('hr_employee_view_list_fp_planning')}),
+            (0, 0, {'view_mode': 'kanban'}),
+            (0, 0, {'view_mode': 'form'}),
+        ]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No plant employees found
+            </p>
+            <p>
+                Assign plant roles, usual shifts, and production lines under each employee's Food Safety tab.
+            </p>
+        </field>
+    </record>
+</odoo>
+

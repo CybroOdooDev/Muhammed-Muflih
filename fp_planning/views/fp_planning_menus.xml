@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Operations > Workforce and Costing (existing menu in fp_base) -->
+    <menuitem id="menu_fp_planning_employees"
+              name="Plant Employees"
+              parent="fp_base.menu_fp_sec_workforce_costing"
+              action="fp_plant_employee_action"
+              sequence="10"
+              groups="fp_base.group_fp_user"/>
+
+    <menuitem id="menu_fp_shift_roster"
+              name="Shift Planning"
+              parent="fp_base.menu_fp_sec_workforce_costing"
+              action="fp_shift_roster_action"
+              sequence="20"
+              groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
+
+    <menuitem id="menu_fp_line_assignment"
+              name="Crew to Line Assignments"
+              parent="fp_base.menu_fp_sec_workforce_costing"
+              action="fp_line_assignment_action"
+              sequence="25"
+              groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
+
+    <menuitem id="menu_fp_my_shifts"
+              name="My Shifts"
+              parent="fp_base.menu_fp_sec_workforce_costing"
+              action="fp_my_shifts_action"
+              sequence="30"
+              groups="fp_base.group_fp_user"/>
+
+    <!-- Configuration > Workforce -->
+    <menuitem id="menu_fp_cfg_workforce"
+              name="Workforce"
+              parent="fp_base.menu_fp_config"
+              sequence="55"
+              groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
+
+    <menuitem id="menu_fp_plant_roles"
+              name="Plant Roles"
+              parent="menu_fp_cfg_workforce"
+              action="fp_plant_role_action"
+              sequence="10"
+              groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
+
+    <menuitem id="menu_fp_workforce_shifts"
+              name="Work Shifts"
+              parent="menu_fp_cfg_workforce"
+              action="fp_safety.fp_work_shift_action"
+              sequence="20"
+              groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
+
+    <menuitem id="menu_fp_line_crew_templates"
+              name="Line Crew Templates"
+              parent="menu_fp_cfg_workforce"
+              action="fp_line_crew_template_action"
+              sequence="30"
+              groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
+</odoo>
