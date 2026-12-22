@@ -1,0 +1,45 @@
+// Food-industry line-art background behind the backend views (like a chat wallpaper).
+// Cards, lists and forms keep their own white background on top of it.
+$fp-wallpaper-bg: #F4F4F7;
+$fp-wallpaper: url("/fp_base/static/src/img/fp_food_doodles.svg");
+
+.o_web_client .o_action_manager {
+    background-color: $fp-wallpaper-bg;
+    background-image: $fp-wallpaper;
+    background-repeat: repeat;
+    background-size: 600px 600px;
+    // pinned to the screen so the chatter's sticky top bar lines up with the pattern
+    background-attachment: fixed;
+
+    // let the pattern show through the grey view areas
+    .o_content,
+    .o_kanban_renderer,
+    .o_kanban_group,
+    .o_form_view,
+    .o_form_view .o_form_renderer:not(.o_form_nosheet),
+    .o_list_view .o_content,
+    .o_calendar_view,
+    .o_pivot_view,
+    .o_graph_view,
+    .o_action {
+        background-color: transparent;
+    }
+    .o_control_panel { background-color: #fff; }
+
+    // chatter: no grey panel, the wallpaper shows behind the messages
+    .o-mail-ChatterContainer,
+    .o-mail-Form-chatter,
+    .o-mail-Chatter,
+    .o-mail-Chatter-content {
+        background-color: transparent;
+    }
+    // the sticky top bar (Send message / Log note) must hide the messages scrolling under it,
+    // so it carries the same wallpaper instead of a plain colour
+    .o-mail-Chatter-top {
+        background-color: $fp-wallpaper-bg;
+        background-image: $fp-wallpaper;
+        background-repeat: repeat;
+        background-size: 600px 600px;
+        background-attachment: fixed;
+    }
+}

@@ -11,7 +11,7 @@ class FpLineAssignment(models.Model):
     _description = 'Crew to Line Assignment'
     _order = 'date desc, shift_id, line_id, id'
     _check_company_auto = True
-    _fp_audit_fields = ('date', 'shift_id', 'line_id', 'state', 'assigned_count', 'required_count', 'note')
+    _fp_audit_fields = ('date', 'shift_id', 'line_id', 'state', 'assigned_count', 'note')
 
     name = fields.Char(compute='_compute_name', store=True)
     date = fields.Date(
@@ -45,29 +45,8 @@ class FpLineAssignment(models.Model):
         index=True,
         default=lambda self: self.env.company,
     )
-    template_id = fields.Many2one(
-        'fp.line.crew.template',
-        string='Crew Template',
-        compute='_compute_template',
-        store=True,
-    )
-    required_count = fields.Integer(
-        string='Required',
-        compute='_compute_headcount',
-        store=True,
-    )
     assigned_count = fields.Integer(
-        string='Assigned',
-        compute='_compute_headcount',
-        store=True,
-    )
-    headcount_status = fields.Char(
         string='Headcount',
-        compute='_compute_headcount',
-        store=True,
-    )
-    is_understaffed = fields.Boolean(
-        string='Understaffed',
         compute='_compute_headcount',
         store=True,
     )
@@ -101,55 +80,44 @@ class FpLineAssignment(models.Model):
             shift = rec.shift_id.name or ''
             rec.name = f"{line} - {day} ({shift})" if (line or day or shift) else self.env._("New Assignment")
 
-    @api.depends('line_id')
-    def _compute_template(self):
-        Template = self.env['fp.line.crew.template']
-        templates = Template.search([('line_id', 'in', self.line_id.ids), ('active', '=', True)])
-        by_line = {t.line_id.id: t for t in templates}
-        for rec in self:
-            rec.template_id = by_line.get(rec.line_id.id, False)
-
-    @api.depends('template_id.total_required', 'crew_ids')
+    @api.depends('crew_ids')
     def _compute_headcount(self):
         for rec in self:
-            req = rec.template_id.total_required if rec.template_id else 0
-            assigned = len(rec.crew_ids)
-            rec.required_count = req
-            rec.assigned_count = assigned
-            rec.headcount_status = f"{assigned} / {req}" if req else str(assigned)
-            rec.is_understaffed = bool(req and assigned < req)
+            rec.assigned_count = len(rec.crew_ids)
 
-    @api.depends('crew_ids.role_id', 'crew_ids.roster_state', 'template_id.line_ids.role_id',
-                 'template_id.line_ids.required_count', 'assigned_count', 'required_count')
+    @api.depends('crew_ids.roster_state', 'crew_ids.cert_status', 'crew_ids.hygiene_status',
+                 'crew_ids.role_id', 'date')
     def _compute_warning_message(self):
         for rec in self:
             warnings = []
-            # Unscheduled workers (warning, not a hard block)
             not_scheduled = rec.crew_ids.filtered(lambda l: l.roster_state == 'not_scheduled')
             if not_scheduled:
                 names = ', '.join(not_scheduled.mapped('employee_id.name'))
                 warnings.append(self.env._(
                     "Not scheduled in Shift Planning for this date/shift: %s.", names
                 ))
-            # Missing roles from crew template
-            if rec.template_id:
-                assigned_by_role = {}
-                for member in rec.crew_ids:
-                    if member.role_id:
-                        assigned_by_role[member.role_id.id] = assigned_by_role.get(member.role_id.id, 0) + 1
-                missing = []
-                for req in rec.template_id.line_ids:
-                    have = assigned_by_role.get(req.role_id.id, 0)
-                    if have < req.required_count:
-                        missing.append(f"{req.role_id.name} ({have}/{req.required_count})")
-                if missing:
-                    warnings.append(self.env._("Missing required roles: %s.", ', '.join(missing)))
-            elif rec.is_understaffed:
-                warnings.append(self.env._(
-                    "Understaffed: %(assigned)s of %(required)s required workers assigned.",
-                    assigned=rec.assigned_count,
-                    required=rec.required_count,
-                ))
+            for member in rec.crew_ids:
+                if member.role_id and member.employee_id:
+                    issues = member.role_id._fp_check_employee_certs(member.employee_id, rec.date)
+                    if issues:
+                        details = ', '.join(
+                            self.env._("%(cert)s (%(status)s)", cert=name, status=status.title())
+                            for name, status in issues
+                        )
+                        warnings.append(self.env._(
+                            "Certification issue: %(employee)s — %(details)s.",
+                            employee=member.employee_id.display_name,
+                            details=details,
+                        ))
+                if member.hygiene_status in ('not_cleared', 'missed', 'draft'):
+                    label = dict(member._fields['hygiene_status'].selection).get(
+                        member.hygiene_status, member.hygiene_status
+                    )
+                    warnings.append(self.env._(
+                        "Hygiene check issue: %(employee)s — %(status)s.",
+                        employee=member.employee_id.display_name,
+                        status=label,
+                    ))
             rec.warning_message = '\n'.join(warnings) if warnings else False
 
     def action_load_from_roster(self):
@@ -231,10 +199,22 @@ class FpLineAssignmentLine(models.Model):
     roster_state = fields.Selection([
         ('published', 'Published'),
         ('draft', 'Draft'),
-        ('day_off', 'Day Off'),
         ('leave', 'Leave'),
         ('not_scheduled', 'Not Scheduled'),
     ], string='Shift Status', compute='_compute_roster_state')
+    cert_status = fields.Selection([
+        ('ok', 'Valid'),
+        ('missing', 'Missing'),
+        ('expired', 'Expired'),
+        ('na', 'N/A'),
+    ], string='Cert Status', compute='_compute_cert_status')
+    hygiene_status = fields.Selection([
+        ('cleared', 'Cleared'),
+        ('draft', 'To Do'),
+        ('missed', 'Missed'),
+        ('not_cleared', 'Not Cleared'),
+        ('na', 'N/A'),
+    ], string='Hygiene Status', compute='_compute_hygiene_status')
     note = fields.Char(string='Note')
 
     _assignment_employee_uniq = models.Constraint(
@@ -256,6 +236,45 @@ class FpLineAssignmentLine(models.Model):
                 ('company_id', '=', rec.company_id.id),
             ], limit=1)
             rec.roster_state = entry.state if entry else 'not_scheduled'
+
+    @api.depends('employee_id', 'role_id', 'date', 'role_id.required_certification_ids')
+    def _compute_cert_status(self):
+        for rec in self:
+            if not (rec.employee_id and rec.role_id and rec.role_id.required_certification_ids):
+                rec.cert_status = 'na'
+                continue
+            issues = rec.role_id._fp_check_employee_certs(rec.employee_id, rec.date)
+            if not issues:
+                rec.cert_status = 'ok'
+            elif any(status == 'expired' for _name, status in issues):
+                rec.cert_status = 'expired'
+            else:
+                rec.cert_status = 'missing'
+
+    @api.depends('employee_id', 'date', 'shift_id', 'company_id')
+    def _compute_hygiene_status(self):
+        if 'fp.prework.check' not in self.env:
+            for rec in self:
+                rec.hygiene_status = 'na'
+            return
+        Prework = self.env['fp.prework.check'].sudo()
+        for rec in self:
+            emp = rec.employee_id
+            if not (emp and rec.date and rec.shift_id):
+                rec.hygiene_status = 'na'
+                continue
+            if not getattr(emp, 'fp_prework_required', False):
+                rec.hygiene_status = 'na'
+                continue
+            emp_id = emp._origin.id or emp.id
+            shift_id = rec.shift_id._origin.id or rec.shift_id.id
+            check = Prework.search([
+                ('employee_id', '=', emp_id),
+                ('date', '=', rec.date),
+                ('shift_id', '=', shift_id),
+                ('company_id', '=', rec.company_id.id),
+            ], limit=1)
+            rec.hygiene_status = check.state if check else 'draft'
 
     @api.onchange('employee_id')
     def _onchange_employee_id(self):
@@ -283,13 +302,13 @@ class FpLineAssignmentLine(models.Model):
                     "%(employee)s is not eligible for floor work.",
                     employee=rec.employee_id.display_name,
                 ))
-            # Block if marked Day Off or Leave on this date & shift
+            # Block if marked Leave on this date & shift
             off_entry = Roster.search([
                 ('employee_id', '=', rec.employee_id.id),
                 ('date', '=', rec.date),
                 ('shift_id', '=', rec.shift_id.id),
                 ('company_id', '=', rec.company_id.id),
-                ('state', 'in', ('day_off', 'leave')),
+                ('state', '=', 'leave'),
             ], limit=1)
             if off_entry:
                 label = dict(Roster._fields['state'].selection).get(off_entry.state, off_entry.state)

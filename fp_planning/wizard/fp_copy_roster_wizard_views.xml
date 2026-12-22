@@ -13,7 +13,7 @@
                 </group>
                 <p class="text-muted">
                     Published shifts from the source week are copied as <strong>Draft</strong>
-                    so you can review before publishing. Days Off and Leave are preserved.
+                    so you can review before publishing. Leave entries are preserved.
                 </p>
                 <footer>
                     <button name="action_copy_roster" string="Copy Roster" type="object"

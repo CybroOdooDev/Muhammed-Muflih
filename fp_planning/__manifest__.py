@@ -7,9 +7,9 @@
     'description': """
 Workforce Planning module of the Food Processing ERP Suite (fp_suite).
 
-Reuses fp_safety's Work Shifts (fp.work.shift) and existing employee Plant, Area,
-and Production Line fields, and plugs into Food Processing's Workforce and Costing
-and Configuration menus.
+Reuses fp_base's Work Shifts (fp.work.shift) and production areas/lines, and
+fp_safety's employee workplace fields (until moved to fp_base). Plugs into
+Food Processing's Workforce and Costing and Configuration menus.
 
 Phase 1:
 - Plant Role master (fp.plant.role) with default roles
@@ -17,26 +17,25 @@ Phase 1:
 - Workforce menus under Operations > Workforce and Costing and Configuration > Workforce
 
 Phase 2:
-- Shift duration (net_hours) added to fp_safety's fp.work.shift
-- Weekly Shift Roster (fp.shift.roster) with overlap & floor-eligibility checks, Publish, Day Off/Leave
+- Weekly Shift Roster (fp.shift.roster) using fp_base's fp.work.shift (net_hours)
 - Copy Previous Week wizard
 - Calendar, List, Form, Pivot views + My Shifts
 """,
     'author': 'Food Processing ERP Suite',
     'license': 'LGPL-3',
-    'depends': ['fp_base', 'hr', 'fp_safety'],
+    'depends': ['fp_base', 'hr', 'hr_skills'],
     'data': [
         'security/fp_planning_security.xml',
         'security/ir.access.csv',
         'data/fp_plant_role_data.xml',
         'wizard/fp_add_shift_wizard_views.xml',
         'wizard/fp_copy_roster_wizard_views.xml',
+        'wizard/fp_shift_leave_wizard_views.xml',
         'views/fp_plant_role_views.xml',
-        'views/fp_work_shift_views.xml',
         'views/hr_employee_views.xml',
         'views/fp_shift_roster_views.xml',
-        'views/fp_line_crew_template_views.xml',
         'views/fp_line_assignment_views.xml',
+        'views/fp_cert_matrix_views.xml',
         'views/fp_planning_menus.xml',
     ],
     'assets': {
@@ -48,5 +47,7 @@ Phase 2:
     'installable': True,
     'application': False,
     'auto_install': False,
+    'post_init_hook': '_post_init_hook',
+    'uninstall_hook': '_uninstall_hook',
 }
 

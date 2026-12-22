@@ -23,6 +23,15 @@ class FpPlantRole(models.Model):
         default=lambda self: self.env.company,
         help="Leave empty to share this role across all companies.",
     )
+    required_certification_ids = fields.Many2many(
+        'hr.skill',
+        'fp_plant_role_required_cert_rel',
+        'role_id',
+        'skill_id',
+        string='Required Certifications',
+        domain="[('skill_type_id.is_certification', '=', True)]",
+        help="Certifications an employee must hold on their Certifications tab for this role.",
+    )
     note = fields.Text(string='Description')
     employee_count = fields.Integer(
         string='Employees',
@@ -43,6 +52,36 @@ class FpPlantRole(models.Model):
         for role in self:
             role.employee_count = counts.get(role, 0)
 
+    def _fp_check_employee_certs(self, employee, target_date):
+        """Return list of (cert_name, status) tuples for missing/expired required certs.
+
+        status is one of: 'missing', 'expired'.
+        """
+        self.ensure_one()
+        if not self.required_certification_ids or not employee:
+            return []
+        target_date = target_date or fields.Date.context_today(self)
+        emp_id = employee._origin.id or employee.id
+        cert_ids = self.required_certification_ids._origin.ids or self.required_certification_ids.ids
+        emp_certs = self.env['hr.employee.skill'].sudo().search([
+            ('employee_id', '=', emp_id),
+            ('skill_id', 'in', cert_ids),
+        ])
+        issues = []
+        for cert in self.required_certification_ids:
+            cert_id = cert._origin.id or cert.id
+            matching = emp_certs.filtered(lambda c: c.skill_id.id == cert_id)
+            if not matching:
+                issues.append((cert.name, 'missing'))
+                continue
+            valid = matching.filtered(
+                lambda c: (not c.valid_from or c.valid_from <= target_date)
+                and (not c.valid_to or c.valid_to >= target_date)
+            )
+            if not valid:
+                issues.append((cert.name, 'expired'))
+        return issues
+
     def action_view_employees(self):
         self.ensure_one()
         return {
@@ -53,4 +92,3 @@ class FpPlantRole(models.Model):
             'domain': [('fp_plant_role_id', '=', self.id)],
             'context': {'default_fp_plant_role_id': self.id},
         }
-

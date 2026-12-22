@@ -5,6 +5,9 @@
         <field name="model">fp.add.shift.wizard</field>
         <field name="arch" type="xml">
             <form string="Add Shifts">
+                <div class="alert alert-warning" role="alert" invisible="not cert_warning">
+                    <field name="cert_warning" nolabel="1"/>
+                </div>
                 <group>
                     <group>
                         <field name="assign_to" widget="radio"/>
@@ -24,6 +27,7 @@
                         <field name="role_id"/>
                     </group>
                     <group>
+                        <field name="line_id" options="{'no_create': True}"/>
                         <field name="note" placeholder="Optional note..."/>
                     </group>
                 </group>

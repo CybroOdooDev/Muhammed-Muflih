@@ -1,25 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Add Plant Role & Planning fields inside the existing Food Safety tab -->
+    <!-- Separate Planning tab on hr.employee (independent of fp_safety).
+         When fp_safety is also installed, the Workplace group hides here so those
+         fields only show in the Food Safety tab, leaving Primary Plant Role and
+         Eligible for Floor Work in the Planning tab. -->
     <record id="hr_employee_view_form_fp_planning" model="ir.ui.view">
         <field name="name">hr.employee.form.fp.planning</field>
         <field name="model">hr.employee</field>
-        <field name="inherit_id" ref="fp_safety.hr_employee_view_form_fp_prework"/>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//page[@name='fp_prework']" position="inside">
-                <group string="Plant Role &amp; Planning" name="fp_planning_role_group">
+            <xpath expr="//notebook" position="inside">
+                <page string="Planning" name="fp_planning" groups="fp_base.group_fp_user">
+                    <field name="fp_safety_installed" invisible="1"/>
                     <group>
-                        <field name="fp_plant_role_id"/>
+                        <group string="Plant Role &amp; Planning" name="fp_planning_role_group">
+                            <field name="fp_plant_role_id"/>
+                            <field name="fp_floor_eligible"/>
+                        </group>
+                        <group string="Workplace" name="fp_planning_workplace_group"
+                               invisible="fp_safety_installed">
+                            <field name="fp_shift_id"/>
+                            <field name="fp_plant_id"/>
+                            <field name="fp_production_area_id" options="{'no_create': True}"/>
+                            <field name="fp_production_line_id" options="{'no_create': True}"/>
+                        </group>
                     </group>
-                    <group>
-                        <field name="fp_floor_eligible"/>
-                    </group>
-                </group>
+                </page>
             </xpath>
         </field>
     </record>
 
-    <!-- Dedicated Plant Employees list view inside Food Processing > Workforce and Costing -->
+    <!-- Dedicated Plant Employees list view inside Food Processing > Planning -->
     <record id="hr_employee_view_list_fp_planning" model="ir.ui.view">
         <field name="name">hr.employee.list.fp.planning</field>
         <field name="model">hr.employee</field>
@@ -33,7 +44,6 @@
                 <field name="fp_production_area_id" optional="show"/>
                 <field name="fp_production_line_id"/>
                 <field name="fp_floor_eligible"/>
-                <field name="fp_prework_required" optional="hide"/>
             </list>
         </field>
     </record>
@@ -53,9 +63,8 @@
                 No plant employees found
             </p>
             <p>
-                Assign plant roles, usual shifts, and production lines under each employee's Food Safety tab.
+                Assign plant roles, usual shifts, and production lines on each employee's Planning or Food Safety tab.
             </p>
         </field>
     </record>
 </odoo>
-

@@ -24,7 +24,7 @@
         <field name="name">fp.shift.roster.list</field>
         <field name="model">fp.shift.roster</field>
         <field name="arch" type="xml">
-            <list decoration-muted="state in ('day_off', 'leave')"
+            <list decoration-muted="state == 'leave'"
                   decoration-info="state == 'draft'"
                   decoration-success="state == 'published'">
                 <header>
@@ -43,8 +43,8 @@
                 <field name="state" widget="badge"
                        decoration-info="state == 'draft'"
                        decoration-success="state == 'published'"
-                       decoration-warning="state == 'leave'"
-                       decoration-muted="state == 'day_off'"/>
+                       decoration-warning="state == 'leave'"/>
+                <field name="leave_reason" optional="show"/>
                 <field name="note" optional="show"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
             </list>
@@ -60,18 +60,18 @@
                     <button name="action_publish" string="Publish" type="object"
                             class="btn-primary" invisible="state != 'draft'"
                             groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
-                    <button name="action_mark_day_off" string="Day Off" type="object"
-                            invisible="state == 'day_off'"
-                            groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
-                    <button name="action_mark_leave" string="Leave" type="object"
+                    <button name="action_open_leave_wizard" string="Leave" type="object"
                             invisible="state == 'leave'"
                             groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
                     <button name="action_set_draft" string="Set to Draft" type="object"
                             invisible="state == 'draft'"
                             groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,published,day_off,leave"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,published,leave"/>
                 </header>
                 <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not cert_warning">
+                        <field name="cert_warning" nolabel="1"/>
+                    </div>
                     <div class="oe_title">
                         <h1>
                             <field name="name" readonly="1"/>
@@ -90,6 +90,7 @@
                         </group>
                     </group>
                     <group>
+                        <field name="leave_reason" readonly="1" invisible="state != 'leave'"/>
                         <field name="note" placeholder="Optional note (e.g. cover shift, half day)..."/>
                     </group>
                 </sheet>
@@ -120,7 +121,6 @@
                 <field name="role_id"/>
                 <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
                 <filter name="published" string="Published" domain="[('state', '=', 'published')]"/>
-                <filter name="day_off" string="Day Off" domain="[('state', '=', 'day_off')]"/>
                 <filter name="leave" string="Leave" domain="[('state', '=', 'leave')]"/>
                 <separator/>
                 <group>
@@ -153,7 +153,7 @@
         <field name="name">My Shifts</field>
         <field name="res_model">fp.shift.roster</field>
         <field name="view_mode">calendar,list,form</field>
-        <field name="domain">[('employee_id.user_id', '=', uid), ('state', 'in', ('published', 'day_off', 'leave'))]</field>
+        <field name="domain">[('employee_id.user_id', '=', uid), ('state', 'in', ('published', 'leave'))]</field>
         <field name="context">{'fp_hide_planning_buttons': True}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">

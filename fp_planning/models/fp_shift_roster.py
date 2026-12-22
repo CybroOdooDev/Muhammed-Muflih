@@ -55,19 +55,27 @@ class FpShiftRoster(models.Model):
         string='Hours',
         compute='_compute_hours',
         store=True,
-        help="Auto-filled from shift duration for Draft/Published shifts; 0 for Day Off or Leave.",
+        help="Auto-filled from shift duration for Draft/Published shifts; 0 for Leave.",
     )
     state = fields.Selection([
         ('draft', 'Draft'),
         ('published', 'Published'),
-        ('day_off', 'Day Off'),
         ('leave', 'Leave'),
     ], string='Status', default='draft', required=True, index=True, tracking=True)
+    leave_reason = fields.Text(
+        string='Leave Reason',
+        tracking=True,
+        help="Reason entered when this shift was marked as Leave.",
+    )
     company_id = fields.Many2one(
         'res.company',
         required=True,
         index=True,
         default=lambda self: self.env.company,
+    )
+    cert_warning = fields.Text(
+        string='Certification Warning',
+        compute='_compute_cert_warning',
     )
     note = fields.Char(string='Note')
 
@@ -76,9 +84,8 @@ class FpShiftRoster(models.Model):
         for rec in self:
             emp = rec.employee_id.name or ''
             day = rec.date or ''
-            if rec.state in ('day_off', 'leave'):
-                label = dict(self._fields['state'].selection).get(rec.state, '')
-                rec.name = f"{emp} - {day} ({label})"
+            if rec.state == 'leave':
+                rec.name = f"{emp} - {day} (Leave)"
             else:
                 shift = rec.shift_id.name or ''
                 rec.name = f"{emp} - {day} ({shift})"
@@ -103,6 +110,27 @@ class FpShiftRoster(models.Model):
             else:
                 rec.hours = 0.0
 
+    @api.depends('employee_id', 'role_id', 'date', 'state', 'role_id.required_certification_ids')
+    def _compute_cert_warning(self):
+        for rec in self:
+            if rec.state not in ('draft', 'published') or not (rec.employee_id and rec.role_id):
+                rec.cert_warning = False
+                continue
+            issues = rec.role_id._fp_check_employee_certs(rec.employee_id, rec.date)
+            if issues:
+                details = ', '.join(
+                    self.env._("%(cert)s (%(status)s)", cert=name, status=status.title())
+                    for name, status in issues
+                )
+                rec.cert_warning = self.env._(
+                    "Certification issue for %(role)s on %(date)s: %(details)s.",
+                    role=rec.role_id.display_name,
+                    date=rec.date,
+                    details=details,
+                )
+            else:
+                rec.cert_warning = False
+
     @api.onchange('employee_id')
     def _onchange_employee_id(self):
         if self.employee_id:
@@ -117,7 +145,7 @@ class FpShiftRoster(models.Model):
             if rec.state in ('draft', 'published') and not rec.employee_id.fp_floor_eligible:
                 raise ValidationError(self.env._(
                     "%(employee)s is not eligible for floor work. "
-                    "Enable 'Eligible for Floor Work' on the employee's Food Safety tab or mark them Day Off / Leave.",
+                    "Enable 'Eligible for Floor Work' on the employee's Planning / Food Safety tab or mark them Leave.",
                     employee=rec.employee_id.display_name,
                 ))
 
@@ -155,13 +183,19 @@ class FpShiftRoster(models.Model):
         drafts.write({'state': 'published'})
 
     def action_set_draft(self):
-        self.write({'state': 'draft'})
+        self.write({'state': 'draft', 'leave_reason': False})
 
-    def action_mark_day_off(self):
-        self.write({'state': 'day_off'})
-
-    def action_mark_leave(self):
-        self.write({'state': 'leave'})
+    def action_open_leave_wizard(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': self.env._('Mark as Leave'),
+            'res_model': 'fp.shift.leave.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'default_roster_ids': [(6, 0, self.ids)],
+            },
+        }
 
     @api.model
     def action_publish_range(self, date_from, date_to):

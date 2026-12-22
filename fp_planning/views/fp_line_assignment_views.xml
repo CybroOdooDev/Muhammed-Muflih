@@ -5,16 +5,14 @@
         <field name="model">fp.line.assignment</field>
         <field name="arch" type="xml">
             <kanban default_group_by="line_id" group_create="0" group_delete="0" records_draggable="0">
-                <field name="is_understaffed"/>
                 <field name="state"/>
-                <field name="headcount_status"/>
+                <field name="assigned_count"/>
                 <templates>
                     <t t-name="card">
                         <div class="d-flex justify-content-between align-items-center">
                             <field name="line_id" class="fw-bold"/>
-                            <span class="badge rounded-pill"
-                                  t-att-class="record.is_understaffed.raw_value ? 'text-bg-warning' : 'text-bg-success'">
-                                <field name="headcount_status"/>
+                            <span class="badge rounded-pill text-bg-primary">
+                                <field name="assigned_count"/> workers
                             </span>
                         </div>
                         <div class="text-muted small mt-1">
@@ -36,15 +34,13 @@
         <field name="name">fp.line.assignment.list</field>
         <field name="model">fp.line.assignment</field>
         <field name="arch" type="xml">
-            <list decoration-warning="is_understaffed and state != 'done'"
-                  decoration-success="state == 'confirmed' and not is_understaffed"
+            <list decoration-success="state == 'confirmed'"
                   decoration-muted="state == 'done'">
                 <field name="date"/>
                 <field name="shift_id"/>
                 <field name="line_id"/>
                 <field name="plant_id" optional="show"/>
-                <field name="headcount_status" string="Crew"/>
-                <field name="is_understaffed" invisible="1"/>
+                <field name="assigned_count" string="Crew"/>
                 <field name="state" widget="badge"
                        decoration-info="state == 'draft'"
                        decoration-success="state == 'confirmed'"
@@ -93,8 +89,7 @@
                         <group>
                             <field name="plant_id"/>
                             <field name="area_id"/>
-                            <field name="headcount_status"/>
-                            <field name="template_id" invisible="not template_id"/>
+                            <field name="assigned_count"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                     </group>
@@ -108,7 +103,18 @@
                                            decoration-success="roster_state == 'published'"
                                            decoration-info="roster_state == 'draft'"
                                            decoration-warning="roster_state == 'not_scheduled'"
-                                           decoration-danger="roster_state in ('leave', 'day_off')"/>
+                                           decoration-danger="roster_state == 'leave'"/>
+                                    <field name="cert_status" widget="badge"
+                                           decoration-success="cert_status == 'ok'"
+                                           decoration-warning="cert_status == 'missing'"
+                                           decoration-danger="cert_status == 'expired'"
+                                           decoration-muted="cert_status == 'na'"/>
+                                    <field name="hygiene_status" widget="badge"
+                                           decoration-success="hygiene_status == 'cleared'"
+                                           decoration-info="hygiene_status == 'draft'"
+                                           decoration-warning="hygiene_status == 'missed'"
+                                           decoration-danger="hygiene_status == 'not_cleared'"
+                                           decoration-muted="hygiene_status == 'na'"/>
                                     <field name="note" optional="show"/>
                                 </list>
                             </field>
@@ -134,7 +140,6 @@
                 <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
                 <filter name="confirmed" string="Confirmed" domain="[('state', '=', 'confirmed')]"/>
                 <filter name="done" string="Done" domain="[('state', '=', 'done')]"/>
-                <filter name="understaffed" string="Understaffed" domain="[('is_understaffed', '=', True)]"/>
                 <separator/>
                 <group>
                     <filter name="group_line" string="Production Line" context="{'group_by': 'line_id'}"/>
@@ -156,7 +161,7 @@
             </p>
             <p>
                 Assign workers to a production line for a shift. Double-booking and
-                workers marked on Leave or Day Off are blocked automatically.
+                workers marked on Leave are blocked automatically.
             </p>
         </field>
     </record>

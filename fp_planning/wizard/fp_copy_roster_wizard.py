@@ -81,13 +81,14 @@ class FpCopyRosterWizard(models.TransientModel):
             if exists:
                 skipped += 1
                 continue
-            new_state = rec.state if rec.state in ('day_off', 'leave') else 'draft'
+            new_state = 'leave' if rec.state == 'leave' else 'draft'
             Roster.create({
                 'employee_id': rec.employee_id.id,
                 'date': new_date,
                 'shift_id': rec.shift_id.id,
                 'role_id': rec.role_id.id,
                 'state': new_state,
+                'leave_reason': rec.leave_reason if new_state == 'leave' else False,
                 'company_id': rec.company_id.id,
                 'note': rec.note,
             })

@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Certification details on the shared certificate of fp_base (Renewal Calendar). -->
+    <record id="fp_compliance_item_view_form_certification" model="ir.ui.view">
+        <field name="name">fp.compliance.item.form.certification</field>
+        <field name="model">fp.compliance.item</field>
+        <field name="inherit_id" ref="fp_base.fp_compliance_item_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/widget[@name='web_ribbon']" position="before">
+                <div class="oe_button_box" name="button_box" groups="fp_safety.group_fp_safety_claims">
+                    <button name="action_fp_view_claims" type="object" class="oe_stat_button" icon="fact_check"
+                            invisible="item_type != 'certificate'">
+                        <field name="fp_claim_count" widget="statinfo" string="Claims"/>
+                    </button>
+                    <button name="action_fp_view_history" type="object" class="oe_stat_button" icon="history"
+                            invisible="fp_history_count &lt; 2">
+                        <field name="fp_history_count" widget="statinfo" string="History"/>
+                    </button>
+                </div>
+            </xpath>
+            <xpath expr="//field[@name='name']" position="attributes">
+                <attribute name="readonly">fp_scheme_id</attribute>
+            </xpath>
+            <xpath expr="//field[@name='item_type']" position="after">
+                <field name="fp_scheme_id" invisible="item_type != 'certificate'"
+                       readonly="state != 'active'" options="{'no_create': True}"
+                       groups="fp_safety.group_fp_safety_claims"/>
+                <field name="fp_holder" widget="radio" options="{'horizontal': True}"
+                       invisible="item_type != 'certificate'" readonly="state != 'active'"/>
+                <field name="fp_partner_id" invisible="item_type != 'certificate' or fp_holder != 'supplier'"
+                       required="item_type == 'certificate' and fp_holder == 'supplier'" readonly="state != 'active'"/>
+            </xpath>
+            <xpath expr="//field[@name='reference_number']" position="after">
+                <field name="fp_document_ids" widget="many2many_binary" invisible="item_type != 'certificate'"
+                       required="item_type == 'certificate'"/>
+            </xpath>
+            <xpath expr="//field[@name='reminder_days']" position="after">
+                <field name="fp_next_audit_date" invisible="item_type not in ('certificate', 'audit')"/>
+            </xpath>
+            <xpath expr="//field[@name='note']" position="before">
+                <notebook invisible="item_type != 'certificate'" groups="fp_safety.group_fp_safety_claims">
+                    <page string="Claims supported" name="fp_claims">
+                        <field name="fp_claim_ids" nolabel="1" options="{'no_create': True}"
+                               domain="[('state', 'in', ('draft', 'suspended'))]">
+                            <list>
+                                <field name="name"/>
+                                <field name="product_tmpl_id"/>
+                                <field name="claim_type_id"/>
+                                <field name="state" widget="badge" decoration-success="state == 'approved'"
+                                       decoration-warning="state == 'suspended'"/>
+                                <field name="support_state" widget="badge" decoration-success="support_state == 'supported'"
+                                       decoration-warning="support_state == 'at_risk'"
+                                       decoration-danger="support_state == 'unsupported'"/>
+                            </list>
+                        </field>
+                    </page>
+                    <page string="Ingredient claims (manufacturing)" name="fp_supplier_claims"
+                          invisible="fp_holder != 'supplier'">
+                        <field name="fp_supplier_claim_ids" nolabel="1" options="{'no_create': True}"
+                               domain="[('state', 'in', ('draft', 'suspended'))]">
+                            <list>
+                                <field name="name"/>
+                                <field name="product_tmpl_id"/>
+                                <field name="claim_type_id"/>
+                                <field name="state" widget="badge" decoration-success="state == 'approved'"
+                                       decoration-warning="state == 'suspended'"/>
+                                <field name="support_state" widget="badge" decoration-success="support_state == 'supported'"
+                                       decoration-warning="support_state == 'at_risk'"
+                                       decoration-danger="support_state == 'unsupported'"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="fp_compliance_item_view_list_certification" model="ir.ui.view">
+        <field name="name">fp.compliance.item.list.certification</field>
+        <field name="model">fp.compliance.item</field>
+        <field name="inherit_id" ref="fp_base.fp_compliance_item_view_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='item_type']" position="after">
+                <field name="fp_scheme_id" optional="show" groups="fp_safety.group_fp_safety_claims"/>
+                <field name="fp_holder" optional="show"/>
+                <field name="fp_partner_id" optional="show"/>
+                <field name="state" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="fp_compliance_item_view_search_certification" model="ir.ui.view">
+        <field name="name">fp.compliance.item.search.certification</field>
+        <field name="model">fp.compliance.item</field>
+        <field name="inherit_id" ref="fp_base.fp_compliance_item_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='authority']" position="after">
+                <field name="fp_scheme_id"/>
+                <field name="fp_partner_id"/>
+                <filter name="own_certificates" string="Our certificates" domain="[('fp_holder', '=', 'own')]"/>
+                <filter name="supplier_certificates" string="Supplier certificates" domain="[('fp_holder', '=', 'supplier')]"/>
+            </xpath>
+            <xpath expr="//filter[@name='group_type']" position="after">
+                <filter name="group_scheme" string="Scheme" context="{'group_by': 'fp_scheme_id'}"/>
+                <filter name="group_supplier" string="Supplier" context="{'group_by': 'fp_partner_id'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Certifications menu: only two kinds, Certification and Audit. -->
+    <record id="fp_certification_view_form" model="ir.ui.view">
+        <field name="name">fp.compliance.item.form.certifications</field>
+        <field name="model">fp.compliance.item</field>
+        <field name="inherit_id" ref="fp_base.fp_compliance_item_view_form"/>
+        <field name="mode">primary</field>
+        <field name="priority">40</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='item_type']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='item_type']" position="before">
+                <field name="fp_record_type" string="Type" required="1" readonly="state != 'active'"/>
+            </xpath>
+            <xpath expr="//field[@name='name']" position="attributes">
+                <attribute name="placeholder">e.g. FSSC 22000 certificate, Organic surveillance audit</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="fp_certification_view_list" model="ir.ui.view">
+        <field name="name">fp.compliance.item.list.certifications</field>
+        <field name="model">fp.compliance.item</field>
+        <field name="inherit_id" ref="fp_base.fp_compliance_item_view_list"/>
+        <field name="mode">primary</field>
+        <field name="priority">40</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='item_type']" position="replace">
+                <field name="fp_record_type" string="Type"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="fp_certification_view_search" model="ir.ui.view">
+        <field name="name">fp.compliance.item.search.certifications</field>
+        <field name="model">fp.compliance.item</field>
+        <field name="inherit_id" ref="fp_base.fp_compliance_item_view_search"/>
+        <field name="mode">primary</field>
+        <field name="priority">40</field>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='current']" position="before">
+                <filter name="certifications" string="Certifications" domain="[('item_type', '=', 'certificate')]"/>
+                <filter name="audits" string="Audits" domain="[('item_type', '=', 'audit')]"/>
+                <separator/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="fp_certification_action" model="ir.actions.act_window">
+        <field name="name">Certifications</field>
+        <field name="res_model">fp.compliance.item</field>
+        <field name="view_mode">list,form,calendar</field>
+        <field name="domain">[('item_type', 'in', ('certificate', 'audit'))]</field>
+        <field name="context">{'default_item_type': 'certificate', 'search_default_current': 1}</field>
+        <field name="search_view_id" ref="fp_certification_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No certification yet</p>
+            <p>Record the certifications of the company: FSSC 22000, ISO 22000, HACCP, Organic, Halal...
+               with their number, issuing body, dates, products covered and documents.
+               The responsible person is reminded before expiry, and claims relying on an expired
+               certificate are suspended.</p>
+        </field>
+    </record>
+    <record id="fp_certification_action_view_list" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="fp_certification_view_list"/>
+        <field name="act_window_id" ref="fp_certification_action"/>
+    </record>
+    <record id="fp_certification_action_view_form" model="ir.actions.act_window.view">
+        <field name="sequence">2</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="fp_certification_view_form"/>
+        <field name="act_window_id" ref="fp_certification_action"/>
+    </record>
+
+    <!-- Certification schemes -->
+    <record id="fp_certification_scheme_view_list" model="ir.ui.view">
+        <field name="name">fp.certification.scheme.list</field>
+        <field name="model">fp.certification.scheme</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="owner" optional="show"/>
+                <field name="authority" optional="show"/>
+                <field name="validity_months"/>
+                <field name="reminder_days" optional="show"/>
+                <field name="responsible_id" optional="show" widget="many2one_avatar_user"/>
+                <field name="plant_id" optional="hide"/>
+                <field name="mark_id" optional="show"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="fp_certification_scheme_view_search" model="ir.ui.view">
+        <field name="name">fp.certification.scheme.search</field>
+        <field name="model">fp.certification.scheme</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]"/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+    <record id="fp_certification_scheme_action" model="ir.actions.act_window">
+        <field name="name">Certification Schemes</field>
+        <field name="res_model">fp.certification.scheme</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

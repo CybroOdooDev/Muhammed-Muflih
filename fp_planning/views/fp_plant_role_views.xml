@@ -9,6 +9,7 @@
                 <field name="code"/>
                 <field name="name"/>
                 <field name="color" widget="color_picker"/>
+                <field name="required_certification_ids" widget="many2many_tags" optional="show"/>
                 <field name="employee_count"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
                 <field name="active" optional="hide"/>
@@ -45,6 +46,10 @@
                             <field name="company_id" groups="base.group_multi_company"/>
                             <field name="active" invisible="1"/>
                         </group>
+                    </group>
+                    <group string="Required Certifications">
+                        <field name="required_certification_ids" widget="many2many_tags" nolabel="1"
+                               placeholder="Select certifications required for this role..."/>
                     </group>
                     <group string="Description">
                         <field name="note" nolabel="1" placeholder="Responsibilities for this plant role..."/>

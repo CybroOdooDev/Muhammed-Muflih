@@ -1,0 +1,80 @@
+# Part of Food Processing ERP Suite. See LICENSE file for full copyright and licensing details.
+{
+    'name': 'Food Processing Base',
+    'version': '20.0.1.0.0',
+    'category': 'Manufacturing/Food Processing',
+    'summary': 'Foundation and shared contracts for the Food Processing ERP Suite',
+    'description': """
+Foundation module of the Food Processing ERP Suite (fp_suite).
+
+Every other fp_* module depends on this module only. It holds the shared
+contracts (holds, gates, NCR, cost lines, dashboard cards, section and score providers,
+audit mixin), food masters, regulatory profiles, settings, security groups,
+alerts, expiry automation and the Food Processing app menu structure.
+""",
+    'author': 'Food Processing ERP Suite',
+    'license': 'LGPL-3',
+    # product_expiry is a Community module that owns lot expiry dates and FEFO;
+    # the expiry automation (B13) needs it. It is the only addition to the
+    # product, stock, mail dependency list of the plan.
+    'depends': ['product', 'stock', 'mail', 'product_expiry', 'maintenance'],
+    'data': [
+        'security/fp_security.xml',
+        'security/ir.access.csv',
+        'data/fp_sequence_data.xml',
+        'data/fp_master_data.xml',
+        'data/fp_segregation_data.xml',
+        'data/fp_allergen_data.xml',
+        'data/fp_regulatory_data.xml',
+        'data/fp_stock_data.xml',
+        'data/fp_alert_data.xml',
+        'data/fp_kpi_data.xml',
+        'data/fp_work_shift_data.xml',
+        'data/fp_cron_data.xml',
+        'wizard/fp_reason_wizard_views.xml',
+        'wizard/fp_closure_wizard_views.xml',
+        'views/fp_master_views.xml',
+        'views/fp_regulatory_profile_views.xml',
+        'views/fp_hold_views.xml',
+        'views/fp_ncr_views.xml',
+        'views/fp_capa_views.xml',
+        'views/fp_quality_test_template_views.xml',
+        'views/fp_quality_spec_views.xml',
+        'views/fp_quality_check_views.xml',
+        'views/fp_quality_oos_views.xml',
+        'views/fp_quality_coa_views.xml',
+        'views/fp_quality_trigger_views.xml',
+        'views/stock_picking_views.xml',
+        'views/fp_quality_reporting_views.xml',
+        'views/fp_complaint_views.xml',
+        'views/fp_calibration_views.xml',
+        'views/fp_compliance_item_views.xml',
+        'views/fp_registry_views.xml',
+        'views/fp_alert_views.xml',
+        'views/fp_audit_log_views.xml',
+        'views/product_views.xml',
+        'views/stock_lot_views.xml',
+        'views/res_users_views.xml',
+        'wizard/fp_config_pack_views.xml',
+        'views/res_config_settings_views.xml',
+        'views/fp_production_area_views.xml',
+        'views/fp_production_line_views.xml',
+        'views/fp_work_shift_views.xml',
+        'views/fp_menus.xml',
+        'report/fp_signature_templates.xml',
+        'report/fp_quality_coa_report.xml',
+    ],
+    'assets': {
+        'web.assets_backend': [
+            'fp_base/static/src/dashboard/*',
+            'fp_base/static/src/calibration/*',
+            'fp_base/static/src/scss/fp_background.scss',
+        ],
+        'web.assets_tests': [
+            'fp_base/static/tests/tours/*.js',
+        ],
+    },
+    'installable': True,
+    'application': True,
+    'auto_install': False,
+}

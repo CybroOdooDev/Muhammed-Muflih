@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Certifications and claims: sequence, laboratory parameters and label marks the claims need,
+         certification schemes, claim types, alerts and the daily reassessment. -->
+    <record id="seq_fp_product_claim" model="ir.sequence">
+        <field name="name">Product Claim</field>
+        <field name="code">fp.product.claim</field>
+        <field name="prefix">CLM/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+
+    <record id="mark_sugar_free" model="fp.dietary.mark">
+        <field name="name">Sugar free</field>
+        <field name="code">sugar_free</field>
+        <field name="mark_type">dietary</field>
+    </record>
+    <record id="mark_non_gmo" model="fp.dietary.mark">
+        <field name="name">Non-GMO</field>
+        <field name="code">non_gmo</field>
+        <field name="mark_type">certification</field>
+    </record>
+    <record id="mark_low_fat" model="fp.dietary.mark">
+        <field name="name">Low fat</field>
+        <field name="code">low_fat</field>
+        <field name="mark_type">dietary</field>
+    </record>
+
+    <!-- Certification schemes -->
+    <record id="scheme_fssc22000" model="fp.certification.scheme">
+        <field name="name">FSSC 22000</field>
+        <field name="code">fssc22000</field>
+        <field name="owner">Foundation FSSC</field>
+        <field name="validity_months">36</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="scheme_iso22000" model="fp.certification.scheme">
+        <field name="name">ISO 22000</field>
+        <field name="code">iso22000</field>
+        <field name="owner">ISO</field>
+        <field name="validity_months">36</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="scheme_haccp" model="fp.certification.scheme">
+        <field name="name">HACCP</field>
+        <field name="code">haccp</field>
+        <field name="owner">Codex Alimentarius</field>
+        <field name="validity_months">36</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="scheme_brcgs" model="fp.certification.scheme">
+        <field name="name">BRCGS Food Safety</field>
+        <field name="code">brcgs</field>
+        <field name="owner">BRCGS</field>
+        <field name="validity_months">12</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="scheme_organic" model="fp.certification.scheme">
+        <field name="name">Organic</field>
+        <field name="code">organic</field>
+        <field name="owner">Organic control body</field>
+        <field name="validity_months">12</field>
+        <field name="mark_id" ref="fp_base.mark_organic"/>
+        <field name="sequence">50</field>
+    </record>
+    <record id="scheme_halal" model="fp.certification.scheme">
+        <field name="name">Halal</field>
+        <field name="code">halal</field>
+        <field name="validity_months">12</field>
+        <field name="mark_id" ref="fp_base.mark_halal"/>
+        <field name="sequence">60</field>
+    </record>
+    <record id="scheme_kosher" model="fp.certification.scheme">
+        <field name="name">Kosher</field>
+        <field name="code">kosher</field>
+        <field name="validity_months">12</field>
+        <field name="mark_id" ref="fp_base.mark_kosher"/>
+        <field name="sequence">70</field>
+    </record>
+    <record id="scheme_non_gmo" model="fp.certification.scheme">
+        <field name="name">Non-GMO verification</field>
+        <field name="code">non_gmo</field>
+        <field name="validity_months">12</field>
+        <field name="mark_id" ref="mark_non_gmo"/>
+        <field name="sequence">80</field>
+    </record>
+    <record id="scheme_gluten_free" model="fp.certification.scheme">
+        <field name="name">Gluten-free certification</field>
+        <field name="code">gluten_free</field>
+        <field name="validity_months">12</field>
+        <field name="mark_id" ref="fp_base.mark_gluten_free"/>
+        <field name="sequence">90</field>
+    </record>
+    <record id="scheme_vegan" model="fp.certification.scheme">
+        <field name="name">Vegan certification</field>
+        <field name="code">vegan</field>
+        <field name="validity_months">12</field>
+        <field name="mark_id" ref="fp_base.mark_vegan"/>
+        <field name="sequence">100</field>
+    </record>
+
+    <!-- Claim types -->
+    <record id="claim_type_organic" model="fp.claim.type">
+        <field name="name">Organic</field>
+        <field name="code">organic</field>
+        <field name="category">certification</field>
+        <field name="mark_id" ref="fp_base.mark_organic"/>
+        <field name="requires_certification" eval="True"/>
+        <field name="scheme_ids" eval="[(6, 0, [ref('scheme_organic')])]"/>
+        <field name="review_months">12</field>
+        <field name="sequence">10</field>
+        <field name="description">Needs a valid organic certificate that covers the product.</field>
+    </record>
+    <record id="claim_type_sugar_free" model="fp.claim.type">
+        <field name="name">Sugar-free</field>
+        <field name="code">sugar_free</field>
+        <field name="category">nutrition</field>
+        <field name="mark_id" ref="mark_sugar_free"/>
+        <field name="legal_basis">Not more than 0.5 g of sugars per 100 g or 100 ml</field>
+        <field name="review_months">12</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="claim_type_gluten_free" model="fp.claim.type">
+        <field name="name">Gluten-free</field>
+        <field name="code">gluten_free</field>
+        <field name="category">dietary</field>
+        <field name="mark_id" ref="fp_base.mark_gluten_free"/>
+        <field name="legal_basis">Not more than 20 mg of gluten per kg</field>
+        <field name="review_months">12</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="claim_type_vegan" model="fp.claim.type">
+        <field name="name">Vegan</field>
+        <field name="code">vegan</field>
+        <field name="category">dietary</field>
+        <field name="mark_id" ref="fp_base.mark_vegan"/>
+        <field name="review_months">12</field>
+        <field name="sequence">40</field>
+        <field name="description">Needs supplier declarations that no ingredient or processing aid is of animal origin.</field>
+    </record>
+    <record id="claim_type_halal" model="fp.claim.type">
+        <field name="name">Halal</field>
+        <field name="code">halal</field>
+        <field name="category">certification</field>
+        <field name="mark_id" ref="fp_base.mark_halal"/>
+        <field name="requires_certification" eval="True"/>
+        <field name="scheme_ids" eval="[(6, 0, [ref('scheme_halal')])]"/>
+        <field name="review_months">12</field>
+        <field name="sequence">50</field>
+    </record>
+    <record id="claim_type_kosher" model="fp.claim.type">
+        <field name="name">Kosher</field>
+        <field name="code">kosher</field>
+        <field name="category">certification</field>
+        <field name="mark_id" ref="fp_base.mark_kosher"/>
+        <field name="requires_certification" eval="True"/>
+        <field name="scheme_ids" eval="[(6, 0, [ref('scheme_kosher')])]"/>
+        <field name="review_months">12</field>
+        <field name="sequence">60</field>
+    </record>
+    <record id="claim_type_non_gmo" model="fp.claim.type">
+        <field name="name">Non-GMO</field>
+        <field name="code">non_gmo</field>
+        <field name="category">certification</field>
+        <field name="mark_id" ref="mark_non_gmo"/>
+        <field name="requires_certification" eval="True"/>
+        <field name="scheme_ids" eval="[(6, 0, [ref('scheme_non_gmo')])]"/>
+        <field name="review_months">12</field>
+        <field name="sequence">70</field>
+    </record>
+    <record id="claim_type_low_fat" model="fp.claim.type">
+        <field name="name">Low fat</field>
+        <field name="code">low_fat</field>
+        <field name="category">nutrition</field>
+        <field name="mark_id" ref="mark_low_fat"/>
+        <field name="legal_basis">Not more than 3 g of fat per 100 g</field>
+        <field name="review_months">12</field>
+        <field name="sequence">80</field>
+    </record>
+    <record id="claim_type_vegetarian" model="fp.claim.type">
+        <field name="name">Vegetarian</field>
+        <field name="code">vegetarian</field>
+        <field name="category">dietary</field>
+        <field name="mark_id" ref="fp_base.mark_vegetarian"/>
+        <field name="review_months">12</field>
+        <field name="sequence">35</field>
+        <field name="description">Needs supplier declarations that no ingredient is of meat or fish origin.</field>
+    </record>
+
+    <!-- Alerts -->
+    <record id="alert_claim_submitted" model="fp.alert.event">
+        <field name="name">Claim waiting for review</field>
+        <field name="code">claim_submitted</field>
+        <field name="critical">False</field>
+    </record>
+    <record id="alert_claim_submitted_group_food_safety" model="fp.alert.rule">
+        <field name="event_id" ref="alert_claim_submitted"/>
+        <field name="group_id" ref="fp_safety.group_fp_food_safety"/>
+        <field name="channel">activity</field>
+    </record>
+    <record id="alert_claim_submitted_group_qa_manager" model="fp.alert.rule">
+        <field name="event_id" ref="alert_claim_submitted"/>
+        <field name="group_id" ref="fp_base.group_fp_qa_manager"/>
+        <field name="channel">activity</field>
+    </record>
+    <record id="alert_claim_suspended" model="fp.alert.event">
+        <field name="name">Claim suspended</field>
+        <field name="code">claim_suspended</field>
+        <field name="critical">True</field>
+    </record>
+    <record id="alert_claim_suspended_group_food_safety" model="fp.alert.rule">
+        <field name="event_id" ref="alert_claim_suspended"/>
+        <field name="group_id" ref="fp_safety.group_fp_food_safety"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_claim_suspended_group_fp_manager" model="fp.alert.rule">
+        <field name="event_id" ref="alert_claim_suspended"/>
+        <field name="group_id" ref="fp_base.group_fp_manager"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_claim_review_due" model="fp.alert.event">
+        <field name="name">Claim review due</field>
+        <field name="code">claim_review_due</field>
+        <field name="critical">False</field>
+    </record>
+    <record id="alert_claim_review_due_group_food_safety" model="fp.alert.rule">
+        <field name="event_id" ref="alert_claim_review_due"/>
+        <field name="group_id" ref="fp_safety.group_fp_food_safety"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_claim_review_due_group_qa_manager" model="fp.alert.rule">
+        <field name="event_id" ref="alert_claim_review_due"/>
+        <field name="group_id" ref="fp_base.group_fp_qa_manager"/>
+        <field name="channel">both</field>
+    </record>
+
+    <record id="ir_cron_fp_reassess_claims" model="ir.cron">
+        <field name="name">Food Processing: reassess product claims</field>
+        <field name="model_id" ref="model_fp_product_claim"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_fp_reassess_claims()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+</odoo>
