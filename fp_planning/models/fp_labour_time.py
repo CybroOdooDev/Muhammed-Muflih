@@ -1,0 +1,230 @@
+# Part of Food Processing ERP Suite. See LICENSE file for full copyright and licensing details.
+import pytz
+
+from odoo import api, fields, models
+
+
+class FpLabourTime(models.Model):
+    """Worker-hours logged against a manufacturing order and process stage."""
+
+    _name = 'fp.labour.time'
+    _description = 'Labour Time per Order and Stage'
+    _order = 'date desc, order_id, stage_id, employee_id, id'
+    _check_company_auto = True
+
+    date = fields.Date(
+        string='Date',
+        required=True,
+        default=fields.Date.context_today,
+        index=True,
+    )
+    shift_id = fields.Many2one(
+        'fp.work.shift',
+        string='Shift',
+        index=True,
+        domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]",
+    )
+    line_id = fields.Many2one(
+        'fp.production.line',
+        string='Production Line',
+        index=True,
+        check_company=True,
+    )
+    order_id = fields.Many2one(
+        'mrp.production',
+        string='Manufacturing Order',
+        required=True,
+        index=True,
+        ondelete='cascade',
+        check_company=True,
+    )
+    stage_id = fields.Many2one(
+        'fp.process.stage',
+        string='Stage',
+        index=True,
+        ondelete='set null',
+        domain="[('order_id', '=', order_id)]",
+    )
+    employee_id = fields.Many2one(
+        'hr.employee',
+        string='Employee',
+        required=True,
+        index=True,
+        check_company=True,
+    )
+    role_id = fields.Many2one(
+        'fp.plant.role',
+        string='Plant Role',
+        index=True,
+    )
+    hours = fields.Float(
+        string='Hours',
+        required=True,
+        default=0.0,
+        help="Actual worker-hours spent on this order and stage (editable).",
+    )
+    note = fields.Char(string='Note')
+    company_id = fields.Many2one(
+        'res.company',
+        required=True,
+        index=True,
+        default=lambda self: self.env.company,
+    )
+
+    @api.onchange('employee_id')
+    def _onchange_employee_id(self):
+        if self.employee_id:
+            if not self.role_id and self.employee_id.fp_plant_role_id:
+                self.role_id = self.employee_id.fp_plant_role_id
+            if not self.shift_id and self.employee_id.fp_shift_id:
+                self.shift_id = self.employee_id.fp_shift_id
+
+    @api.onchange('stage_id')
+    def _onchange_stage_id(self):
+        if self.stage_id:
+            if self.stage_id.order_id:
+                self.order_id = self.stage_id.order_id
+            if self.stage_id.line_id:
+                self.line_id = self.stage_id.line_id
+            if not self.hours:
+                minutes = self.stage_id.duration or self.stage_id.expected_duration
+                self.hours = round(minutes / 60.0, 2) if minutes else 0.0
+
+    @api.onchange('order_id')
+    def _onchange_order_id(self):
+        if self.order_id and not self.line_id and self.order_id.fp_line_id:
+            self.line_id = self.order_id.fp_line_id
+
+
+class FpProcessStage(models.Model):
+    _inherit = 'fp.process.stage'
+
+    labour_time_ids = fields.One2many('fp.labour.time', 'stage_id', string='Labour Time')
+    labour_hours = fields.Float(
+        string='Labour Hours',
+        compute='_compute_labour_hours',
+    )
+
+    @api.depends('labour_time_ids.hours')
+    def _compute_labour_hours(self):
+        for stage in self:
+            stage.labour_hours = sum(stage.labour_time_ids.mapped('hours'))
+
+    def _fp_create_labour_from_crew(self):
+        """Create labour time rows from the active line crew using stage duration."""
+        Labour = self.env['fp.labour.time'].sudo()
+        Assignment = self.env['fp.line.assignment'].sudo()
+        tz = pytz.timezone(self.env.user.tz or 'UTC')
+        created = Labour
+        for stage in self:
+            if not stage.line_id:
+                continue
+            ref_dt = stage.date_start or fields.Datetime.now()
+            mo_shift = stage.order_id.fp_work_shift_id
+            if mo_shift:
+                shift, day = mo_shift, fields.Date.context_today(self)
+            else:
+                shift, day = self.env['fp.work.shift']._fp_current(now=ref_dt, tz=tz)
+            domain = [
+                ('line_id', '=', stage.line_id.id),
+                ('date', '=', day),
+                ('company_id', '=', stage.company_id.id),
+                ('state', 'in', ('confirmed', 'done')),
+            ]
+            if shift:
+                domain.append(('shift_id', '=', shift.id))
+            assignment = Assignment.search(domain, limit=1)
+            if not assignment or not assignment.crew_ids:
+                continue
+            minutes = stage.duration or stage.expected_duration
+            hours = round(minutes / 60.0, 2) if minutes else 0.0
+            existing_emp_ids = set(Labour.search([
+                ('order_id', '=', stage.order_id.id),
+                ('stage_id', '=', stage.id),
+            ]).mapped('employee_id').ids)
+            vals = []
+            for member in assignment.crew_ids:
+                if member.employee_id.id in existing_emp_ids:
+                    continue
+                vals.append({
+                    'date': assignment.date,
+                    'shift_id': assignment.shift_id.id,
+                    'line_id': stage.line_id.id,
+                    'order_id': stage.order_id.id,
+                    'stage_id': stage.id,
+                    'employee_id': member.employee_id.id,
+                    'role_id': (member.role_id or member.employee_id.fp_plant_role_id).id or False,
+                    'hours': hours,
+                    'company_id': stage.company_id.id,
+                })
+                existing_emp_ids.add(member.employee_id.id)
+            if vals:
+                created |= Labour.create(vals)
+        return created
+
+    def action_complete(self):
+        res = super().action_complete()
+        self.filtered(lambda s: s.state == 'done')._fp_create_labour_from_crew()
+        return res
+
+    def action_view_labour_time(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': self.env._('Labour Time - %s', self.display_name),
+            'res_model': 'fp.labour.time',
+            'view_mode': 'list,form,pivot',
+            'domain': [('stage_id', '=', self.id)],
+            'context': {
+                'default_order_id': self.order_id.id,
+                'default_stage_id': self.id,
+                'default_line_id': self.line_id.id,
+            },
+        }
+
+
+class MrpProduction(models.Model):
+    _inherit = 'mrp.production'
+
+    fp_work_shift_id = fields.Many2one(
+        'fp.work.shift',
+        string='Shift',
+        index=True,
+        tracking=True,
+        domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]",
+        help="Work shift running this order. Auto-filled from the current clock shift when a "
+             "production line is selected; can be changed manually.",
+    )
+    fp_labour_time_ids = fields.One2many('fp.labour.time', 'order_id', string='Labour Time')
+    fp_labour_hours = fields.Float(
+        string='Labour Hours',
+        compute='_compute_fp_labour_hours',
+    )
+
+    @api.onchange('fp_line_id')
+    def _onchange_fp_line_id_set_work_shift(self):
+        if self.fp_line_id and not self.fp_work_shift_id:
+            tz = pytz.timezone(self.env.user.tz or 'UTC')
+            shift, _day = self.env['fp.work.shift'].sudo()._fp_current(tz=tz)
+            if shift:
+                self.fp_work_shift_id = shift
+
+    @api.depends('fp_labour_time_ids.hours')
+    def _compute_fp_labour_hours(self):
+        for order in self:
+            order.fp_labour_hours = sum(order.fp_labour_time_ids.mapped('hours'))
+
+    def action_view_fp_labour_time(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': self.env._('Labour Time - %s', self.name),
+            'res_model': 'fp.labour.time',
+            'view_mode': 'list,form,pivot',
+            'domain': [('order_id', '=', self.id)],
+            'context': {
+                'default_order_id': self.id,
+                'default_line_id': self.fp_line_id.id,
+            },
+        }
+

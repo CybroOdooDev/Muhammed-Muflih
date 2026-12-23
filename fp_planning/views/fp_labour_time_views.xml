@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_labour_time_view_list" model="ir.ui.view">
+        <field name="name">fp.labour.time.list</field>
+        <field name="model">fp.labour.time</field>
+        <field name="arch" type="xml">
+            <list string="Labour Time" editable="bottom">
+                <field name="date"/>
+                <field name="shift_id"/>
+                <field name="line_id"/>
+                <field name="order_id"/>
+                <field name="stage_id"/>
+                <field name="employee_id"/>
+                <field name="role_id"/>
+                <field name="hours" widget="float_time" sum="Total Hours"/>
+                <field name="note" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_labour_time_view_form" model="ir.ui.view">
+        <field name="name">fp.labour.time.form</field>
+        <field name="model">fp.labour.time</field>
+        <field name="arch" type="xml">
+            <form string="Labour Time">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="date"/>
+                            <field name="shift_id"/>
+                            <field name="line_id"/>
+                            <field name="order_id"/>
+                            <field name="stage_id"/>
+                        </group>
+                        <group>
+                            <field name="employee_id"/>
+                            <field name="role_id"/>
+                            <field name="hours" widget="float_time"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="note" placeholder="Optional note..."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_labour_time_view_pivot" model="ir.ui.view">
+        <field name="name">fp.labour.time.pivot</field>
+        <field name="model">fp.labour.time</field>
+        <field name="arch" type="xml">
+            <pivot string="Labour Time Analysis">
+                <field name="order_id" type="row"/>
+                <field name="stage_id" type="row"/>
+                <field name="employee_id" type="col"/>
+                <field name="hours" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="fp_labour_time_view_search" model="ir.ui.view">
+        <field name="name">fp.labour.time.search</field>
+        <field name="model">fp.labour.time</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="order_id"/>
+                <field name="stage_id"/>
+                <field name="employee_id"/>
+                <field name="line_id"/>
+                <field name="shift_id"/>
+                <group>
+                    <filter name="group_order" string="Manufacturing Order" context="{'group_by': 'order_id'}"/>
+                    <filter name="group_stage" string="Stage" context="{'group_by': 'stage_id'}"/>
+                    <filter name="group_employee" string="Employee" context="{'group_by': 'employee_id'}"/>
+                    <filter name="group_line" string="Production Line" context="{'group_by': 'line_id'}"/>
+                    <filter name="group_shift" string="Shift" context="{'group_by': 'shift_id'}"/>
+                    <filter name="group_date" string="Date" context="{'group_by': 'date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_labour_time_action" model="ir.actions.act_window">
+        <field name="name">Labour Time</field>
+        <field name="res_model">fp.labour.time</field>
+        <field name="view_mode">list,pivot,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No labour time logged yet
+            </p>
+            <p>
+                Labour hours are logged automatically when a process stage completes using the
+                confirmed line crew, or you can add and edit entries here manually.
+            </p>
+        </field>
+    </record>
+
+    <!-- Smart button on Process Stage form -->
+    <record id="fp_process_stage_view_form_fp_planning_labour" model="ir.ui.view">
+        <field name="name">fp.process.stage.form.fp.planning.labour</field>
+        <field name="model">fp.process.stage</field>
+        <field name="inherit_id" ref="fp_production.fp_process_stage_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_labour_time" type="object"
+                        class="oe_stat_button" icon="schedule"
+                        invisible="not labour_hours">
+                    <div class="o_stat_info">
+                        <span class="o_stat_value"><field name="labour_hours" widget="float_time"/></span>
+                        <span class="o_stat_text">Labour Hrs</span>
+                    </div>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Smart button and dynamic Work Shift on Manufacturing Order form -->
+    <record id="mrp_production_view_form_fp_planning_labour" model="ir.ui.view">
+        <field name="name">mrp.production.form.fp.planning.labour</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='fp_shift']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='fp_shift']" position="after">
+                <field name="fp_work_shift_id" readonly="state in ('done', 'cancel')" options="{'no_create': True}"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_fp_labour_time" type="object"
+                        class="oe_stat_button" icon="schedule"
+                        groups="fp_base.group_fp_user">
+                    <div class="o_stat_info">
+                        <span class="o_stat_value"><field name="fp_labour_hours" widget="float_time"/></span>
+                        <span class="o_stat_text">Labour Hrs</span>
+                    </div>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -23,7 +23,7 @@ Phase 2:
 """,
     'author': 'Food Processing ERP Suite',
     'license': 'LGPL-3',
-    'depends': ['fp_base', 'hr', 'hr_skills'],
+    'depends': ['fp_base', 'hr', 'hr_skills', 'hr_holidays', 'fp_production'],
     'data': [
         'security/fp_planning_security.xml',
         'security/ir.access.csv',
@@ -35,7 +35,11 @@ Phase 2:
         'views/hr_employee_views.xml',
         'views/fp_shift_roster_views.xml',
         'views/fp_line_assignment_views.xml',
+        'views/fp_labour_time_views.xml',
+        'views/fp_shift_handover_views.xml',
         'views/fp_cert_matrix_views.xml',
+        'views/fp_training_views.xml',
+        'views/res_config_settings_views.xml',
         'views/fp_planning_menus.xml',
     ],
     'assets': {

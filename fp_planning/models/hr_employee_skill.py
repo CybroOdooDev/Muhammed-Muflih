@@ -11,7 +11,7 @@ class HrEmployeeSkill(models.Model):
         ('valid', 'Valid'),
         ('expiring_soon', 'Expiring Soon'),
         ('expired', 'Expired'),
-    ], string='Cert Status', compute='_compute_fp_cert_status')
+    ], string='Certification Status', compute='_compute_fp_cert_status')
 
     @api.depends('valid_to', 'is_certification')
     def _compute_fp_cert_status(self):

@@ -28,6 +28,20 @@
               sequence="30"
               groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
 
+    <menuitem id="menu_fp_labour_time"
+              name="Labour Time"
+              parent="menu_fp_planning_root"
+              action="fp_labour_time_action"
+              sequence="35"
+              groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
+
+    <menuitem id="menu_fp_shift_handover"
+              name="Shift Handover"
+              parent="menu_fp_planning_root"
+              action="fp_shift_handover_action"
+              sequence="38"
+              groups="fp_planning.group_fp_planning_handover"/>
+
     <menuitem id="menu_fp_my_shifts"
               name="My Shifts"
               parent="menu_fp_planning_root"
@@ -40,7 +54,27 @@
               parent="menu_fp_planning_root"
               action="fp_cert_matrix_action"
               sequence="45"
-              groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
+              groups="fp_planning.group_fp_planning_certifications"/>
+
+    <menuitem id="menu_fp_training_root"
+              name="Training"
+              parent="menu_fp_planning_root"
+              sequence="70"
+              groups="fp_planning.group_fp_planning_training"/>
+
+    <menuitem id="menu_fp_training_sessions"
+              name="Training Sessions"
+              parent="menu_fp_training_root"
+              action="fp_training_session_action"
+              sequence="10"
+              groups="fp_planning.group_fp_planning_training"/>
+
+    <menuitem id="menu_fp_training_plans"
+              name="Training Plans"
+              parent="menu_fp_training_root"
+              action="fp_training_plan_action"
+              sequence="20"
+              groups="fp_planning.group_fp_planning_training"/>
 
     <menuitem id="menu_fp_plant_roles"
               name="Plant Roles"

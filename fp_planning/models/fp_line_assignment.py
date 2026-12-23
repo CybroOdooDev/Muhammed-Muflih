@@ -207,7 +207,7 @@ class FpLineAssignmentLine(models.Model):
         ('missing', 'Missing'),
         ('expired', 'Expired'),
         ('na', 'N/A'),
-    ], string='Cert Status', compute='_compute_cert_status')
+    ], string='Certification Status', compute='_compute_cert_status')
     hygiene_status = fields.Selection([
         ('cleared', 'Cleared'),
         ('draft', 'To Do'),
@@ -318,6 +318,20 @@ class FpLineAssignmentLine(models.Model):
                     status=label,
                     date=rec.date,
                     shift=rec.shift_id.display_name,
+                ))
+            # Block if on approved Time Off (hr.leave) on this date
+            approved_leave = self.env['hr.leave'].sudo().search([
+                ('employee_id', '=', rec.employee_id.id),
+                ('state', '=', 'validate'),
+                ('request_date_from', '<=', rec.date),
+                ('request_date_to', '>=', rec.date),
+            ], limit=1)
+            if approved_leave:
+                raise ValidationError(self.env._(
+                    "%(employee)s has approved Time Off (%(leave_type)s) on %(date)s and cannot be assigned to a line.",
+                    employee=rec.employee_id.display_name,
+                    leave_type=approved_leave.holiday_status_id.name or self.env._('Time Off'),
+                    date=rec.date,
                 ))
             # Block double-booking on another production line for the same date & shift
             other = self.search([

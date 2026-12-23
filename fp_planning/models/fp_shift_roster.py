@@ -67,6 +67,14 @@ class FpShiftRoster(models.Model):
         tracking=True,
         help="Reason entered when this shift was marked as Leave.",
     )
+    hr_leave_id = fields.Many2one(
+        'hr.leave',
+        string='Time Off Request',
+        readonly=True,
+        ondelete='set null',
+        copy=False,
+        help="Linked Time Off request when this shift was automatically marked as Leave.",
+    )
     company_id = fields.Many2one(
         'res.company',
         required=True,
@@ -183,7 +191,7 @@ class FpShiftRoster(models.Model):
         drafts.write({'state': 'published'})
 
     def action_set_draft(self):
-        self.write({'state': 'draft', 'leave_reason': False})
+        self.write({'state': 'draft', 'leave_reason': False, 'hr_leave_id': False})
 
     def action_open_leave_wizard(self):
         return {

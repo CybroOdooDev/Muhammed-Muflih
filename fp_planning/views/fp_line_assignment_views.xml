@@ -104,7 +104,7 @@
                                            decoration-info="roster_state == 'draft'"
                                            decoration-warning="roster_state == 'not_scheduled'"
                                            decoration-danger="roster_state == 'leave'"/>
-                                    <field name="cert_status" widget="badge"
+                                    <field name="cert_status" string="Certification Status" widget="badge"
                                            decoration-success="cert_status == 'ok'"
                                            decoration-warning="cert_status == 'missing'"
                                            decoration-danger="cert_status == 'expired'"

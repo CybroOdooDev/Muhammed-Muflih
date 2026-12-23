@@ -90,6 +90,7 @@
                         </group>
                     </group>
                     <group>
+                        <field name="hr_leave_id" readonly="1" invisible="not hr_leave_id"/>
                         <field name="leave_reason" readonly="1" invisible="state != 'leave'"/>
                         <field name="note" placeholder="Optional note (e.g. cover shift, half day)..."/>
                     </group>
