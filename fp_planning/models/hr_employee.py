@@ -38,7 +38,7 @@ class HrEmployee(models.Model):
         help="Where the worker usually works. Choosing an area fills its plant.",
     )
     fp_production_line_id = fields.Many2one(
-        'fp.production.line',
+        'mrp.workcenter',
         string='Production Line',
         groups='hr.group_hr_user,fp_base.group_fp_user',
         domain="[('area_id', '=', fp_production_area_id)] if fp_production_area_id else "
@@ -86,4 +86,4 @@ class HrEmployeePublic(models.Model):
     fp_shift_id = fields.Many2one('fp.work.shift', string='Usual Shift', readonly=True)
     fp_plant_id = fields.Many2one('stock.warehouse', string='Plant', readonly=True)
     fp_production_area_id = fields.Many2one('fp.production.area', string='Production Area', readonly=True)
-    fp_production_line_id = fields.Many2one('fp.production.line', string='Production Line', readonly=True)
+    fp_production_line_id = fields.Many2one('mrp.workcenter', string='Production Line', readonly=True)

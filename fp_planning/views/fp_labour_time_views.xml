@@ -10,11 +10,24 @@
                 <field name="line_id"/>
                 <field name="order_id"/>
                 <field name="stage_id"/>
+                <field name="completed_by_id" optional="show"/>
+                <field name="completed_on" optional="hide"/>
                 <field name="employee_id"/>
                 <field name="role_id"/>
-                <field name="hours" widget="float_time" sum="Total Hours"/>
+                <field name="timer_start" column_invisible="1"/>
+                <field name="is_timer_running" widget="boolean" optional="show"/>
+                <field name="hours" widget="float_time" options="{'show_seconds': True}" sum="Total Hours"/>
+                <button name="action_start_timer" string="Start" type="object"
+                        class="btn-link"
+                        invisible="is_timer_running or stage_state != 'in_progress'"/>
+                <button name="action_pause_timer" string="Pause" type="object"
+                        class="btn-link text-warning"
+                        invisible="not is_timer_running"/>
                 <field name="note" optional="show"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="stage_state" widget="badge" optional="show"
+                       decoration-info="stage_state == 'in_progress'"
+                       decoration-success="stage_state == 'done'"/>
             </list>
         </field>
     </record>
@@ -24,6 +37,16 @@
         <field name="model">fp.labour.time</field>
         <field name="arch" type="xml">
             <form string="Labour Time">
+                <header>
+                    <button name="action_start_timer" string="Start Timer" type="object"
+                            class="btn-primary"
+                            invisible="is_timer_running or stage_state != 'in_progress'"/>
+                    <button name="action_pause_timer" string="Pause Timer" type="object"
+                            class="btn-warning" invisible="not is_timer_running"/>
+                    <field name="is_timer_running" invisible="1"/>
+                    <field name="timer_start" invisible="1"/>
+                    <field name="stage_state" widget="statusbar"/>
+                </header>
                 <sheet>
                     <group>
                         <group>
@@ -36,15 +59,83 @@
                         <group>
                             <field name="employee_id"/>
                             <field name="role_id"/>
-                            <field name="hours" widget="float_time"/>
+                            <field name="hours" widget="float_time" options="{'show_seconds': True}"/>
+                            <field name="completed_by_id" invisible="stage_state != 'done'"/>
+                            <field name="completed_on" invisible="stage_state != 'done'"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                     </group>
                     <group>
                         <field name="note" placeholder="Optional note..."/>
                     </group>
+                    <notebook>
+                        <page string="Time History" name="history">
+                            <field name="log_ids">
+                                <list editable="bottom">
+                                    <field name="date_start"/>
+                                    <field name="date_end"/>
+                                    <field name="duration" widget="float_time" options="{'show_seconds': True}" sum="Total Logged"/>
+                                    <field name="user_id"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
                 </sheet>
             </form>
+        </field>
+    </record>
+
+    <record id="fp_labour_time_view_kanban" model="ir.ui.view">
+        <field name="name">fp.labour.time.kanban</field>
+        <field name="model">fp.labour.time</field>
+        <field name="arch" type="xml">
+            <kanban string="Operations" create="0" group_create="0">
+                <field name="order_id"/>
+                <field name="product_id"/>
+                <field name="stage_id"/>
+                <field name="stage_state"/>
+                <field name="employee_id"/>
+                <field name="line_id"/>
+                <field name="completed_by_id"/>
+                <field name="timer_start"/>
+                <field name="is_timer_running"/>
+                <field name="hours"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between align-items-start mb-1">
+                            <strong class="o_kanban_record_title"><field name="stage_id"/></strong>
+                            <field name="stage_state" widget="badge"
+                                   decoration-info="stage_state == 'in_progress'"
+                                   decoration-success="stage_state == 'done'"/>
+                        </div>
+                        <div class="text-muted small mb-2">
+                            <field name="order_id"/> · <field name="product_id"/>
+                        </div>
+                        <div class="text-muted small mb-2" invisible="stage_state != 'done'">
+                            Completed by: <field name="completed_by_id"/>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
+                            <div>
+                                <span class="text-muted small me-1">Time:</span>
+                                <field name="hours" widget="fp_live_timer"/>
+                            </div>
+                            <div>
+                                <button name="action_start_timer" type="object"
+                                        class="btn btn-sm btn-primary"
+                                        invisible="is_timer_running or stage_state != 'in_progress'">
+                                    Start
+                                </button>
+                                <button name="action_pause_timer" type="object"
+                                        class="btn btn-sm btn-warning"
+                                        invisible="not is_timer_running">
+                                    Pause
+                                </button>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
         </field>
     </record>
 
@@ -71,6 +162,8 @@
                 <field name="employee_id"/>
                 <field name="line_id"/>
                 <field name="shift_id"/>
+                <filter name="in_progress" string="In Progress" domain="[('stage_state', '=', 'in_progress')]"/>
+                <filter name="done" string="Done" domain="[('stage_state', '=', 'done')]"/>
                 <group>
                     <filter name="group_order" string="Manufacturing Order" context="{'group_by': 'order_id'}"/>
                     <filter name="group_stage" string="Stage" context="{'group_by': 'stage_id'}"/>
@@ -86,7 +179,7 @@
     <record id="fp_labour_time_action" model="ir.actions.act_window">
         <field name="name">Labour Time</field>
         <field name="res_model">fp.labour.time</field>
-        <field name="view_mode">list,pivot,form</field>
+        <field name="view_mode">list,kanban,pivot,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 No labour time logged yet
@@ -109,7 +202,7 @@
                         class="oe_stat_button" icon="schedule"
                         invisible="not labour_hours">
                     <div class="o_stat_info">
-                        <span class="o_stat_value"><field name="labour_hours" widget="float_time"/></span>
+                        <span class="o_stat_value"><field name="labour_hours" widget="float_time" options="{'show_seconds': True}"/></span>
                         <span class="o_stat_text">Labour Hrs</span>
                     </div>
                 </button>
@@ -134,7 +227,7 @@
                         class="oe_stat_button" icon="schedule"
                         groups="fp_base.group_fp_user">
                     <div class="o_stat_info">
-                        <span class="o_stat_value"><field name="fp_labour_hours" widget="float_time"/></span>
+                        <span class="o_stat_value"><field name="fp_labour_hours" widget="float_time" options="{'show_seconds': True}"/></span>
                         <span class="o_stat_text">Labour Hrs</span>
                     </div>
                 </button>

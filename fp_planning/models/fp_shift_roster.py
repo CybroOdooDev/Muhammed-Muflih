@@ -85,6 +85,34 @@ class FpShiftRoster(models.Model):
         string='Certification Warning',
         compute='_compute_cert_warning',
     )
+    leave_warning = fields.Text(
+        string='Pending Time Off Warning',
+        compute='_compute_leave_warning',
+    )
+    line_id = fields.Many2one(
+        'mrp.workcenter',
+        string='Production Line',
+        compute='_compute_line_id',
+        help="Production line this employee is assigned to for this date and shift.",
+    )
+    stage_count = fields.Integer(
+        string='Operations',
+        compute='_compute_stage_count',
+    )
+    labour_time_ids = fields.One2many(
+        'fp.labour.time',
+        string='Operation Time',
+        compute='_compute_operation_labour',
+    )
+    timer_start = fields.Datetime(
+        string='Timer Started',
+        compute='_compute_operation_labour',
+    )
+    worked_hours = fields.Float(
+        string='Worked Hours',
+        compute='_compute_operation_labour',
+        help="Total operation hours worked on this shift (live from Operations).",
+    )
     note = fields.Char(string='Note')
 
     @api.depends('employee_id.name', 'date', 'shift_id.name', 'state')
@@ -139,6 +167,138 @@ class FpShiftRoster(models.Model):
             else:
                 rec.cert_warning = False
 
+    @api.depends('employee_id', 'date', 'state')
+    def _compute_leave_warning(self):
+        Leave = self.env['hr.leave'].sudo()
+        for rec in self:
+            if rec.state not in ('draft', 'published') or not (rec.employee_id and rec.date):
+                rec.leave_warning = False
+                continue
+            pending = Leave.search([
+                ('employee_id', '=', rec.employee_id.id),
+                ('state', 'in', ('confirm', 'validate1')),
+                ('request_date_from', '<=', rec.date),
+                ('request_date_to', '>=', rec.date),
+            ], limit=1)
+            if pending:
+                leave_type = pending.work_entry_type_id.name or self.env._('Time Off')
+                rec.leave_warning = self.env._(
+                    "Pending Time Off request waiting for approval: %(leave_type)s (%(date)s).",
+                    leave_type=leave_type,
+                    date=rec.date,
+                )
+            else:
+                rec.leave_warning = False
+
+    @api.depends('employee_id', 'date', 'shift_id', 'company_id')
+    def _compute_line_id(self):
+        LineCrew = self.env['fp.line.assignment.line'].sudo()
+        for rec in self:
+            if not (rec.employee_id and rec.date and rec.shift_id):
+                rec.line_id = False
+                continue
+            crew = LineCrew.search([
+                ('employee_id', '=', rec.employee_id.id),
+                ('date', '=', rec.date),
+                ('shift_id', '=', rec.shift_id.id),
+                ('company_id', '=', rec.company_id.id),
+            ], limit=1)
+            rec.line_id = crew.assignment_id.line_id if crew else False
+
+    def _fp_get_line_stages(self):
+        self.ensure_one()
+        if not self.line_id or self.state == 'leave':
+            return self.env['fp.process.stage']
+        domain = [
+            ('workcenter_id', '=', self.line_id.id),
+            ('state', '=', 'in_progress'),
+            ('order_id.state', 'in', ('confirmed', 'progress', 'to_close')),
+        ]
+        if self.shift_id:
+            domain.extend([
+                '|',
+                ('order_id.fp_work_shift_id', '=', self.shift_id.id),
+                ('order_id.fp_work_shift_id', '=', False),
+            ])
+        return self.env['fp.process.stage'].sudo().search(domain)
+
+    @api.depends('line_id', 'shift_id', 'state')
+    def _compute_stage_count(self):
+        for rec in self:
+            rec.stage_count = len(rec._fp_get_line_stages())
+
+    @api.depends('employee_id', 'date', 'shift_id', 'company_id')
+    def _compute_operation_labour(self):
+        Labour = self.env['fp.labour.time'].sudo()
+        for rec in self:
+            if not (rec.employee_id and rec.date and rec.shift_id):
+                rec.labour_time_ids = Labour
+                rec.worked_hours = 0.0
+                rec.timer_start = False
+                continue
+            rows = Labour.search([
+                ('employee_id', '=', rec.employee_id.id),
+                ('date', '=', rec.date),
+                ('shift_id', '=', rec.shift_id.id),
+                ('company_id', '=', rec.company_id.id),
+            ])
+            running = rows.filtered('timer_start')[:1]
+            rec.labour_time_ids = rows
+            rec.worked_hours = sum(rows.mapped('hours'))
+            rec.timer_start = running.timer_start if running else False
+
+    def action_open_stage_kanban(self):
+        self.ensure_one()
+        stages = self._fp_get_line_stages()
+        Labour = self.env['fp.labour.time'].sudo()
+        existing = {
+            row.stage_id.id: row.id
+            for row in Labour.search([
+                ('employee_id', '=', self.employee_id.id),
+                ('date', '=', self.date),
+                ('shift_id', '=', self.shift_id.id),
+                ('stage_id', 'in', stages.ids),
+            ])
+        }
+        vals = []
+        for stage in stages:
+            if stage.id in existing:
+                continue
+            vals.append({
+                'date': self.date,
+                'shift_id': self.shift_id.id,
+                'line_id': self.line_id.id,
+                'order_id': stage.order_id.id,
+                'stage_id': stage.id,
+                'employee_id': self.employee_id.id,
+                'role_id': (self.role_id or self.employee_id.fp_plant_role_id).id or False,
+                'hours': 0.0,
+                'company_id': self.company_id.id,
+            })
+        if vals:
+            Labour.create(vals)
+        return {
+            'type': 'ir.actions.act_window',
+            'name': self.env._('Operations - %s', self.line_id.display_name),
+            'res_model': 'fp.labour.time',
+            'view_mode': 'kanban,list,form',
+            'domain': [
+                ('employee_id', '=', self.employee_id.id),
+                ('date', '=', self.date),
+                ('shift_id', '=', self.shift_id.id),
+                ('line_id', '=', self.line_id.id),
+                ('stage_id', '!=', False),
+            ],
+            'context': {
+                'create': 0,
+                'search_default_in_progress': 1,
+                'default_employee_id': self.employee_id.id,
+                'default_date': self.date,
+                'default_shift_id': self.shift_id.id,
+                'default_line_id': self.line_id.id,
+            },
+        }
+
     @api.onchange('employee_id')
     def _onchange_employee_id(self):
         if self.employee_id:
@@ -155,6 +315,27 @@ class FpShiftRoster(models.Model):
                     "%(employee)s is not eligible for floor work. "
                     "Enable 'Eligible for Floor Work' on the employee's Planning / Food Safety tab or mark them Leave.",
                     employee=rec.employee_id.display_name,
+                ))
+
+    @api.constrains('employee_id', 'date', 'state')
+    def _check_approved_time_off(self):
+        Leave = self.env['hr.leave'].sudo()
+        for rec in self:
+            if rec.state not in ('draft', 'published') or not (rec.employee_id and rec.date):
+                continue
+            approved = Leave.search([
+                ('employee_id', '=', rec.employee_id.id),
+                ('state', '=', 'validate'),
+                ('request_date_from', '<=', rec.date),
+                ('request_date_to', '>=', rec.date),
+            ], limit=1)
+            if approved:
+                leave_type = approved.work_entry_type_id.name or self.env._('Time Off')
+                raise ValidationError(self.env._(
+                    "%(employee)s has approved Time Off (%(leave_type)s) on %(date)s and cannot be scheduled for a shift.",
+                    employee=rec.employee_id.display_name,
+                    leave_type=leave_type,
+                    date=rec.date,
                 ))
 
     @api.constrains('employee_id', 'date', 'shift_id', 'state', 'start_datetime', 'end_datetime')
@@ -192,18 +373,6 @@ class FpShiftRoster(models.Model):
 
     def action_set_draft(self):
         self.write({'state': 'draft', 'leave_reason': False, 'hr_leave_id': False})
-
-    def action_open_leave_wizard(self):
-        return {
-            'type': 'ir.actions.act_window',
-            'name': self.env._('Mark as Leave'),
-            'res_model': 'fp.shift.leave.wizard',
-            'view_mode': 'form',
-            'target': 'new',
-            'context': {
-                'default_roster_ids': [(6, 0, self.ids)],
-            },
-        }
 
     @api.model
     def action_publish_range(self, date_from, date_to):

@@ -25,13 +25,13 @@ class FpGateCheck(models.AbstractModel):
         failures = super()._fp_gate_rules(event, record)
         if event != 'stage_start' or not record or record._name != 'fp.process.stage':
             return failures
-        if 'fp.prework.check' not in self.env or not record.line_id:
+        if 'fp.prework.check' not in self.env or not record.workcenter_id:
             return failures
         shift, today = self._fp_resolve_shift_and_date(record)
         if not shift:
             return failures
         assignment = self.env['fp.line.assignment'].sudo().search([
-            ('line_id', '=', record.line_id.id),
+            ('line_id', '=', record.workcenter_id.id),
             ('date', '=', today),
             ('shift_id', '=', shift.id),
             ('company_id', '=', record.company_id.id),

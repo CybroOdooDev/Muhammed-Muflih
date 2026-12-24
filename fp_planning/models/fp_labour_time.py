@@ -2,6 +2,7 @@
 import pytz
 
 from odoo import api, fields, models
+from odoo.exceptions import UserError, ValidationError
 
 
 class FpLabourTime(models.Model):
@@ -25,7 +26,7 @@ class FpLabourTime(models.Model):
         domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]",
     )
     line_id = fields.Many2one(
-        'fp.production.line',
+        'mrp.workcenter',
         string='Production Line',
         index=True,
         check_company=True,
@@ -63,6 +64,32 @@ class FpLabourTime(models.Model):
         default=0.0,
         help="Actual worker-hours spent on this order and stage (editable).",
     )
+    timer_start = fields.Datetime(
+        string='Timer Started',
+        readonly=True,
+        copy=False,
+    )
+    is_timer_running = fields.Boolean(
+        string='Running',
+        compute='_compute_is_timer_running',
+    )
+    product_id = fields.Many2one(related='order_id.product_id', string='Product')
+    stage_state = fields.Selection(related='stage_id.state', string='Operation Status')
+    completed_by_id = fields.Many2one(
+        related='stage_id.done_by_id',
+        string='Completed By',
+        store=True,
+    )
+    completed_on = fields.Datetime(
+        related='stage_id.date_end',
+        string='Completed On',
+        store=True,
+    )
+    log_ids = fields.One2many(
+        'fp.labour.time.log',
+        'labour_id',
+        string='Time History',
+    )
     note = fields.Char(string='Note')
     company_id = fields.Many2one(
         'res.company',
@@ -70,6 +97,71 @@ class FpLabourTime(models.Model):
         index=True,
         default=lambda self: self.env.company,
     )
+
+    @api.depends('timer_start')
+    def _compute_is_timer_running(self):
+        for rec in self:
+            rec.is_timer_running = bool(rec.timer_start)
+
+    def _check_timer_permission(self):
+        is_supervisor = (
+            self.env.user.has_group('fp_planning.group_fp_planning_supervisor')
+            or self.env.user.has_group('fp_base.group_fp_manager')
+        )
+        if is_supervisor:
+            return
+        for rec in self:
+            if rec.employee_id.user_id != self.env.user:
+                raise UserError(self.env._("You can only start or pause your own operation timer."))
+
+    def action_start_timer(self):
+        self._check_timer_permission()
+        now = fields.Datetime.now()
+        Labour = self.env['fp.labour.time'].sudo()
+        Log = self.env['fp.labour.time.log'].sudo()
+        for rec in self:
+            if rec.stage_id and rec.stage_id.state != 'in_progress':
+                raise UserError(self.env._("Only an In Progress operation can be started."))
+            if rec.timer_start:
+                continue
+            # Auto-pause any other running operation timer for the same employee
+            others = Labour.search([
+                ('employee_id', '=', rec.employee_id.id),
+                ('timer_start', '!=', False),
+                ('id', '!=', rec.id),
+            ])
+            if others:
+                others.action_pause_timer()
+            Log.create({
+                'labour_id': rec.id,
+                'date_start': now,
+                'user_id': self.env.user.id,
+            })
+            rec.sudo().write({'timer_start': now})
+        return True
+
+    def action_pause_timer(self):
+        self._check_timer_permission()
+        now = fields.Datetime.now()
+        for rec in self:
+            if not rec.timer_start:
+                continue
+            elapsed = max(0.0, (now - rec.timer_start).total_seconds() / 3600.0)
+            open_logs = rec.sudo().log_ids.filtered(lambda l: not l.date_end)
+            if open_logs:
+                open_logs.write({'date_end': now, 'user_id': self.env.user.id})
+            else:
+                self.env['fp.labour.time.log'].sudo().create({
+                    'labour_id': rec.id,
+                    'date_start': rec.timer_start,
+                    'date_end': now,
+                    'user_id': self.env.user.id,
+                })
+            rec.sudo().write({
+                'hours': round((rec.hours or 0.0) + elapsed, 4),
+                'timer_start': False,
+            })
+        return True
 
     @api.onchange('employee_id')
     def _onchange_employee_id(self):
@@ -84,16 +176,61 @@ class FpLabourTime(models.Model):
         if self.stage_id:
             if self.stage_id.order_id:
                 self.order_id = self.stage_id.order_id
-            if self.stage_id.line_id:
-                self.line_id = self.stage_id.line_id
+            if self.stage_id.workcenter_id:
+                self.line_id = self.stage_id.workcenter_id
             if not self.hours:
                 minutes = self.stage_id.duration or self.stage_id.expected_duration
                 self.hours = round(minutes / 60.0, 2) if minutes else 0.0
 
     @api.onchange('order_id')
     def _onchange_order_id(self):
-        if self.order_id and not self.line_id and self.order_id.fp_line_id:
-            self.line_id = self.order_id.fp_line_id
+        if self.order_id and not self.line_id and self.order_id.fp_workcenter_id:
+            self.line_id = self.order_id.fp_workcenter_id
+
+
+class FpLabourTimeLog(models.Model):
+    """Individual Start -> Pause work segment logged on an operation (history)."""
+
+    _name = 'fp.labour.time.log'
+    _description = 'Operation Time History'
+    _order = 'date_start desc, id desc'
+
+    labour_id = fields.Many2one(
+        'fp.labour.time',
+        string='Labour Entry',
+        required=True,
+        ondelete='cascade',
+        index=True,
+    )
+    employee_id = fields.Many2one(related='labour_id.employee_id', store=True)
+    date_start = fields.Datetime(string='Start', required=True, default=fields.Datetime.now)
+    date_end = fields.Datetime(string='End')
+    duration = fields.Float(
+        string='Duration (Hours)',
+        compute='_compute_duration',
+        store=True,
+    )
+    user_id = fields.Many2one(
+        'res.users',
+        string='Recorded By',
+        default=lambda self: self.env.user,
+    )
+    note = fields.Char(string='Note')
+    company_id = fields.Many2one(related='labour_id.company_id', store=True, index=True)
+
+    @api.depends('date_start', 'date_end')
+    def _compute_duration(self):
+        for rec in self:
+            if rec.date_start and rec.date_end and rec.date_end > rec.date_start:
+                rec.duration = (rec.date_end - rec.date_start).total_seconds() / 3600.0
+            else:
+                rec.duration = 0.0
+
+    @api.constrains('date_start', 'date_end')
+    def _check_dates(self):
+        for rec in self:
+            if rec.date_start and rec.date_end and rec.date_end < rec.date_start:
+                raise ValidationError(self.env._("End time cannot be earlier than Start time."))
 
 
 class FpProcessStage(models.Model):
@@ -117,7 +254,7 @@ class FpProcessStage(models.Model):
         tz = pytz.timezone(self.env.user.tz or 'UTC')
         created = Labour
         for stage in self:
-            if not stage.line_id:
+            if not stage.workcenter_id:
                 continue
             ref_dt = stage.date_start or fields.Datetime.now()
             mo_shift = stage.order_id.fp_work_shift_id
@@ -126,7 +263,7 @@ class FpProcessStage(models.Model):
             else:
                 shift, day = self.env['fp.work.shift']._fp_current(now=ref_dt, tz=tz)
             domain = [
-                ('line_id', '=', stage.line_id.id),
+                ('line_id', '=', stage.workcenter_id.id),
                 ('date', '=', day),
                 ('company_id', '=', stage.company_id.id),
                 ('state', 'in', ('confirmed', 'done')),
@@ -137,11 +274,15 @@ class FpProcessStage(models.Model):
             if not assignment or not assignment.crew_ids:
                 continue
             minutes = stage.duration or stage.expected_duration
-            hours = round(minutes / 60.0, 2) if minutes else 0.0
-            existing_emp_ids = set(Labour.search([
+            hours = round(minutes / 60.0, 4) if minutes else 0.0
+            existing = Labour.search([
                 ('order_id', '=', stage.order_id.id),
                 ('stage_id', '=', stage.id),
-            ]).mapped('employee_id').ids)
+            ])
+            running = existing.filtered('timer_start')
+            if running:
+                running.action_pause_timer()
+            existing_emp_ids = set(existing.mapped('employee_id').ids)
             vals = []
             for member in assignment.crew_ids:
                 if member.employee_id.id in existing_emp_ids:
@@ -149,7 +290,7 @@ class FpProcessStage(models.Model):
                 vals.append({
                     'date': assignment.date,
                     'shift_id': assignment.shift_id.id,
-                    'line_id': stage.line_id.id,
+                    'line_id': stage.workcenter_id.id,
                     'order_id': stage.order_id.id,
                     'stage_id': stage.id,
                     'employee_id': member.employee_id.id,
@@ -178,7 +319,7 @@ class FpProcessStage(models.Model):
             'context': {
                 'default_order_id': self.order_id.id,
                 'default_stage_id': self.id,
-                'default_line_id': self.line_id.id,
+                'default_line_id': self.workcenter_id.id,
             },
         }
 
@@ -201,9 +342,9 @@ class MrpProduction(models.Model):
         compute='_compute_fp_labour_hours',
     )
 
-    @api.onchange('fp_line_id')
-    def _onchange_fp_line_id_set_work_shift(self):
-        if self.fp_line_id and not self.fp_work_shift_id:
+    @api.onchange('fp_workcenter_id')
+    def _onchange_fp_workcenter_id_set_work_shift(self):
+        if self.fp_workcenter_id and not self.fp_work_shift_id:
             tz = pytz.timezone(self.env.user.tz or 'UTC')
             shift, _day = self.env['fp.work.shift'].sudo()._fp_current(tz=tz)
             if shift:
@@ -224,7 +365,7 @@ class MrpProduction(models.Model):
             'domain': [('order_id', '=', self.id)],
             'context': {
                 'default_order_id': self.id,
-                'default_line_id': self.fp_line_id.id,
+                'default_line_id': self.fp_workcenter_id.id,
             },
         }
 

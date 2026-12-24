@@ -30,7 +30,7 @@ class FpLineAssignment(models.Model):
         domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]",
     )
     line_id = fields.Many2one(
-        'fp.production.line',
+        'mrp.workcenter',
         string='Production Line',
         required=True,
         index=True,
@@ -118,6 +118,20 @@ class FpLineAssignment(models.Model):
                         employee=member.employee_id.display_name,
                         status=label,
                     ))
+                if member.employee_id and rec.date:
+                    pending_leave = self.env['hr.leave'].sudo().search([
+                        ('employee_id', '=', member.employee_id.id),
+                        ('state', 'in', ('confirm', 'validate1')),
+                        ('request_date_from', '<=', rec.date),
+                        ('request_date_to', '>=', rec.date),
+                    ], limit=1)
+                    if pending_leave:
+                        leave_type = pending_leave.work_entry_type_id.name or self.env._('Time Off')
+                        warnings.append(self.env._(
+                            "Pending Time Off (waiting for approval): %(employee)s — %(leave_type)s.",
+                            employee=member.employee_id.display_name,
+                            leave_type=leave_type,
+                        ))
             rec.warning_message = '\n'.join(warnings) if warnings else False
 
     def action_load_from_roster(self):
@@ -330,7 +344,7 @@ class FpLineAssignmentLine(models.Model):
                 raise ValidationError(self.env._(
                     "%(employee)s has approved Time Off (%(leave_type)s) on %(date)s and cannot be assigned to a line.",
                     employee=rec.employee_id.display_name,
-                    leave_type=approved_leave.holiday_status_id.name or self.env._('Time Off'),
+                    leave_type=approved_leave.work_entry_type_id.name or self.env._('Time Off'),
                     date=rec.date,
                 ))
             # Block double-booking on another production line for the same date & shift

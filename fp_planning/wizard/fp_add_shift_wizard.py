@@ -46,9 +46,9 @@ class FpAddShiftWizard(models.TransientModel):
         help="Leave empty to use each employee's Primary Plant Role from their Food Safety tab.",
     )
     line_id = fields.Many2one(
-        'fp.production.line',
+        'mrp.workcenter',
         string='Production Line',
-        domain="[('company_id', '=', company_id)]",
+        domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]",
         help="Optional: also create or update the Crew to Line Assignment for this line.",
     )
     note = fields.Char(string='Note')
@@ -85,9 +85,10 @@ class FpAddShiftWizard(models.TransientModel):
                         for name, status in issues
                     )
                     warnings.append(self.env._(
-                        "%(employee)s (%(role)s) — %(details)s",
+                        "Certification issue for %(employee)s (%(role)s) on %(date)s: %(details)s.",
                         employee=emp.display_name,
                         role=role.display_name,
+                        date=target_date,
                         details=details,
                     ))
             wiz.cert_warning = '\n'.join(warnings) if warnings else False

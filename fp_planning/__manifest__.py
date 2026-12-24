@@ -30,7 +30,6 @@ Phase 2:
         'data/fp_plant_role_data.xml',
         'wizard/fp_add_shift_wizard_views.xml',
         'wizard/fp_copy_roster_wizard_views.xml',
-        'wizard/fp_shift_leave_wizard_views.xml',
         'views/fp_plant_role_views.xml',
         'views/hr_employee_views.xml',
         'views/fp_shift_roster_views.xml',
@@ -46,6 +45,8 @@ Phase 2:
         'web.assets_backend': [
             'fp_planning/static/src/js/shift_roster_calendar.js',
             'fp_planning/static/src/xml/shift_roster_calendar.xml',
+            'fp_planning/static/src/js/live_timer.js',
+            'fp_planning/static/src/xml/live_timer.xml',
         ],
     },
     'installable': True,

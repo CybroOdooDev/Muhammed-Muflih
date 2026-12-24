@@ -21,6 +21,13 @@
               sequence="20"
               groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
 
+    <menuitem id="menu_fp_time_off"
+              name="Time Off"
+              parent="menu_fp_planning_root"
+              action="hr_holidays.hr_leave_action_action_approve_department"
+              sequence="25"
+              groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
+
     <menuitem id="menu_fp_line_assignment"
               name="Crew to Line Assignments"
               parent="menu_fp_planning_root"

@@ -21,7 +21,7 @@ class FpShiftHandover(models.Model):
         tracking=True,
     )
     line_id = fields.Many2one(
-        'fp.production.line',
+        'mrp.workcenter',
         string='Production Line',
         required=True,
         index=True,

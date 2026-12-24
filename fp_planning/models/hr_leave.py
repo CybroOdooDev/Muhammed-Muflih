@@ -9,7 +9,7 @@ class HrLeave(models.Model):
 
     def _fp_leave_reason_text(self):
         self.ensure_one()
-        leave_type = self.holiday_status_id.name or self.env._('Time Off')
+        leave_type = self.work_entry_type_id.name or self.env._('Time Off')
         desc = (self.name or '').strip()
         return f"{leave_type}: {desc}" if desc else leave_type
 
@@ -67,7 +67,7 @@ class HrLeave(models.Model):
             new_state = vals['state']
             if new_state == 'validate':
                 self._fp_sync_roster_leave()
-            elif new_state in ('refuse', 'cancel', 'draft'):
+            elif new_state in ('refuse', 'cancel', 'draft', 'confirm'):
                 self._fp_revert_roster_leave()
         return res
 

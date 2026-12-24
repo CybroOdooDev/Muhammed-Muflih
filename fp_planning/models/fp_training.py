@@ -83,7 +83,7 @@ class FpTrainingSession(models.Model):
         default=lambda self: self.env.user,
     )
     line_id = fields.Many2one(
-        'fp.production.line',
+        'mrp.workcenter',
         string='Production Line',
         check_company=True,
         help="Optional line where the training takes place (e.g., new machine demo).",

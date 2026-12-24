@@ -60,17 +60,28 @@
                     <button name="action_publish" string="Publish" type="object"
                             class="btn-primary" invisible="state != 'draft'"
                             groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
-                    <button name="action_open_leave_wizard" string="Leave" type="object"
-                            invisible="state == 'leave'"
-                            groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
                     <button name="action_set_draft" string="Set to Draft" type="object"
                             invisible="state == 'draft'"
                             groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,published,leave"/>
+                    <field name="timer_start" invisible="1"/>
                 </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_stage_kanban" type="object"
+                                class="oe_stat_button" icon="build"
+                                invisible="not line_id or state == 'leave'">
+                            <div class="o_stat_info">
+                                <span class="o_stat_value"><field name="stage_count"/></span>
+                                <span class="o_stat_text">Operations</span>
+                            </div>
+                        </button>
+                    </div>
                     <div class="alert alert-warning" role="alert" invisible="not cert_warning">
                         <field name="cert_warning" nolabel="1"/>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not leave_warning">
+                        <field name="leave_warning" nolabel="1"/>
                     </div>
                     <div class="oe_title">
                         <h1>
@@ -82,10 +93,12 @@
                             <field name="employee_id"/>
                             <field name="date"/>
                             <field name="shift_id"/>
+                            <field name="line_id" readonly="1" invisible="not line_id"/>
                         </group>
                         <group>
                             <field name="role_id"/>
                             <field name="hours" widget="float_time"/>
+                            <field name="worked_hours" widget="fp_live_timer"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                     </group>
@@ -94,6 +107,23 @@
                         <field name="leave_reason" readonly="1" invisible="state != 'leave'"/>
                         <field name="note" placeholder="Optional note (e.g. cover shift, half day)..."/>
                     </group>
+                    <notebook>
+                        <page string="Operation Time" name="operation_time"
+                              invisible="not labour_time_ids and state in ('draft', 'leave')">
+                            <field name="labour_time_ids" readonly="1">
+                                <list>
+                                    <field name="order_id"/>
+                                    <field name="stage_id"/>
+                                    <field name="stage_state" widget="badge"
+                                           decoration-info="stage_state == 'in_progress'"
+                                           decoration-success="stage_state == 'done'"/>
+                                    <field name="completed_by_id" optional="show"/>
+                                    <field name="is_timer_running" widget="boolean" optional="show"/>
+                                    <field name="hours" widget="float_time" options="{'show_seconds': True}" sum="Total Worked"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
                 </sheet>
                 <chatter/>
             </form>
