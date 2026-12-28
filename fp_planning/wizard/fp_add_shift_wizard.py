@@ -75,6 +75,9 @@ class FpAddShiftWizard(models.TransientModel):
             target_date = wiz.date_from or fields.Date.context_today(wiz)
             warnings = []
             for emp in employees:
+                contract_issue = emp._fp_check_contract(target_date)
+                if contract_issue:
+                    warnings.append(contract_issue)
                 role = wiz.role_id or emp.fp_plant_role_id
                 if not role:
                     continue
@@ -144,6 +147,8 @@ class FpAddShiftWizard(models.TransientModel):
         for offset in range(day_count):
             day = self.date_from + timedelta(days=offset)
             for emp in employees:
+                if self.assign_to == 'all' and emp._fp_check_contract(day):
+                    continue
                 shift = self.shift_id or emp.fp_shift_id
                 if not shift:
                     skipped_no_shift += 1

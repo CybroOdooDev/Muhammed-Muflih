@@ -37,6 +37,7 @@ Phase 2:
         'views/fp_labour_time_views.xml',
         'views/fp_shift_handover_views.xml',
         'views/fp_cert_matrix_views.xml',
+        'views/fp_workforce_dashboard_views.xml',
         'views/fp_training_views.xml',
         'views/res_config_settings_views.xml',
         'views/fp_planning_menus.xml',
@@ -47,6 +48,11 @@ Phase 2:
             'fp_planning/static/src/xml/shift_roster_calendar.xml',
             'fp_planning/static/src/js/live_timer.js',
             'fp_planning/static/src/xml/live_timer.xml',
+             'fp_planning/static/src/dashboard/*',
+        ],
+        
+        'web.assets_tests': [
+            'fp_planning/static/tests/tours/*.js',
         ],
     },
     'installable': True,

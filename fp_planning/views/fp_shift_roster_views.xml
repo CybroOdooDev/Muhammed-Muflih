@@ -37,6 +37,9 @@
                 </header>
                 <field name="date"/>
                 <field name="employee_id"/>
+                <field name="employee_type_id" optional="show"/>
+                <field name="is_temporary" optional="show"/>
+                <field name="agency_id" optional="hide"/>
                 <field name="shift_id"/>
                 <field name="role_id"/>
                 <field name="hours" widget="float_time" sum="Total Hours"/>
@@ -83,6 +86,9 @@
                     <div class="alert alert-warning" role="alert" invisible="not leave_warning">
                         <field name="leave_warning" nolabel="1"/>
                     </div>
+                    <div class="alert alert-warning" role="alert" invisible="not contract_warning">
+                        <field name="contract_warning" nolabel="1"/>
+                    </div>
                     <div class="oe_title">
                         <h1>
                             <field name="name" readonly="1"/>
@@ -91,6 +97,9 @@
                     <group>
                         <group>
                             <field name="employee_id"/>
+                            <field name="employee_type_id" readonly="1" invisible="not employee_type_id"/>
+                            <field name="is_temporary" readonly="1" invisible="not is_temporary"/>
+                            <field name="agency_id" readonly="1" invisible="not agency_id"/>
                             <field name="date"/>
                             <field name="shift_id"/>
                             <field name="line_id" readonly="1" invisible="not line_id"/>

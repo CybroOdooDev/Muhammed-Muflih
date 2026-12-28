@@ -1,5 +1,5 @@
 # Part of Food Processing ERP Suite. See LICENSE file for full copyright and licensing details.
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class FpPlantRole(models.Model):
@@ -22,6 +22,12 @@ class FpPlantRole(models.Model):
         index=True,
         default=lambda self: self.env.company,
         help="Leave empty to share this role across all companies.",
+    )
+    hourly_rate = fields.Float(
+        string='Hourly Rate',
+        digits=(16, 2),
+        default=0.0,
+        help="Default hourly wage rate for this plant role (used for Batch Labour Cost if the employee has no override).",
     )
     required_certification_ids = fields.Many2many(
         'hr.skill',

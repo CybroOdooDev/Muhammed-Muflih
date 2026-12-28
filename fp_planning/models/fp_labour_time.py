@@ -90,6 +90,56 @@ class FpLabourTime(models.Model):
         'labour_id',
         string='Time History',
     )
+    lot_id = fields.Many2one(
+        'stock.lot',
+        related='order_id.fp_lot_id',
+        string='Batch',
+        store=True,
+        index=True,
+    )
+    currency_id = fields.Many2one(
+        related='company_id.currency_id',
+        store=True,
+    )
+    hourly_rate = fields.Monetary(
+        string='Hourly Rate',
+        currency_field='currency_id',
+        default=0.0,
+        help="Hourly wage rate used to calculate Labour Cost (auto-filled from Employee or Plant Role).",
+    )
+    cost = fields.Monetary(
+        string='Labour Cost',
+        currency_field='currency_id',
+        compute='_compute_cost',
+        store=True,
+    )
+    cost_line_id = fields.Many2one(
+        'fp.cost.line',
+        string='Batch Cost Line',
+        readonly=True,
+        copy=False,
+        ondelete='set null',
+    )
+    employee_type_id = fields.Many2one(
+        'hr.employee.type',
+        string='Employee Type',
+        compute='_compute_employee_employment',
+        store=True,
+        index=True,
+    )
+    agency_id = fields.Many2one(
+        'res.partner',
+        string='Staffing Agency',
+        compute='_compute_employee_employment',
+        store=True,
+        index=True,
+    )
+    is_temporary = fields.Boolean(
+        string='Temporary Staff',
+        compute='_compute_employee_employment',
+        store=True,
+        index=True,
+    )
     note = fields.Char(string='Note')
     company_id = fields.Many2one(
         'res.company',
@@ -102,6 +152,91 @@ class FpLabourTime(models.Model):
     def _compute_is_timer_running(self):
         for rec in self:
             rec.is_timer_running = bool(rec.timer_start)
+
+    @api.depends('hours', 'hourly_rate')
+    def _compute_cost(self):
+        for rec in self:
+            rec.cost = round((rec.hours or 0.0) * (rec.hourly_rate or 0.0), 2)
+
+    @api.depends('employee_id', 'employee_id.employee_type_id.fp_is_temporary')
+    def _compute_employee_employment(self):
+        for rec in self:
+            if rec.employee_id:
+                emp_sudo = rec.employee_id.sudo()
+                rec.employee_type_id = emp_sudo.employee_type_id
+                rec.agency_id = emp_sudo.fp_agency_id
+                rec.is_temporary = bool(emp_sudo.employee_type_id.fp_is_temporary)
+            else:
+                rec.employee_type_id = False
+                rec.agency_id = False
+                rec.is_temporary = False
+
+    @api.model
+    def _fp_resolve_rate(self, employee, role):
+        if employee and employee.sudo().fp_hourly_rate:
+            return employee.sudo().fp_hourly_rate
+        if role and role.sudo().hourly_rate:
+            return role.sudo().hourly_rate
+        return 0.0
+
+    def _fp_sync_cost_line(self):
+        CostLine = self.env['fp.cost.line'].sudo()
+        for rec in self:
+            lot = rec.lot_id or rec.order_id.fp_lot_id
+            if lot and rec.cost > 0:
+                stage_label = rec.stage_id.name or rec.order_id.name
+                desc = f"{stage_label} — {rec.employee_id.name}"
+                if rec.cost_line_id:
+                    rec.cost_line_id.write({
+                        'name': desc,
+                        'res_id': lot.id,
+                        'amount': rec.cost,
+                        'quantity': rec.hours,
+                        'product_id': rec.order_id.product_id.id,
+                        'date': rec.date,
+                    })
+                else:
+                    line = CostLine.register(
+                        lot,
+                        'labour',
+                        rec.cost,
+                        desc,
+                        'fp_planning',
+                        product=rec.order_id.product_id,
+                        quantity=rec.hours,
+                        date=rec.date,
+                    )
+                    rec.sudo().write({'cost_line_id': line.id})
+            elif rec.cost_line_id:
+                line = rec.cost_line_id
+                rec.sudo().write({'cost_line_id': False})
+                line.unlink()
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        Emp = self.env['hr.employee'].sudo()
+        Role = self.env['fp.plant.role'].sudo()
+        for vals in vals_list:
+            if not vals.get('hourly_rate') and vals.get('employee_id'):
+                emp = Emp.browse(vals['employee_id'])
+                role = Role.browse(vals['role_id']) if vals.get('role_id') else emp.fp_plant_role_id
+                vals['hourly_rate'] = self._fp_resolve_rate(emp, role)
+        records = super().create(vals_list)
+        records._fp_sync_cost_line()
+        return records
+
+    def write(self, vals):
+        res = super().write(vals)
+        if {'hours', 'hourly_rate', 'order_id', 'stage_id', 'employee_id', 'date'} & set(vals):
+            self._fp_sync_cost_line()
+        return res
+
+    def unlink(self):
+        cost_lines = self.mapped('cost_line_id').sudo()
+        res = super().unlink()
+        if cost_lines:
+            cost_lines.unlink()
+        return res
 
     def _check_timer_permission(self):
         is_supervisor = (
@@ -170,6 +305,12 @@ class FpLabourTime(models.Model):
                 self.role_id = self.employee_id.fp_plant_role_id
             if not self.shift_id and self.employee_id.fp_shift_id:
                 self.shift_id = self.employee_id.fp_shift_id
+            self.hourly_rate = self._fp_resolve_rate(self.employee_id, self.role_id)
+
+    @api.onchange('role_id')
+    def _onchange_role_id(self):
+        if self.employee_id or self.role_id:
+            self.hourly_rate = self._fp_resolve_rate(self.employee_id, self.role_id)
 
     @api.onchange('stage_id')
     def _onchange_stage_id(self):
@@ -336,10 +477,21 @@ class MrpProduction(models.Model):
         help="Work shift running this order. Auto-filled from the current clock shift when a "
              "production line is selected; can be changed manually.",
     )
+    fp_currency_id = fields.Many2one(related='company_id.currency_id')
     fp_labour_time_ids = fields.One2many('fp.labour.time', 'order_id', string='Labour Time')
     fp_labour_hours = fields.Float(
         string='Labour Hours',
         compute='_compute_fp_labour_hours',
+    )
+    fp_labour_cost = fields.Monetary(
+        string='Labour Cost',
+        currency_field='fp_currency_id',
+        compute='_compute_fp_labour_hours',
+    )
+    fp_crew_count = fields.Integer(
+        string='Scheduled Crew',
+        compute='_compute_fp_crew_count',
+        help="Number of crew members assigned or published for this Production Line, Shift, and Date.",
     )
 
     @api.onchange('fp_workcenter_id')
@@ -350,10 +502,11 @@ class MrpProduction(models.Model):
             if shift:
                 self.fp_work_shift_id = shift
 
-    @api.depends('fp_labour_time_ids.hours')
+    @api.depends('fp_labour_time_ids.hours', 'fp_labour_time_ids.cost')
     def _compute_fp_labour_hours(self):
         for order in self:
             order.fp_labour_hours = sum(order.fp_labour_time_ids.mapped('hours'))
+            order.fp_labour_cost = sum(order.fp_labour_time_ids.mapped('cost'))
 
     def action_view_fp_labour_time(self):
         self.ensure_one()
@@ -368,4 +521,54 @@ class MrpProduction(models.Model):
                 'default_line_id': self.fp_workcenter_id.id,
             },
         }
+
+    @api.depends('fp_workcenter_id', 'fp_work_shift_id', 'date_start', 'company_id')
+    def _compute_fp_crew_count(self):
+        Assignment = self.env['fp.line.assignment'].sudo()
+        Roster = self.env['fp.shift.roster'].sudo()
+        tz = pytz.timezone(self.env.user.tz or 'UTC')
+        today = fields.Date.context_today(self)
+        for order in self:
+            if not order.fp_workcenter_id:
+                order.fp_crew_count = 0
+                continue
+            target_date = today
+            if order.date_start:
+                dt = pytz.utc.localize(order.date_start).astimezone(tz)
+                target_date = dt.date()
+            domain = [
+                ('line_id', '=', order.fp_workcenter_id.id),
+                ('date', '=', target_date),
+                ('company_id', '=', order.company_id.id),
+                ('state', 'in', ('confirmed', 'done')),
+            ]
+            if order.fp_work_shift_id:
+                domain.append(('shift_id', '=', order.fp_work_shift_id.id))
+            assignments = Assignment.search(domain)
+            if assignments:
+                order.fp_crew_count = len(assignments.mapped('crew_ids.employee_id'))
+            else:
+                roster_domain = [
+                    ('date', '=', target_date),
+                    ('company_id', '=', order.company_id.id),
+                    ('state', '=', 'published'),
+                    ('employee_id.fp_production_line_id', '=', order.fp_workcenter_id.id),
+                ]
+                if order.fp_work_shift_id:
+                    roster_domain.append(('shift_id', '=', order.fp_work_shift_id.id))
+                order.fp_crew_count = Roster.search_count(roster_domain)
+
+    def action_fp_open_replenishment(self):
+        return self.env.ref('stock.action_replenishment').sudo().read()[0]
+
+
+class MrpWorkcenter(models.Model):
+    _inherit = 'mrp.workcenter'
+
+    fp_shift_ids = fields.Many2many(
+        'fp.work.shift',
+        string='Operating Shifts',
+        domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]",
+        help="Plant work shifts during which this production line operates.",
+    )
 

@@ -7,12 +7,26 @@
               sequence="47"
               groups="fp_base.group_fp_user"/>
 
+    <menuitem id="menu_fp_workforce_dashboard"
+              name="Dashboard"
+              parent="menu_fp_planning_root"
+              action="fp_workforce_dashboard_action"
+              sequence="1"
+              groups="fp_base.group_fp_user"/>
+
     <menuitem id="menu_fp_planning_employees"
               name="Plant Employees"
               parent="menu_fp_planning_root"
               action="fp_plant_employee_action"
               sequence="10"
               groups="fp_base.group_fp_user"/>
+
+    <menuitem id="menu_fp_planning_employee_types"
+              name="Employee Types"
+              parent="menu_fp_planning_root"
+              action="hr.hr_contract_type_action"
+              sequence="15"
+              groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
 
     <menuitem id="menu_fp_shift_roster"
               name="Shift Planning"
@@ -95,5 +109,39 @@
               parent="menu_fp_planning_root"
               action="fp_base.fp_work_shift_action"
               sequence="60"
+              groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
+
+    <menuitem id="menu_fp_scheduling_root"
+              name="Scheduling &amp; Reordering"
+              parent="menu_fp_planning_root"
+              sequence="65"
+              groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
+
+    <menuitem id="menu_fp_production_schedule"
+              name="Production Schedule"
+              parent="menu_fp_scheduling_root"
+              action="fp_production_schedule_action"
+              sequence="10"
+              groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
+
+    <menuitem id="menu_fp_line_board"
+              name="Line Board"
+              parent="menu_fp_scheduling_root"
+              action="fp_line_board_action"
+              sequence="15"
+              groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
+
+    <menuitem id="menu_fp_reordering_rules"
+              name="Reordering Rules"
+              parent="menu_fp_scheduling_root"
+              action="stock.action_orderpoint"
+              sequence="20"
+              groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
+
+    <menuitem id="menu_fp_replenishment"
+              name="Replenishment"
+              parent="menu_fp_scheduling_root"
+              action="stock.action_replenishment"
+              sequence="30"
               groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
 </odoo>

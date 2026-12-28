@@ -89,6 +89,24 @@ class FpShiftRoster(models.Model):
         string='Pending Time Off Warning',
         compute='_compute_leave_warning',
     )
+    contract_warning = fields.Text(
+        string='Contract Warning',
+        compute='_compute_contract_warning',
+    )
+    employee_type_id = fields.Many2one(
+        'hr.employee.type',
+        string='Employee Type',
+        compute='_compute_employment_info',
+    )
+    agency_id = fields.Many2one(
+        'res.partner',
+        string='Staffing Agency',
+        compute='_compute_employment_info',
+    )
+    is_temporary = fields.Boolean(
+        string='Temporary Staff',
+        compute='_compute_employment_info',
+    )
     line_id = fields.Many2one(
         'mrp.workcenter',
         string='Production Line',
@@ -166,6 +184,27 @@ class FpShiftRoster(models.Model):
                 )
             else:
                 rec.cert_warning = False
+
+    @api.depends('employee_id')
+    def _compute_employment_info(self):
+        for rec in self:
+            if rec.employee_id:
+                emp_sudo = rec.employee_id.sudo()
+                rec.employee_type_id = emp_sudo.employee_type_id
+                rec.agency_id = emp_sudo.fp_agency_id
+                rec.is_temporary = bool(emp_sudo.employee_type_id.fp_is_temporary)
+            else:
+                rec.employee_type_id = False
+                rec.agency_id = False
+                rec.is_temporary = False
+
+    @api.depends('employee_id', 'date', 'state')
+    def _compute_contract_warning(self):
+        for rec in self:
+            if rec.state not in ('draft', 'published') or not (rec.employee_id and rec.date):
+                rec.contract_warning = False
+                continue
+            rec.contract_warning = rec.employee_id._fp_check_contract(rec.date)
 
     @api.depends('employee_id', 'date', 'state')
     def _compute_leave_warning(self):

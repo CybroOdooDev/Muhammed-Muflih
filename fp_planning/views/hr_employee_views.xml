@@ -15,6 +15,9 @@
                     <group>
                         <group string="Plant Role &amp; Planning" name="fp_planning_role_group">
                             <field name="fp_plant_role_id"/>
+                            <field name="fp_hourly_rate"/>
+                            <field name="fp_is_temporary" invisible="1"/>
+                            <field name="fp_agency_id" invisible="not fp_is_temporary"/>
                             <field name="fp_floor_eligible"/>
                         </group>
                         <group string="Workplace" name="fp_planning_workplace_group"
@@ -39,6 +42,7 @@
             <list string="Plant Employees">
                 <field name="name"/>
                 <field name="fp_plant_role_id"/>
+                <field name="fp_agency_id" optional="show"/>
                 <field name="fp_shift_id"/>
                 <field name="fp_plant_id"/>
                 <field name="fp_production_area_id" optional="show"/>
@@ -65,6 +69,29 @@
             <p>
                 Assign plant roles, usual shifts, and production lines on each employee's Planning or Food Safety tab.
             </p>
+        </field>
+    </record>
+
+    <!-- Temporary / Contract Staff flag on Employee Types -->
+    <record id="hr_contract_type_view_form_fp_planning" model="ir.ui.view">
+        <field name="name">hr.employee.type.form.fp.planning</field>
+        <field name="model">hr.employee.type</field>
+        <field name="inherit_id" ref="hr.hr_contract_type_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='company_id']" position="after">
+                <field name="fp_is_temporary"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="hr_contract_type_view_tree_fp_planning" model="ir.ui.view">
+        <field name="name">hr.employee.type.list.fp.planning</field>
+        <field name="model">hr.employee.type</field>
+        <field name="inherit_id" ref="hr.hr_contract_type_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='country_id']" position="after">
+                <field name="fp_is_temporary"/>
+            </xpath>
         </field>
     </record>
 </odoo>

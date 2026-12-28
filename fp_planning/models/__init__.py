@@ -10,3 +10,4 @@ from . import fp_training
 from . import fp_shift_handover
 from . import res_config_settings
 from . import hr_leave
+from . import fp_workforce_dashboard
