@@ -20,14 +20,12 @@ class FpShiftRoster(models.Model):
     name = fields.Char(compute='_compute_name', store=True)
     employee_id = fields.Many2one(
         'hr.employee',
-        string='Employee',
         required=True,
         index=True,
         tracking=True,
         check_company=True,
     )
     date = fields.Date(
-        string='Date',
         required=True,
         default=fields.Date.context_today,
         index=True,
@@ -35,7 +33,6 @@ class FpShiftRoster(models.Model):
     )
     shift_id = fields.Many2one(
         'fp.work.shift',
-        string='Shift',
         required=True,
         index=True,
         tracking=True,
@@ -52,7 +49,6 @@ class FpShiftRoster(models.Model):
     start_datetime = fields.Datetime(compute='_compute_window', store=True, index=True)
     end_datetime = fields.Datetime(compute='_compute_window', store=True)
     hours = fields.Float(
-        string='Hours',
         compute='_compute_hours',
         store=True,
         help="Auto-filled from shift duration for Draft/Published shifts; 0 for Leave.",
@@ -63,7 +59,6 @@ class FpShiftRoster(models.Model):
         ('leave', 'Leave'),
     ], string='Status', default='draft', required=True, index=True, tracking=True)
     leave_reason = fields.Text(
-        string='Leave Reason',
         tracking=True,
         help="Reason entered when this shift was marked as Leave.",
     )
@@ -90,12 +85,10 @@ class FpShiftRoster(models.Model):
         compute='_compute_leave_warning',
     )
     contract_warning = fields.Text(
-        string='Contract Warning',
         compute='_compute_contract_warning',
     )
     employee_type_id = fields.Many2one(
         'hr.employee.type',
-        string='Employee Type',
         compute='_compute_employment_info',
     )
     agency_id = fields.Many2one(
@@ -127,11 +120,10 @@ class FpShiftRoster(models.Model):
         compute='_compute_operation_labour',
     )
     worked_hours = fields.Float(
-        string='Worked Hours',
         compute='_compute_operation_labour',
         help="Total operation hours worked on this shift (live from Operations).",
     )
-    note = fields.Char(string='Note')
+    note = fields.Char()
 
     @api.depends('employee_id.name', 'date', 'shift_id.name', 'state')
     def _compute_name(self):

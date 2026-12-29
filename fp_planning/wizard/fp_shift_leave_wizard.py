@@ -16,7 +16,6 @@ class FpShiftLeaveWizard(models.TransientModel):
         required=True,
     )
     reason = fields.Text(
-        string='Reason',
         required=True,
         help="Reason for marking this shift as Leave (e.g. Sick leave, Weekly off, Personal).",
     )

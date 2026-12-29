@@ -14,14 +14,12 @@ class FpLabourTime(models.Model):
     _check_company_auto = True
 
     date = fields.Date(
-        string='Date',
         required=True,
         default=fields.Date.context_today,
         index=True,
     )
     shift_id = fields.Many2one(
         'fp.work.shift',
-        string='Shift',
         index=True,
         domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]",
     )
@@ -41,14 +39,12 @@ class FpLabourTime(models.Model):
     )
     stage_id = fields.Many2one(
         'fp.process.stage',
-        string='Stage',
         index=True,
         ondelete='set null',
         domain="[('order_id', '=', order_id)]",
     )
     employee_id = fields.Many2one(
         'hr.employee',
-        string='Employee',
         required=True,
         index=True,
         check_company=True,
@@ -59,7 +55,6 @@ class FpLabourTime(models.Model):
         index=True,
     )
     hours = fields.Float(
-        string='Hours',
         required=True,
         default=0.0,
         help="Actual worker-hours spent on this order and stage (editable).",
@@ -102,7 +97,6 @@ class FpLabourTime(models.Model):
         store=True,
     )
     hourly_rate = fields.Monetary(
-        string='Hourly Rate',
         currency_field='currency_id',
         default=0.0,
         help="Hourly wage rate used to calculate Labour Cost (auto-filled from Employee or Plant Role).",
@@ -122,7 +116,6 @@ class FpLabourTime(models.Model):
     )
     employee_type_id = fields.Many2one(
         'hr.employee.type',
-        string='Employee Type',
         compute='_compute_employee_employment',
         store=True,
         index=True,
@@ -140,7 +133,7 @@ class FpLabourTime(models.Model):
         store=True,
         index=True,
     )
-    note = fields.Char(string='Note')
+    note = fields.Char()
     company_id = fields.Many2one(
         'res.company',
         required=True,
@@ -194,6 +187,7 @@ class FpLabourTime(models.Model):
                         'quantity': rec.hours,
                         'product_id': rec.order_id.product_id.id,
                         'date': rec.date,
+                        'source_module': 'Workforce & Planning',
                     })
                 else:
                     line = CostLine.register(
@@ -201,7 +195,7 @@ class FpLabourTime(models.Model):
                         'labour',
                         rec.cost,
                         desc,
-                        'fp_planning',
+                        'Workforce & Planning',
                         product=rec.order_id.product_id,
                         quantity=rec.hours,
                         date=rec.date,
@@ -282,7 +276,7 @@ class FpLabourTime(models.Model):
             if not rec.timer_start:
                 continue
             elapsed = max(0.0, (now - rec.timer_start).total_seconds() / 3600.0)
-            open_logs = rec.sudo().log_ids.filtered(lambda l: not l.date_end)
+            open_logs = rec.sudo().log_ids.filtered(lambda log: not log.date_end)
             if open_logs:
                 open_logs.write({'date_end': now, 'user_id': self.env.user.id})
             else:
@@ -325,8 +319,8 @@ class FpLabourTime(models.Model):
 
     @api.onchange('order_id')
     def _onchange_order_id(self):
-        if self.order_id and not self.line_id and self.order_id.fp_workcenter_id:
-            self.line_id = self.order_id.fp_workcenter_id
+        if self.order_id and not self.line_id and self.order_id.fp_stage_ids:
+            self.line_id = self.order_id.fp_stage_ids[:1].workcenter_id
 
 
 class FpLabourTimeLog(models.Model):
@@ -356,7 +350,7 @@ class FpLabourTimeLog(models.Model):
         string='Recorded By',
         default=lambda self: self.env.user,
     )
-    note = fields.Char(string='Note')
+    note = fields.Char()
     company_id = fields.Many2one(related='labour_id.company_id', store=True, index=True)
 
     @api.depends('date_start', 'date_end')
@@ -377,9 +371,8 @@ class FpLabourTimeLog(models.Model):
 class FpProcessStage(models.Model):
     _inherit = 'fp.process.stage'
 
-    labour_time_ids = fields.One2many('fp.labour.time', 'stage_id', string='Labour Time')
+    labour_time_ids = fields.One2many('fp.labour.time', 'stage_id')
     labour_hours = fields.Float(
-        string='Labour Hours',
         compute='_compute_labour_hours',
     )
 
@@ -473,9 +466,10 @@ class MrpProduction(models.Model):
         string='Shift',
         index=True,
         tracking=True,
+        default=lambda self: self._fp_default_work_shift(),
         domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]",
-        help="Work shift running this order. Auto-filled from the current clock shift when a "
-             "production line is selected; can be changed manually.",
+        help="Work shift running this order. Auto-filled from the current clock shift; "
+             "can be changed manually.",
     )
     fp_currency_id = fields.Many2one(related='company_id.currency_id')
     fp_labour_time_ids = fields.One2many('fp.labour.time', 'order_id', string='Labour Time')
@@ -494,13 +488,16 @@ class MrpProduction(models.Model):
         help="Number of crew members assigned or published for this Production Line, Shift, and Date.",
     )
 
-    @api.onchange('fp_workcenter_id')
-    def _onchange_fp_workcenter_id_set_work_shift(self):
-        if self.fp_workcenter_id and not self.fp_work_shift_id:
-            tz = pytz.timezone(self.env.user.tz or 'UTC')
-            shift, _day = self.env['fp.work.shift'].sudo()._fp_current(tz=tz)
-            if shift:
-                self.fp_work_shift_id = shift
+    @api.model
+    def _fp_default_work_shift(self):
+        tz = pytz.timezone(self.env.user.tz or 'UTC')
+        shift, _day = self.env['fp.work.shift'].sudo()._fp_current(tz=tz)
+        return shift.id if shift else False
+
+    @api.onchange('fp_stage_ids')
+    def _onchange_fp_stage_ids_set_work_shift(self):
+        if self.fp_stage_ids and not self.fp_work_shift_id:
+            self.fp_work_shift_id = self._fp_default_work_shift()
 
     @api.depends('fp_labour_time_ids.hours', 'fp_labour_time_ids.cost')
     def _compute_fp_labour_hours(self):
@@ -510,6 +507,7 @@ class MrpProduction(models.Model):
 
     def action_view_fp_labour_time(self):
         self.ensure_one()
+        default_line = self.fp_stage_ids[:1].workcenter_id
         return {
             'type': 'ir.actions.act_window',
             'name': self.env._('Labour Time - %s', self.name),
@@ -518,18 +516,19 @@ class MrpProduction(models.Model):
             'domain': [('order_id', '=', self.id)],
             'context': {
                 'default_order_id': self.id,
-                'default_line_id': self.fp_workcenter_id.id,
+                'default_line_id': default_line.id if default_line else False,
             },
         }
 
-    @api.depends('fp_workcenter_id', 'fp_work_shift_id', 'date_start', 'company_id')
+    @api.depends('fp_stage_ids.workcenter_id', 'fp_work_shift_id', 'date_start', 'company_id')
     def _compute_fp_crew_count(self):
         Assignment = self.env['fp.line.assignment'].sudo()
         Roster = self.env['fp.shift.roster'].sudo()
         tz = pytz.timezone(self.env.user.tz or 'UTC')
         today = fields.Date.context_today(self)
         for order in self:
-            if not order.fp_workcenter_id:
+            lines = order.fp_stage_ids.mapped('workcenter_id')
+            if not lines:
                 order.fp_crew_count = 0
                 continue
             target_date = today
@@ -537,7 +536,7 @@ class MrpProduction(models.Model):
                 dt = pytz.utc.localize(order.date_start).astimezone(tz)
                 target_date = dt.date()
             domain = [
-                ('line_id', '=', order.fp_workcenter_id.id),
+                ('line_id', 'in', lines.ids),
                 ('date', '=', target_date),
                 ('company_id', '=', order.company_id.id),
                 ('state', 'in', ('confirmed', 'done')),
@@ -552,14 +551,11 @@ class MrpProduction(models.Model):
                     ('date', '=', target_date),
                     ('company_id', '=', order.company_id.id),
                     ('state', '=', 'published'),
-                    ('employee_id.fp_production_line_id', '=', order.fp_workcenter_id.id),
+                    ('employee_id.fp_production_line_id', 'in', lines.ids),
                 ]
                 if order.fp_work_shift_id:
                     roster_domain.append(('shift_id', '=', order.fp_work_shift_id.id))
                 order.fp_crew_count = Roster.search_count(roster_domain)
-
-    def action_fp_open_replenishment(self):
-        return self.env.ref('stock.action_replenishment').sudo().read()[0]
 
 
 class MrpWorkcenter(models.Model):

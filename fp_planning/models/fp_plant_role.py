@@ -1,5 +1,5 @@
 # Part of Food Processing ERP Suite. See LICENSE file for full copyright and licensing details.
-from odoo import api, fields, models
+from odoo import fields, models
 
 
 class FpPlantRole(models.Model):
@@ -13,7 +13,7 @@ class FpPlantRole(models.Model):
     _fp_audit_fields = ('name', 'code', 'active', 'note')
 
     name = fields.Char(string='Role Name', required=True, translate=True)
-    code = fields.Char(string='Code', index=True)
+    code = fields.Char(index=True)
     sequence = fields.Integer(default=10)
     color = fields.Integer(string='Color Index')
     active = fields.Boolean(default=True)
@@ -24,7 +24,6 @@ class FpPlantRole(models.Model):
         help="Leave empty to share this role across all companies.",
     )
     hourly_rate = fields.Float(
-        string='Hourly Rate',
         digits=(16, 2),
         default=0.0,
         help="Default hourly wage rate for this plant role (used for Batch Labour Cost if the employee has no override).",

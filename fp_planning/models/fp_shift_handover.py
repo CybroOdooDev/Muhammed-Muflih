@@ -14,7 +14,6 @@ class FpShiftHandover(models.Model):
 
     name = fields.Char(string='Title', compute='_compute_name', store=True)
     date = fields.Date(
-        string='Date',
         required=True,
         default=fields.Date.context_today,
         index=True,
@@ -30,7 +29,6 @@ class FpShiftHandover(models.Model):
     )
     from_shift_id = fields.Many2one(
         'fp.work.shift',
-        string='From Shift',
         required=True,
         index=True,
         tracking=True,
@@ -38,7 +36,6 @@ class FpShiftHandover(models.Model):
     )
     to_shift_id = fields.Many2one(
         'fp.work.shift',
-        string='To Shift',
         required=True,
         index=True,
         tracking=True,
@@ -46,7 +43,6 @@ class FpShiftHandover(models.Model):
     )
     handed_over_by = fields.Many2one(
         'res.users',
-        string='Handed Over By',
         default=lambda self: self.env.user,
         required=True,
         tracking=True,
@@ -58,7 +54,6 @@ class FpShiftHandover(models.Model):
         tracking=True,
     )
     acknowledged_on = fields.Datetime(
-        string='Acknowledged On',
         readonly=True,
         tracking=True,
     )
@@ -75,7 +70,6 @@ class FpShiftHandover(models.Model):
         help="Sanitation, hygiene checks, holds, or food-safety observations.",
     )
     next_shift_instructions = fields.Text(
-        string='Next Shift Instructions',
         help="Key priorities or tasks for the incoming shift.",
     )
     state = fields.Selection(
@@ -91,7 +85,6 @@ class FpShiftHandover(models.Model):
     )
     company_id = fields.Many2one(
         'res.company',
-        string='Company',
         required=True,
         default=lambda self: self.env.company,
         index=True,

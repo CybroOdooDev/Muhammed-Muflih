@@ -25,7 +25,6 @@ class FpTrainingPlan(models.Model):
     session_count = fields.Integer(compute='_compute_session_count')
     company_id = fields.Many2one(
         'res.company',
-        string='Company',
         default=lambda self: self.env.company,
         index=True,
     )
@@ -66,7 +65,6 @@ class FpTrainingSession(models.Model):
         help="Optional reusable plan. Leave blank for a one-off or random training session.",
     )
     date = fields.Date(
-        string='Date',
         required=True,
         default=fields.Date.context_today,
         index=True,
@@ -78,7 +76,6 @@ class FpTrainingSession(models.Model):
     )
     trainer_id = fields.Many2one(
         'res.users',
-        string='Trainer',
         tracking=True,
         default=lambda self: self.env.user,
     )
@@ -88,7 +85,7 @@ class FpTrainingSession(models.Model):
         check_company=True,
         help="Optional line where the training takes place (e.g., new machine demo).",
     )
-    location = fields.Char(string='Location', help="e.g., Training Room, Shop Floor")
+    location = fields.Char(help="e.g., Training Room, Shop Floor")
     notes = fields.Text(string='Notes / Topics Covered')
     state = fields.Selection(
         [
@@ -108,7 +105,6 @@ class FpTrainingSession(models.Model):
     completed_count = fields.Integer(string='Completed', compute='_compute_attendee_stats', store=True)
     company_id = fields.Many2one(
         'res.company',
-        string='Company',
         required=True,
         default=lambda self: self.env.company,
         index=True,
@@ -151,8 +147,8 @@ class FpTrainingSession(models.Model):
             if incomplete:
                 names = ', '.join(incomplete.mapped('employee_id.name'))
                 raise UserError(self.env._(
-                    "Mark all attended employees as Completed before finishing '%s': %s",
-                    rec.name, names,
+                    "Mark all attended employees as Completed before finishing '%(session)s': %(names)s",
+                    session=rec.name, names=names,
                 ))
             rec.state = 'done'
             if rec.plan_id and rec.plan_id.frequency_months > 0:
@@ -176,8 +172,8 @@ class FpTrainingSession(models.Model):
                         'state': 'draft',
                     })
                     rec.message_post(body=self.env._(
-                        "Next recurring session '%s' created as Draft for %s.",
-                        next_session.name, next_date,
+                        "Next recurring session '%(name)s' created as Draft for %(date)s.",
+                        name=next_session.name, date=next_date,
                     ))
         return True
 
@@ -205,14 +201,12 @@ class FpTrainingAttendee(models.Model):
 
     session_id = fields.Many2one(
         'fp.training.session',
-        string='Session',
         required=True,
         ondelete='cascade',
         index=True,
     )
     employee_id = fields.Many2one(
         'hr.employee',
-        string='Employee',
         required=True,
         index=True,
     )
@@ -228,8 +222,8 @@ class FpTrainingAttendee(models.Model):
         default='attended',
         required=True,
     )
-    completed = fields.Boolean(string='Completed', default=False)
-    note = fields.Char(string='Note')
+    completed = fields.Boolean(default=False)
+    note = fields.Char()
     company_id = fields.Many2one(related='session_id.company_id', store=True, index=True)
 
     _unique_session_employee = models.Constraint(

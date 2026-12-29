@@ -15,7 +15,6 @@ class FpLineAssignment(models.Model):
 
     name = fields.Char(compute='_compute_name', store=True)
     date = fields.Date(
-        string='Date',
         required=True,
         default=fields.Date.context_today,
         index=True,
@@ -23,7 +22,6 @@ class FpLineAssignment(models.Model):
     )
     shift_id = fields.Many2one(
         'fp.work.shift',
-        string='Shift',
         required=True,
         index=True,
         tracking=True,
@@ -90,7 +88,7 @@ class FpLineAssignment(models.Model):
     def _compute_warning_message(self):
         for rec in self:
             warnings = []
-            not_scheduled = rec.crew_ids.filtered(lambda l: l.roster_state == 'not_scheduled')
+            not_scheduled = rec.crew_ids.filtered(lambda line: line.roster_state == 'not_scheduled')
             if not_scheduled:
                 names = ', '.join(not_scheduled.mapped('employee_id.name'))
                 warnings.append(self.env._(
@@ -202,7 +200,6 @@ class FpLineAssignmentLine(models.Model):
     company_id = fields.Many2one(related='assignment_id.company_id', store=True)
     employee_id = fields.Many2one(
         'hr.employee',
-        string='Employee',
         required=True,
         check_company=True,
     )
@@ -228,8 +225,8 @@ class FpLineAssignmentLine(models.Model):
         ('missed', 'Missed'),
         ('not_cleared', 'Not Cleared'),
         ('na', 'N/A'),
-    ], string='Hygiene Status', compute='_compute_hygiene_status')
-    note = fields.Char(string='Note')
+    ], compute='_compute_hygiene_status')
+    note = fields.Char()
 
     _assignment_employee_uniq = models.Constraint(
         'unique(assignment_id, employee_id)',

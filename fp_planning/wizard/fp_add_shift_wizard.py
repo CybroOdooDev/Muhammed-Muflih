@@ -14,7 +14,7 @@ class FpAddShiftWizard(models.TransientModel):
     assign_to = fields.Selection([
         ('selected', 'Selected Employees'),
         ('all', 'All Eligible Employees'),
-    ], string='Assign To', default='selected', required=True)
+    ], default='selected', required=True)
     employee_ids = fields.Many2many(
         'hr.employee',
         'fp_add_shift_wiz_employee_rel',
@@ -35,7 +35,6 @@ class FpAddShiftWizard(models.TransientModel):
     )
     shift_id = fields.Many2one(
         'fp.work.shift',
-        string='Shift',
         domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]",
         help="Leave empty to use each employee's Usual Shift from their Food Safety tab.",
     )
@@ -51,9 +50,8 @@ class FpAddShiftWizard(models.TransientModel):
         domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]",
         help="Optional: also create or update the Crew to Line Assignment for this line.",
     )
-    note = fields.Char(string='Note')
+    note = fields.Char()
     cert_warning = fields.Text(
-        string='Certification Warning',
         compute='_compute_cert_warning',
     )
     company_id = fields.Many2one(
@@ -223,7 +221,7 @@ class FpAddShiftWizard(models.TransientModel):
         if skipped_no_shift:
             parts.append(self.env._("%s skipped (no shift set).", skipped_no_shift))
         if self.line_id:
-            parts.append(self.env._("%s assigned to %s.", crew_added, self.line_id.display_name))
+            parts.append(self.env._("%(count)s assigned to %(line)s.", count=crew_added, line=self.line_id.display_name))
             if crew_skipped_busy:
                 parts.append(self.env._("%s already on a line.", crew_skipped_busy))
 

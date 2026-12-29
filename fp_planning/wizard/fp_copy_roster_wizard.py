@@ -96,7 +96,7 @@ class FpCopyRosterWizard(models.TransientModel):
 
         return {
             'type': 'ir.actions.act_window',
-            'name': self.env._('Shift Planning (%s to %s)', tgt_start, tgt_end),
+            'name': self.env._('Shift Planning (%(start)s to %(end)s)', start=tgt_start, end=tgt_end),
             'res_model': 'fp.shift.roster',
             'view_mode': 'calendar,list,form,pivot',
             'domain': [
